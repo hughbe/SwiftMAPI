@@ -1777,6 +1777,18 @@ public extension MessageStorage {
     var isSilent: Bool? {
         return getProperty(name: .lidIsSilent)
     }
+
+    /// PidLidSingleInvite (PSETID_Meeting, LID 0x0000000B), PtypBoolean.
+    /// Not in [MS-OXPROPS]; the name comes from MFCMAPI and libfmapi.
+    var singleInvite: Bool? {
+        return getProperty(name: .lidSingleInvite)
+    }
+
+    /// PidLidAllAttendeesList (PSETID_Meeting, LID 0x0000001D), PtypString.
+    /// Not in [MS-OXPROPS]; the name comes from MFCMAPI and libfmapi.
+    var allAttendeesList: String? {
+        return getProperty(name: .lidAllAttendeesList)
+    }
     
     /// [MS-OXOCAL] 2.2.7.8 PidLidPromptSendUpdate Property
     /// Type: PtypBoolean ([MS-OXCDATA] section 2.11.1)

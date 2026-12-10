@@ -2063,6 +2063,22 @@ public extension NamedProperty {
     static let lidIsSilent = NamedProperty(set: .meeting,
                                                          lid: 0x00000004)
 
+    /// PidLidSingleInvite
+    /// Property set: PSETID_Meeting {6ED8DA90-450B-101B-98DA-00AA003F1305}
+    /// Property long ID (LID): 0x0000000B
+    /// Data type: PtypBoolean, 0x000B
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (core/interpret/nameIDArray.h) and libfmapi.
+    /// Alternate names: LID_SINGLE_INVITE
+    static let lidSingleInvite = NamedProperty(set: .meeting, lid: 0x0000000B)
+
+    /// PidLidAllAttendeesList
+    /// Property set: PSETID_Meeting {6ED8DA90-450B-101B-98DA-00AA003F1305}
+    /// Property long ID (LID): 0x0000001D
+    /// Data type: PtypString, 0x001F
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (core/interpret/nameIDArray.h) and libfmapi.
+    /// Alternate names: LID_ALL_ATTENDEES_LIST
+    static let lidAllAttendeesList = NamedProperty(set: .meeting, lid: 0x0000001D)
+
     /// [MS-OXPROPS] 2.158 PidLidLinkedTaskItems
     /// Canonical name: PidLidLinkedTaskItems
     /// Description: Indicates whether the user did not include any text in the body of the Meeting

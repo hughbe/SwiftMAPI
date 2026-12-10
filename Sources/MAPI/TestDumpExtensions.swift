@@ -2277,6 +2277,44 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
                     s += stringAssert(value: prop.value, accessor: accessor, name: "nonSendableTo")
                 case (CommonlyUsedPropertySet.PSETID_Common, 0x00008511):
                     s += enumAssert(value: prop.value, accessor: accessor, name: "remoteStatus", type: RemoteStatus.self)
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000004):
+                    s += boolAssert(value: prop.value, accessor: accessor, name: "isSilent")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000006):
+                    s += stringAssert(value: prop.value, accessor: accessor, name: "requiredAttendees")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000007):
+                    s += stringAssert(value: prop.value, accessor: accessor, name: "optionalAttendees")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000008):
+                    s += stringAssert(value: prop.value, accessor: accessor, name: "resourceAttendees")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000009):
+                    s += boolAssert(value: prop.value, accessor: accessor, name: "delegateMail")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000B):
+                    s += boolAssert(value: prop.value, accessor: accessor, name: "singleInvite")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000C):
+                    s += uint32Assert(value: prop.value, accessor: accessor, name: "timeZone")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000D):
+                    s += uint32Assert(value: prop.value, accessor: accessor, name: "startRecurrenceDate")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000E):
+                    s += uint32Assert(value: prop.value, accessor: accessor, name: "startRecurrenceTime")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000F):
+                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidEndRecurrenceDate")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000010):
+                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidEndRecurrenceTime")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000011):
+                    s += int16Assert(value: prop.value, accessor: accessor, name: "dayInterval")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000012):
+                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidWeekInterval")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000013):
+                    s += int16Assert(value: prop.value, accessor: accessor, name: "monthInterval")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000014):
+                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidYearInterval")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000017):
+                    s += uint32Assert(value: prop.value, accessor: accessor, name: "monthOfYearMask")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000018):
+                    s += enumAssert(value: prop.value, accessor: accessor, name: "oldRecurrenceType", type: OldRecurrenceType.self)
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000001C):
+                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidCalendarType")
+                case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000001D):
+                    s += stringAssert(value: prop.value, accessor: accessor, name: "allAttendeesList")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000A):
                     s += boolAssert(value: prop.value, accessor: accessor, name: "isException")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000005):
@@ -2409,28 +2447,9 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
                      (GUID(0x29F3AB53, 0x554D, 0x11D0, 0xA97C, 0x00A0C911F50A), 0x0000A045),
                      (GUID(0x86030200, 0x0000, 0x0000, 0xc000, 0x000000000046), 0x00008004),
                      (GUID(0x29f3ab55, 0x554d, 0x11d0, 0xa97c, 0x00a0c911f50a), 0x0000A074),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000004),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000006),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000007),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000008),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000009),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000B),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000C),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000D),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000E),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000F),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000010),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000011),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000012),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000013),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000014),
                      (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000015),
                      (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000016),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000017),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000018),
                      (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000019),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000001C),
-                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000001D),
                      (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000021):
                    s += unknownAssert(value: prop.value, accessor: accessor, name: kvp)
                 default:
@@ -2576,8 +2595,8 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36DE")
         case PropertyId.tagSourceKey.rawValue:
             s += xidAssert(value: prop.value, accessor: accessor, name: "sourceKey")
-        case PropertyId.unknown0x0F00.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0F00")
+        case PropertyId.PR_FREEBUSY_NT_SECURITY_DESCRIPTOR.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_FREEBUSY_NT_SECURITY_DESCRIPTOR")
         case PropertyId.tagSecurityDescriptor.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagSecurityDescriptor")
         case PropertyId.tagResolveMethod.rawValue:
@@ -2616,8 +2635,8 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += stringAssert(value: prop.value, accessor: accessor, name: "lastModifierName")
         case PropertyId.tagBodyContentId.rawValue:
             s += stringAssert(value: prop.value, accessor: accessor, name: "bodyContentId")
-        case PropertyId.unknown0x0E2F.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0E2F")
+        case PropertyId.PR_POPIMAP_UID.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_POPIMAP_UID")
         case PropertyId.unknown0x4025.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4025")
         case PropertyId.tagTransportMessageHeaders.rawValue:
@@ -2726,8 +2745,8 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += stringAssert(value: prop.value, accessor: accessor, name: "receivedBySmtpAddress")
         case PropertyId.unknown0x5D0B.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x5D0B")
-        case PropertyId.unknown0x4035.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4035")
+        case PropertyId.ptagRcvdRepresentingSimpleDispName.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "ptagRcvdRepresentingSimpleDispName")
         case PropertyId.tagSendRichInfo.rawValue:
             s += boolAssert(value: prop.value, accessor: accessor, name: "sendRichInfo")
         case PropertyId.tagAddressType.rawValue:
@@ -2898,8 +2917,8 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += uint32Assert(value: prop.value, accessor: accessor, name: "receivedRepresentingFlags", hexString: true)
         case PropertyId.tagTnefCorrelationKey.rawValue:
             s += optionalAssert(value: prop.value, accessor: accessor, name: "tnefCorrelationKey")
-        case PropertyId.unknown0x5FE5.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x5FE5")
+        case PropertyId.ptagRecipientSipUri.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "ptagRecipientSipUri")
         case PropertyId.tagTrustSender.rawValue:
             s += boolAssert(value: prop.value, accessor: accessor, name: "trustSender")
         case PropertyId.tagOwnerAppointmentId.rawValue:
@@ -3402,8 +3421,8 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += dateAssert(value: prop.value, accessor: accessor, name: "localCommitTimeMax")
         case PropertyId.tagLocaleId.rawValue:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "localeId")
-        case PropertyId.unknown0x6655.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6655")
+        case PropertyId.PR_ICS_CHANGE_KEY.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_ICS_CHANGE_KEY")
         case PropertyId.unknown0x6656.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6656")
         case PropertyId.unknown0x6540.rawValue:
@@ -3708,8 +3727,8 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += dateAssert(value: prop.value, accessor: accessor, name: "searchFolderLastUsed")
         case PropertyId.tagViewDescriptorFlags.rawValue:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "viewDescriptorFlags", hexString: true)
-        case PropertyId.unknown0x6833.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6833")
+        case PropertyId.PR_VIEW_CLSID.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_VIEW_CLSID")
         case PropertyId.unknown0x683F.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x683F")
         case PropertyId.unknown0x6835.rawValue:
@@ -3728,12 +3747,12 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             } else {
                 s += unknownAssert(value: prop.value, accessor: accessor, name: "tagScheduleInfoFreeBusyAway")
             }
-        case PropertyId.unknown0x685E.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x685E")
-        case PropertyId.unknown0x6857.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6857")
-        case PropertyId.unknown0x6859.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6859")
+        case PropertyId.PR_AGING_DEFAULT.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_DEFAULT")
+        case PropertyId.PR_AGING_AGE_FOLDER.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_AGE_FOLDER")
+        case PropertyId.PR_AGING_FILE_NAME_AFTER9.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_FILE_NAME_AFTER9")
         case PropertyId.PR_AGING_PERIOD.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_PERIOD")
         case PropertyId.unknown0x683D.rawValue:
@@ -3790,12 +3809,12 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36E7")
         case PropertyId.unknown0x36E8.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36E8")
-        case PropertyId.unknown0x36EE.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36EE")
-        case PropertyId.unknown0x3FFE.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3FFE")
-        case PropertyId.unknown0x405D.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x405D")
+        case PropertyId.PR_AGING_GRANULARITY.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_GRANULARITY")
+        case PropertyId.PR_EXTENDED_ACL_DATA.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_EXTENDED_ACL_DATA")
+        case PropertyId.PR_ORIGINAL_AUTHOR_FLAGS.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_ORIGINAL_AUTHOR_FLAGS")
         case PropertyId.tagRulesTable.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagRulesTable")
         case PropertyId.tagRecipientTrackStatusTime.rawValue:
