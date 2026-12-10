@@ -122,7 +122,7 @@ public extension MessageStorage {
     /// messages from senders on the trusted senders list or sent to recipients on the trusted recipients list.
     /// The following table lists the valid values for this property.
     var junkThreshold: JunkThreshold? {
-        guard let rawValue: UInt32 = getProperty(id: .tagJunkPhishingEnableLinks) else {
+        guard let rawValue: UInt32 = getProperty(id: .tagJunkThreshold) else {
             return nil
         }
         
@@ -135,5 +135,26 @@ public extension MessageStorage {
     /// list that is controlled by the PidTagJunkIncludeContacts property (section 2.2.2.2) was updated.
     var reportTime: Date? {
         return getProperty(id: .tagReportTime)
+    }
+
+    /// [MS-OXPROPS] 2.721 PidTagContentFilterPhishingConfidenceLevel
+    /// Data type: PtypInteger32, 0x0003
+    /// Removed from the protocol documentation; the property ID is still reserved.
+    var contentFilterPhishingConfidenceLevel: UInt32? {
+        return getProperty(id: .tagContentFilterPhishingConfidenceLevel)
+    }
+
+    /// [MS-OXPROPS] 2.824 PidTagRuleMsgActions
+    /// Data type: PtypBinary, 0x0102
+    /// References: [MS-OXCSPAM]
+    var ruleMsgActions: Data? {
+        return getProperty(id: .tagRuleMsgActions)
+    }
+
+    /// [MS-OXPROPS] 2.825 PidTagRuleMsgCondition
+    /// Data type: PtypBinary, 0x0102
+    /// References: [MS-OXCSPAM]
+    var ruleMsgCondition: Data? {
+        return getProperty(id: .tagRuleMsgCondition)
     }
 }

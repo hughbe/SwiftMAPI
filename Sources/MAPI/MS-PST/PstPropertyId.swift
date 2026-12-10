@@ -559,52 +559,58 @@ public enum PstPropertyId: UInt16 {
     /// 0x7007 PtypInteger32 PidTagViewDescriptorVersion View descriptor version. Y
     case tagViewDescriptorVersion = 0x7007
     
-    case unknown0x1005 = 0x1005
-    case unknown0x1021 = 0x1021
-    case unknown0x1025 = 0x1025
-    case unknown0x1026 = 0x1026
-    case unknown0x102F = 0x102F
-    case unknown0x103A = 0x103A
-    case unknown0x103C = 0x103C
-    case unknown0x1057 = 0x1057
-    case unknown0x105D = 0x105D
-    case unknown0x107D = 0x107D
-    case unknown0x1088 = 0x1088
-    case unknown0x1089 = 0x1089
-    case unknown0x108E = 0x108E
-    case unknown0x108F = 0x108F
-    case unknown0x1094 = 0x1094
-    case unknown0x109B = 0x109B
-    case unknown0x109C = 0x109C
-    case unknown0x109F = 0x109F
-    case unknown0x10A4 = 0x10A4
-    case unknown0x10A6 = 0x10A6
-    case unknown0x10A7 = 0x10A7
-    case unknown0x10AC = 0x10AC
-    case unknown0x10AE = 0x10AE
-    case unknown0x10AF = 0x10AF
-    case unknown0x10B0 = 0x10B0
-    case unknown0x10B1 = 0x10B1
-    case unknown0x10B5 = 0x10B5
-    case unknown0x10B9 = 0x10B9
-    case unknown0x10BB = 0x10BB
-    case unknown0x10BD = 0x10BD
-    case unknown0x10C1 = 0x10C1
-    case unknown0x10C7 = 0x10C7
-    case unknown0x10C9 = 0x10C9
-    case unknown0x10CB = 0x10CB
-    case unknown0x10CC = 0x10CC
-    case unknown0x10CE = 0x10CE
-    case unknown0x10D0 = 0x10D0
-    case unknown0x10D1 = 0x10D1
-    case unknown0x10D3 = 0x10D3
-    case unknown0x10D5 = 0x10D5
-    case unknown0x10D9 = 0x10D9
-    case unknown0x10DC = 0x10DC
-    case unknown0x10E3 = 0x10E3
-    case unknown0x10E6 = 0x10E6
-    case unknown0x10E7 = 0x10E7
-    case unknown0x10E8 = 0x10E8
-    case unknown0x10EB = 0x10EB
-    case unknown0x10ED = 0x10ED
+    /// [MS-PST] 2.4.7.5 Hash Table
+    /// Hash buckets start at the property identifier of PidTagNameidBucketBase, and are assigned
+    /// sequentially. The hash bucket property identifiers range from 0x1000 to (0x1000 + (bucket count –
+    /// 1)).
+    /// These cases are the buckets seen in test files. They occur only in the Name-to-ID Map
+    /// (NID_NAME_TO_ID_MAP); elsewhere the same IDs are ordinary properties.
+    case tagNameidBucket0x1005 = 0x1005
+    case tagNameidBucket0x1021 = 0x1021
+    case tagNameidBucket0x1025 = 0x1025
+    case tagNameidBucket0x1026 = 0x1026
+    case tagNameidBucket0x102F = 0x102F
+    case tagNameidBucket0x103A = 0x103A
+    case tagNameidBucket0x103C = 0x103C
+    case tagNameidBucket0x1057 = 0x1057
+    case tagNameidBucket0x105D = 0x105D
+    case tagNameidBucket0x107D = 0x107D
+    case tagNameidBucket0x1088 = 0x1088
+    case tagNameidBucket0x1089 = 0x1089
+    case tagNameidBucket0x108E = 0x108E
+    case tagNameidBucket0x108F = 0x108F
+    case tagNameidBucket0x1094 = 0x1094
+    case tagNameidBucket0x109B = 0x109B
+    case tagNameidBucket0x109C = 0x109C
+    case tagNameidBucket0x109F = 0x109F
+    case tagNameidBucket0x10A4 = 0x10A4
+    case tagNameidBucket0x10A6 = 0x10A6
+    case tagNameidBucket0x10A7 = 0x10A7
+    case tagNameidBucket0x10AC = 0x10AC
+    case tagNameidBucket0x10AE = 0x10AE
+    case tagNameidBucket0x10AF = 0x10AF
+    case tagNameidBucket0x10B0 = 0x10B0
+    case tagNameidBucket0x10B1 = 0x10B1
+    case tagNameidBucket0x10B5 = 0x10B5
+    case tagNameidBucket0x10B9 = 0x10B9
+    case tagNameidBucket0x10BB = 0x10BB
+    case tagNameidBucket0x10BD = 0x10BD
+    case tagNameidBucket0x10C1 = 0x10C1
+    case tagNameidBucket0x10C7 = 0x10C7
+    case tagNameidBucket0x10C9 = 0x10C9
+    case tagNameidBucket0x10CB = 0x10CB
+    case tagNameidBucket0x10CC = 0x10CC
+    case tagNameidBucket0x10CE = 0x10CE
+    case tagNameidBucket0x10D0 = 0x10D0
+    case tagNameidBucket0x10D1 = 0x10D1
+    case tagNameidBucket0x10D3 = 0x10D3
+    case tagNameidBucket0x10D5 = 0x10D5
+    case tagNameidBucket0x10D9 = 0x10D9
+    case tagNameidBucket0x10DC = 0x10DC
+    case tagNameidBucket0x10E3 = 0x10E3
+    case tagNameidBucket0x10E6 = 0x10E6
+    case tagNameidBucket0x10E7 = 0x10E7
+    case tagNameidBucket0x10E8 = 0x10E8
+    case tagNameidBucket0x10EB = 0x10EB
+    case tagNameidBucket0x10ED = 0x10ED
 }

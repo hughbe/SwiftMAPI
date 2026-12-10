@@ -109,6 +109,7 @@ public extension MessageStorage {
     /// or meeting is an all-day event; otherwise, false. Setting this property does not affect the start time or
     /// the end time of the appointment or meeting.
     /// For more details about the PidLidAppointmentSubType property, see [MS-OXPROPS] section 2.31.
+    @available(*, deprecated, renamed: "appointmentSubType")
     var apppointmentSubType: Bool? {
         return getProperty(name: .lidAppointmentSubType)
     }
@@ -628,7 +629,7 @@ public extension MessageStorage {
     /// Data type: PtypString ([MS-OXCDATA] section 2.11.1.6)
     /// The PidNameHttpmailSendMessage property ([MS-OXPROPS] section 2.440) gets the calculated
     /// mail submission URI to which outgoing mail is submitted.
-    var httpmailHtmlSendMessage: String? {
+    var httpmailSendMessage: String? {
         return getProperty(name: .nameHttpmailSendMessage)
     }
     
@@ -781,7 +782,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidEndRecurrenceDate property ([MS-OXPROPS] section 2.115) gets or sets the calculated
     /// end date of the recurrence range.
-    var endRecurrenceDate: Date? {
+    var endRecurrenceDate: UInt32? {
         return getProperty(name: .lidEndRecurrenceDate)
     }
     
@@ -790,7 +791,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidEndRecurrenceTime property ([MS-OXPROPS] section 2.116) gets or sets the end time of
     /// the recurrence range.
-    var endRecurrenceTime: Date? {
+    var endRecurrenceTime: UInt32? {
         return getProperty(name: .lidEndRecurrenceTime)
     }
     
@@ -985,7 +986,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger16 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidWeekInterval property ([MS-OXPROPS] section 2.352) gets or sets the calculated number
     /// of weeks that occur between each meeting.<9>
-    var weekInterval: UInt32? {
+    var weekInterval: UInt16? {
         return getProperty(name: .lidWeekInterval)
     }
     
@@ -994,7 +995,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger16 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidYearInterval property ([MS-OXPROPS] section 2.362) gets or sets the calculated yearly
     /// interval of the appointment or meeting.<10>
-    var yearInterval: UInt32? {
+    var yearInterval: UInt16? {
         return getProperty(name: .lidYearInterval)
     }
     

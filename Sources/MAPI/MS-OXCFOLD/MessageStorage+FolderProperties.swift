@@ -393,7 +393,7 @@ public extension MessageStorage {
     /// Type: PtypString
     /// The PidTagContainerClass property ([MS-OXCFOLD] section 2.2.2.2.2.3) MUST be set to "IPF.Note"
     /// for the Folder object to be recognized as a search folder container.
-    var containerHierachy: Data? {
+    var containerHierarchy: Data? {
         return getProperty(id: .tagContainerHierarchy)
     }
     

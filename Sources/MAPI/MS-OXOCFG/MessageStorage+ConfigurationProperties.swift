@@ -121,7 +121,7 @@ public extension MessageStorage {
     }
 
     var viewDescriptorName: String? {
-        return getProperty(id: .tagViewDescriptorVersion)
+        return getProperty(id: .tagViewDescriptorName)
     }
     
     /// [MS-OXOCFG] 2.2.6.1 PidTagViewDescriptorBinary Property

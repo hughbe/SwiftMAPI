@@ -1726,8 +1726,13 @@ public extension MessageStorage {
     /// CalendarType field of the PidLidAppointmentRecur recurrence pattern is zero (0x0000), then
     /// the PidLidCalendarType property is computed as Gregorian (1).
     /// For more details about PidLidCalendarType, see [MS-OXPROPS] section 2.48.
-    var calendarType: String? {
-        return getProperty(name: .lidCalendarType)
+    var calendarType: RecurrencePattern.CalendarType? {
+        guard let rawValue: UInt32 = getProperty(name: .lidCalendarType),
+              let value = UInt16(exactly: rawValue) else {
+            return nil
+        }
+
+        return RecurrencePattern.CalendarType(rawValue: value)
     }
     
     /// [MS-OXOCAL] 2.2.7.3 PidLidAppointmentProposedStartWhole Property
@@ -1777,6 +1782,18 @@ public extension MessageStorage {
     var isSilent: Bool? {
         return getProperty(name: .lidIsSilent)
     }
+
+    /// PidLidSingleInvite (PSETID_Meeting, LID 0x0000000B), PtypBoolean.
+    /// Not in [MS-OXPROPS]; the name comes from MFCMAPI and libfmapi.
+    var singleInvite: Bool? {
+        return getProperty(name: .lidSingleInvite)
+    }
+
+    /// PidLidAllAttendeesList (PSETID_Meeting, LID 0x0000001D), PtypString.
+    /// Not in [MS-OXPROPS]; the name comes from MFCMAPI and libfmapi.
+    var allAttendeesList: String? {
+        return getProperty(name: .lidAllAttendeesList)
+    }
     
     /// [MS-OXOCAL] 2.2.7.8 PidLidPromptSendUpdate Property
     /// Type: PtypBoolean ([MS-OXCDATA] section 2.11.1)
@@ -1817,6 +1834,15 @@ public extension MessageStorage {
     /// time zone after this property is written, the value of this property will no longer match what is expected by the client.
     var exceptionEndTime: Date? {
         return getProperty(id: .tagExceptionEndTime)
+    }
+
+    /// [MS-OXOCAL] 2.2.10.1.6 PidTagExceptionReplaceTime Property
+    /// Type: PtypTime ([MS-OXCDATA] section 2.11.1)
+    /// Set on an Exception Attachment object. Indicates the original date and time, in UTC, at which
+    /// the instance in the recurrence pattern would have occurred if it were not an exception.
+    /// Not to be confused with `exceptionReplaceTime`, which reads PidLidExceptionReplaceTime.
+    var attachmentExceptionReplaceTime: Date? {
+        return getProperty(id: .tagExceptionReplaceTime)
     }
     
     /// [MS-OXOCAL] 2.2.10.2.5 PidLidExceptionReplaceTime Property

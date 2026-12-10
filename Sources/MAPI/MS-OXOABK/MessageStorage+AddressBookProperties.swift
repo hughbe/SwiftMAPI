@@ -514,7 +514,7 @@ public extension MessageStorage {
     /// section 2.510) contains the number of external recipients in a specified distribution list.
     /// This property is calculated during OAB generation and is not available on the NSPI server.
     var addressBookDistributionListExternalMemberCount: UInt32? {
-        return getProperty(id: .tagAddressBookDistributionListMemberCount)
+        return getProperty(id: .tagAddressBookDistributionListExternalMemberCount)
     }
     
     /// [MS-OXOABK] 2.2.3.32 PidTagMappingSignature
@@ -630,6 +630,12 @@ public extension MessageStorage {
     /// These 15 properties are used to store custom values. These properties are PtypString values ([MSOXCDATA] section 2.11.1) that are defined and populated by the organization that modified the
     /// display templates.
     var addressBookExtensionAttribute12: String? {
+        return getProperty(id: .tagAddressBookExtensionAttribute12)
+    }
+
+    /// [MS-OXOABK] 2.2.3.34 PidTagAddressBookExtensionAttribute1 through
+    /// PidTagAddressBookExtensionAttribute15
+    var addressBookExtensionAttribute13: String? {
         return getProperty(id: .tagAddressBookExtensionAttribute13)
     }
     
@@ -1297,7 +1303,7 @@ public extension MessageStorage {
     /// which follows the addresslist-dn format specification. If the GUIDs are the same, the other address
     /// book container is a room container.
     var addressBookRoomContainers: [String]? {
-        return getProperty(id: .tagAddressBookHierarchicalIsHierarchicalGroup)
+        return getProperty(id: .tagAddressBookRoomContainers)
     }
     
     /// [MS-OXOABK] 2.2.7.2 PidTagAddressBookHierarchicalRootDepartment

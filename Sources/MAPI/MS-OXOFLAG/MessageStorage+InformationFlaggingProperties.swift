@@ -54,7 +54,7 @@ public extension MessageStorage {
     /// 2.2.1.1) is set to 0x00000001. This property MUST NOT exist on a meeting-related object; it
     /// SHOULD NOT<3> exist on a Task object.
     var flagCompleteTime: Date? {
-        return getProperty(id: .tagFollowupIcon)
+        return getProperty(id: .tagFlagCompleteTime)
     }
     
     /// [MS-OXOFLAG] 2.2.1.6 PidTagToDoItemFlags Property

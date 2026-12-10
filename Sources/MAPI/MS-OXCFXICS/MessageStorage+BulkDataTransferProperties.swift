@@ -71,7 +71,7 @@ public extension MessageStorage {
     /// changes to folders (for hierarchy synchronization operations) or normal messages (for content
     /// synchronization operations) in the current synchronization scope that have been previously
     /// communicated to a client, and are reflected in its local replica.
-    var cnseetSeen: Data? {
+    var cnsetSeen: Data? {
         return getProperty(id: .tagCnsetSeen)
     }
     
@@ -82,7 +82,7 @@ public extension MessageStorage {
     /// as specified in section 2.2.2.4. The semantics of this property are identical to the MetaTagCnsetSeen
     /// property (section 2.2.1.1.2), except that this property contains IDs for folder associated
     /// information (FAI) messages and is therefore only used in content synchronization operations.
-    var cnseetSeenFAI: Data? {
+    var cnsetSeenFAI: Data? {
         return getProperty(id: .tagCnsetSeenFAI)
     }
     
@@ -98,7 +98,7 @@ public extension MessageStorage {
     /// The read state of a message is determined by the PidTagMessageFlags property ([MS-OXCMSG]
     /// section 2.2.1.6), which contains a bitmask of flags that indicate the origin and current state of the
     /// message.
-    var cnseetRead: Data? {
+    var cnsetRead: Data? {
         return getProperty(id: .tagCnsetRead)
     }
     

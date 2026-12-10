@@ -150,7 +150,7 @@ public extension MessageStorage {
     /// The relationship between this property and the MIME header is specified in [MS-OXCMAIL] section
     /// 2.1.3.2.3 and [MS-OXCMAIL] section 2.2.3.2.23.
     var callId: String? {
-        return getProperty(id: .tagOfflineAddressBookTruncatedPropertiesOrTagVoiceMessageAttachmentOrder)
+        return getProperty(id: .tagCallId)
     }
 
     /// [MS-OXOUM] 2.2.5.12 PidNameXCallId

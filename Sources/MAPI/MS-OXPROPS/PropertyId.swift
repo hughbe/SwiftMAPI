@@ -2098,8 +2098,10 @@ public enum PropertyId: UInt16 {
 
     // case unknown0x0E2E = 0x0E2E
 
-    /// Not documented in specification - unknown
-    case unknown0x0E2F = 0x0E2F
+    /// PR_POPIMAP_UID 0x0E2F PtypInteger32
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h).
+    /// Alternate names: ptagIMAPId, ptagPopImapUID
+    case PR_POPIMAP_UID = 0x0E2F
     
     /// [MS-PST] 2.4.4.4 Hierarchy Table
     /// The hierarchy table is implemented as a TC. The NID of a hierarchy table MUST have an NID_TYPE of
@@ -2475,7 +2477,9 @@ public enum PropertyId: UInt16 {
     
     // case unknown0x0EFF = 0x0EFF
     
-    case unknown0x0F00 = 0x0F00
+    /// PR_FREEBUSY_NT_SECURITY_DESCRIPTOR 0x0F00 PtypBinary
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h).
+    case PR_FREEBUSY_NT_SECURITY_DESCRIPTOR = 0x0F00
 
     // case unknown0x0F01 = 0x0F01
 
@@ -3875,7 +3879,9 @@ public enum PropertyId: UInt16 {
     
     // case unknown0x35FE = 0x35FE
 
-    case unknown0x35FF = 0x35FF
+    /// PR_IPM_ARCHIVE_ENTRYID 0x35FF PtypBinary
+    /// Not in [MS-OXPROPS]. Defined in Microsoft's MAPITags.h (microsoft/MAPIStubLibrary).
+    case PR_IPM_ARCHIVE_ENTRYID = 0x35FF
 
     /// [MS-OXPROPS] 2.644 PidTagContainerFlags
     /// Canonical name: PidTagContainerFlags
@@ -4370,7 +4376,12 @@ public enum PropertyId: UInt16 {
     
     case PR_AGING_PERIOD = 0x36EC
 
-    case PR_AGING_GRANULARITY = 0x36ED
+    // case unknown0x36ED = 0x36ED
+    
+    /// PR_AGING_GRANULARITY 0x36EE PtypInteger32
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h) and libfmapi (libyal/libfmapi documentation/MAPI definitions.asciidoc).
+    /// The time unit used with PR_AGING_PERIOD to decide when an item is archived.
+    case PR_AGING_GRANULARITY = 0x36EE
     
     // case unknown0x36EF = 0x36EF
 
@@ -6493,7 +6504,9 @@ public enum PropertyId: UInt16 {
     /// Alternate names: PR_MESSAGE_CODEPAGE
     case tagMessageCodepage = 0x3FFD
 
-    // case unknown0x3FFE = 0x3FFE
+    /// PR_EXTENDED_ACL_DATA 0x3FFE PtypBinary
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h) and libfmapi (libyal/libfmapi documentation/MAPI definitions.asciidoc).
+    case PR_EXTENDED_ACL_DATA = 0x3FFE
 
     case PR_FROM_I_HAVE = 0x3FFF
 
@@ -6522,7 +6535,7 @@ public enum PropertyId: UInt16 {
     /// Area: TransportEnvelope
     /// References: [MS-OXCFXICS]
     /// Alternate names: ptagEndEmbed
-    case tafEndEmbed = 0x4002
+    case tagEndEmbed = 0x4002
 
     /// [MS-OXPROPS] 2.1148 PidTagStartRec ip
     /// Canonical name: PidTagStartRecip
@@ -6872,7 +6885,9 @@ public enum PropertyId: UInt16 {
 
     case unknown0x4034 = 0x4034
 
-    case unknown0x4035 = 0x4035
+    /// ptagRcvdRepresentingSimpleDispName 0x4035 PtypString
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h).
+    case ptagRcvdRepresentingSimpleDispName = 0x4035
 
     case unknown0x4036 = 0x4036
 
@@ -6938,7 +6953,9 @@ public enum PropertyId: UInt16 {
     
     // case unknown0x405C = 0x405C
     
-    // case unknown0x405D = 0x405D
+    /// PR_ORIGINAL_AUTHOR_FLAGS 0x405D PtypInteger32
+    /// Not in [MS-OXPROPS]. Named in libfmapi (libyal/libfmapi documentation/MAPI definitions.asciidoc), which does not document its meaning.
+    case PR_ORIGINAL_AUTHOR_FLAGS = 0x405D
     
     case unknown0x405E = 0x405E
     
@@ -7256,7 +7273,9 @@ public enum PropertyId: UInt16 {
     /// Alternate names: PR_RECIPIENT_PROPOSEDENDTIME, ptagRecipientProposedEndTime
     case tagRecipientProposedEndTime = 0x5FE4
 
-    case unknown0x5FE5 = 0x5FE5
+    /// ptagRecipientSipUri 0x5FE5 PtypString
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h).
+    case ptagRecipientSipUri = 0x5FE5
 
     // case unknown0x5FE6 = 0x5FE6
 
@@ -8075,7 +8094,9 @@ public enum PropertyId: UInt16 {
     
     // case unknown0x6654 = 0x6654
     
-    case unknown0x6655 = 0x6655
+    /// PR_ICS_CHANGE_KEY 0x6655 PtypBinary
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h) and libfmapi (libyal/libfmapi documentation/MAPI definitions.asciidoc).
+    case PR_ICS_CHANGE_KEY = 0x6655
     
     case unknown0x6656 = 0x6656
     
@@ -9142,7 +9163,9 @@ public enum PropertyId: UInt16 {
     
     // case unknown0x6832 = 0x6832
     
-    case unknown0x6833 = 0x6833
+    /// PR_VIEW_CLSID 0x6833 PtypGuid
+    /// Not in [MS-OXPROPS]. Named in libfmapi (libyal/libfmapi documentation/MAPI definitions.asciidoc).
+    case PR_VIEW_CLSID = 0x6833
 
     // case unknown0x6834 = 0x6834
 
@@ -9575,11 +9598,15 @@ public enum PropertyId: UInt16 {
     /// Alternate names: PR_SCHDINFO_FREEBUSY_OOF
     case tagScheduleInfoFreeBusyAway = 0x6856
 
-    case unknown0x6857 = 0x6857
+    /// PR_AGING_AGE_FOLDER 0x6857 PtypBoolean
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h).
+    case PR_AGING_AGE_FOLDER = 0x6857
     
     // case unknown0x6858 = 0x6858
     
-    case unknown0x6859 = 0x6859
+    /// PR_AGING_FILE_NAME_AFTER9 0x6859 PtypString
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h).
+    case PR_AGING_FILE_NAME_AFTER9 = 0x6859
     
     // case unknown0x685A = 0x685A
     
@@ -9589,7 +9616,9 @@ public enum PropertyId: UInt16 {
     
     case unknown0x685D = 0x685D
     
-    case unknown0x685E = 0x685E
+    /// PR_AGING_DEFAULT 0x685E PtypInteger32
+    /// Not in [MS-OXPROPS]. Named in MFCMAPI (microsoft/mfcmapi core/interpret/genTagArray.h).
+    case PR_AGING_DEFAULT = 0x685E
     
     // case unknown0x685F = 0x685F
     
@@ -10449,6 +10478,11 @@ public enum PropertyId: UInt16 {
     
     // case unknown0x80A6 = 0x80A6
     
+    /// IDs from 0x8000 up are named property IDs (NPIDs). Each PST assigns them through its own
+    /// Name-to-ID Map, so they cannot have fixed names; resolve them with the file's map instead.
+    /// The cases below exist for test files whose messages use NPIDs that are missing from that
+    /// file's map. In the Aspose sample files (test.pst, Sub.pst, destination.pst) the messages were
+    /// copied from aspose_Outlook.pst without remapping its NPIDs.
     case unknown0x80A7 = 0x80A7
     
     case unknown0x80A8 = 0x80A8
