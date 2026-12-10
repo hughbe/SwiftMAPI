@@ -1829,7 +1829,7 @@ public extension MessageStorage {
     /// References: [MS-OXCFXICS], [MS-OXTNEF]
     /// Alternate names: ptagRcvdRepresentingFlags
     /// Not documented in specification - removed
-    var rReceivedRepresentingFlags: UInt32? {
+    var receivedRepresentingFlags: UInt32? {
         return getProperty(id: .tagReceivedRepresentingFlags)
     }
     
@@ -2112,5 +2112,19 @@ public extension MessageStorage {
     /// InTransitMessageCorrelator (PSETID_Common, string-named). Not in [MS-OXPROPS].
     var inTransitMessageCorrelator: Data? {
         return getProperty(name: .inTransitMessageCorrelator)
+    }
+
+    /// PidTagInternetOrganization Canonical Property (0x1037, PT_UNICODE)
+    /// Maps to the MIME Organization header. Not in [MS-OXPROPS].
+    /// https://learn.microsoft.com/office/client-developer/outlook/mapi/pidtaginternetorganization-canonical-property
+    var internetOrganization: String? {
+        return getProperty(id: .tagInternetOrganization)
+    }
+
+    /// PidTagRecipientNumber Canonical Property (0x6662, PT_LONG)
+    /// The recipient number of a recipient on the message. Not in [MS-OXPROPS].
+    /// https://learn.microsoft.com/office/client-developer/outlook/mapi/pidtagrecipientnumber-canonical-property
+    var recipientNumber: UInt32? {
+        return getProperty(id: .tagRecipientNumber)
     }
 }

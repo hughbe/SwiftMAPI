@@ -1590,7 +1590,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
                 case (CommonlyUsedPropertySet.PS_PUBLIC_STRINGS, "http://schemas.microsoft.com/exchange/junkemailmovestamp"):
                     s += uint32Assert(value: prop.value, accessor: accessor, name: "exchangeJunkEmailMoveStamp")
                 case (CommonlyUsedPropertySet.PS_PUBLIC_STRINGS, "urn:schemas:calendar:transparent"):
-                    s += stringAssert(value: prop.value, accessor: accessor, name: "nameCalendarTransparent")
+                    s += stringAssert(value: prop.value, accessor: accessor, name: "calendarTransparent")
                 case (CommonlyUsedPropertySet.PS_PUBLIC_STRINGS, "DoNotForward"):
                     s += boolAssert(value: prop.value, accessor: accessor, name: "meetingDoNotForward")
                 case (CommonlyUsedPropertySet.PSETID_XmlExtractedEntities, "GriffinInferenceClassificationResult"),
@@ -3148,7 +3148,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
         case PropertyId.tagFreeBusyCountMonths.rawValue:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "freeBusyCountMonths")
         case PropertyId.tagReplItemid.rawValue:
-            s += dataAssert(value: prop.value, accessor: accessor, name: "replItemid")
+            s += dataAssert(value: prop.value, accessor: accessor, name: "replItemId")
         case PropertyId.tagReplVersionHistory.rawValue:
             s += dataAssert(value: prop.value, accessor: accessor, name: "replVersionHistory")
         case PropertyId.tagScheduleInfoAppointmentTombstone.rawValue:
@@ -3282,7 +3282,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
         case PropertyId.tagPersonalHomePage.rawValue:
             s += stringAssert(value: prop.value, accessor: accessor, name: "personalHomePage")
         case PropertyId.tagMessageSubmissionId.rawValue:
-            s += dataAssert(value: prop.value, accessor: accessor, name: "messageSubmissionId")
+            s += dataAssert(value: prop.value, accessor: accessor, name: "submissionId")
         case PropertyId.unknown0x3015.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3015")
         case PropertyId.unknown0x6A1D.rawValue:
@@ -3619,7 +3619,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3A77")
         case PropertyId.tagScheduleInfoMonthsMergedOrTagWlinkFolderType.rawValue:
             if prop.value is [UInt32] {
-                s += multipleUInt32Assert(value: prop.value, accessor: accessor, name: "tagScheduleInfoMonthsMerged")
+                s += multipleUInt32Assert(value: prop.value, accessor: accessor, name: "scheduleInfoMonthsMerged")
             } else {
                 s += guidAssert(value: prop.value, accessor: accessor, name: "wlinkFolderType")
             }

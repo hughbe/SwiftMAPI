@@ -129,4 +129,12 @@ public extension MessageStorage {
     var offlineAddressBookSequence: UInt32? {
         return getProperty(id: .tagOfflineAddressBookSequenceOrTagVoiceMessageDuration)
     }
+
+    /// [MS-OXOAB] 2.9.2.2 PidTagOfflineAddressBookTruncatedProperties
+    /// Data type: PtypMultipleInteger32
+    /// Shares property ID 0x6805 with PidTagVoiceMessageAttachmentOrder; this reading applies to OAB
+    /// messages.
+    var offlineAddressBookTruncatedProperties: [UInt32]? {
+        return getProperty(id: .tagOfflineAddressBookTruncatedPropertiesOrTagVoiceMessageAttachmentOrder)
+    }
 }

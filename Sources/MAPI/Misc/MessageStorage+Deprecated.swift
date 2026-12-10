@@ -6,6 +6,11 @@ import Foundation
 
 /// Accessors renamed to fix misspellings.
 public extension MessageStorage {
+    @available(*, deprecated, renamed: "receivedRepresentingFlags")
+    var rReceivedRepresentingFlags: UInt32? {
+        return receivedRepresentingFlags
+    }
+
     @available(*, deprecated, renamed: "containerHierarchy")
     var containerHierachy: Data? {
         return containerHierarchy
