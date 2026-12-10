@@ -1561,6 +1561,18 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
     var failures: [String] = []
 
     for prop in properties {
+        // A zero-length binary value exists but has nothing to parse, so assert the raw value
+        // rather than handing it to a structure's parser.
+        if let data = prop.value as? Data, data.isEmpty {
+            if let propId = PropertyId(rawValue: prop.key) {
+                s += "XCTAssertEqual(Data(), \(accessor).getProperty(id: .\(propId)) as Data?)\n"
+            } else {
+                s += "XCTAssertEqual(Data(), \(accessor).getProperty(id: UInt16(\(prop.key.hexString))) as Data?)\n"
+            }
+
+            continue
+        }
+
         if prop.key >= 0x8000, let kvp = namedProperties?[prop.key - 0x8000] {
             switch kvp.kind {
             case .stringNamed:

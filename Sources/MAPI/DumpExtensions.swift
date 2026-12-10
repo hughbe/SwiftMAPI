@@ -33,11 +33,13 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
         if let binary = value as? Data {
             var dataStream = DataStream(binary)
             if key == PropertyId.tagPredecessorChangeList.rawValue {
-                let changeList = try! PredecessorChangeList(dataStream: &dataStream)
-                return changeList.description
+                if let changeList = try? PredecessorChangeList(dataStream: &dataStream) {
+                    return changeList.description
+                }
             } else if key == PropertyId.tagChangeKey.rawValue {
-                let changeKey = try! XID(dataStream: &dataStream, size: dataStream.count)
-                return changeKey.description
+                if let changeKey = try? XID(dataStream: &dataStream, size: dataStream.count) {
+                    return changeKey.description
+                }
             } else if key == PropertyId.tagEntryId.rawValue ||
                     key == PropertyId.tagReceivedByEntryId.rawValue ||
                     key == PropertyId.tagSenderEntryId.rawValue ||
@@ -53,8 +55,10 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
                     key == PropertyId.tagIpmNoteEntryId.rawValue ||
                     key == PropertyId.tagStoreEntryId.rawValue ||
                     key == PropertyId.tagWlinkStoreEntryId.rawValue {
-                let entryId = try! getEntryID(dataStream: &dataStream, size: dataStream.count)
-                return "\(entryId)"
+                // Values that don't parse (including empty ones) fall through to hex.
+                if let entryId = try? getEntryID(dataStream: &dataStream, size: dataStream.count) {
+                    return "\(entryId)"
+                }
             }
 
             if binary.count > 750 {
