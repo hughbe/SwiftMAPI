@@ -188,7 +188,7 @@ public extension MessageStorage {
     /// The PidLidTaskDeadOccurrence property ([MS-OXPROPS] section 2.313) indicates whether a new
     /// recurring task remains to be generated. The client sets this property to zero (FALSE) on a new Task
     /// object. The client sets this property to nonzero (TRUE) when it generates the last recurring task.
-    var taskDeadOccurence: Bool? {
+    var taskDeadOccurrence: Bool? {
         return getProperty(name: .lidTaskDeadOccurrence)
     }
     

@@ -248,7 +248,7 @@ public extension MessageStorage {
     /// Type: PtypBinary ([MS-OXCDATA] section 2.11.1)
     /// The PidNameHeadingPairs property ([MS-OXPROPS] section 2.439) specifies which group of
     /// headings is indented in the file attached to the Document object.
-    var headingsPairs: Data? {
+    var headingPairs: Data? {
         return getProperty(name: .nameHeadingPairs)
     }
     

@@ -6535,7 +6535,7 @@ public enum PropertyId: UInt16 {
     /// Area: TransportEnvelope
     /// References: [MS-OXCFXICS]
     /// Alternate names: ptagEndEmbed
-    case tafEndEmbed = 0x4002
+    case tagEndEmbed = 0x4002
 
     /// [MS-OXPROPS] 2.1148 PidTagStartRec ip
     /// Canonical name: PidTagStartRecip

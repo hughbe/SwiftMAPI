@@ -350,8 +350,22 @@ public extension MessageStorage {
     /// The right-most column indicates whether the property is copied from the Message object PC into the
     /// Contents TC row when a new Message object is created.
     /// 0x0E30 PtypInteger32 PidTagReplItemid Replication item ID Y
+    /// Outlook writes this property as a 16-byte binary value rather than PtypInteger32; read that
+    /// form with `replItemid`.
     var replItemId: UInt32? {
         return getProperty(id: .tagReplItemid)
+    }
+
+    /// [MS-PST] 2.4.4.5.1 Contents Table Template
+    /// 0x0E3C PtypBinary PidTagReplCopiedfromVersionhistory Replication version information
+    var replCopiedfromVersionHistory: Data? {
+        return getProperty(id: .tagReplCopiedfromVersionHistory)
+    }
+
+    /// [MS-PST] 2.4.4.5.1 Contents Table Template
+    /// 0x0E3D PtypBinary PidTagReplCopiedfromItemid Replication item ID information
+    var replCopiedfromItemid: Data? {
+        return getProperty(id: .tagReplCopiedfromItemid)
     }
     
     /// [MS-PST] 2.4.4.4 Hierarchy Table

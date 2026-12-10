@@ -2042,4 +2042,75 @@ public extension MessageStorage {
     var publishInAddressBook: Bool? {
         return getProperty(id: .PR_PUBLISH_IN_ADDRESS_BOOK)
     }
+
+    /// [MS-OXPROPS] 2.887 PidTagSentMailEntryId
+    /// Data type: PtypBinary, 0x0102
+    /// The entry ID of the folder that a sent message is moved to. Removed from the current
+    /// specification.
+    var sentMailEntryId: EntryID? {
+        guard let data: Data = getProperty(id: .tagSentMailEntryId) else {
+            return nil
+        }
+
+        var dataStream = DataStream(data)
+        return try? getEntryID(dataStream: &dataStream, size: dataStream.count)
+    }
+
+    /// [MS-OXPROPS] 2.518 PidTagCorrelateMtsid
+    /// Data type: PtypBinary, 0x0102
+    /// References: [MS-OXCMAIL]
+    var correlateMtsid: Data? {
+        return getProperty(id: .tagCorrelateMtsid)
+    }
+
+    /// [MS-OXPROPS] 2.1112 PidTagSecurityDescriptor
+    /// Data type: PtypBinary, 0x0102
+    /// References: [MS-OXCMSG], [MS-OXCPERM], [MS-XWDVSEC]
+    var securityDescriptor: Data? {
+        return getProperty(id: .tagSecurityDescriptor)
+    }
+
+    /// [MS-OXPROPS] 2.1184 PidTagUrlCompNameSet
+    /// Data type: PtypBoolean, 0x000B
+    /// References: [MS-OXCMSG]
+    var urlCompNameSet: Bool? {
+        return getProperty(id: .tagUrlCompNameSet)
+    }
+
+    /// [MS-OXPROPS] 2.1030 PidTagStoreSupportMask
+    /// Data type: PtypInteger32, 0x0003
+    /// Defining reference: [MS-OXMSG] section 2.1.1.1
+    var storeSupportMask: StoreSupportMask? {
+        guard let rawValue: UInt32 = getProperty(id: .tagStoreSupportMask) else {
+            return nil
+        }
+
+        return StoreSupportMask(rawValue: rawValue)
+    }
+
+    /// [MS-OXPROPS] 2.871 PidTagSecureSubmitFlags
+    /// Data type: PtypInteger32, 0x0003
+    /// References: [MS-OXCFXICS]
+    var secureSubmitFlags: UInt32? {
+        return getProperty(id: .tagSecureSubmitFlags)
+    }
+
+    /// [MS-OXPROPS] 2.1185 PidTagUrlName
+    /// Data type: PtypString, 0x001F
+    /// References: [MS-XWDCAL], [MS-XWDDOC]
+    var urlName: String? {
+        return getProperty(id: .tagUrlName)
+    }
+
+    /// [MS-OXPROPS] 2.1159 PidTagSubfolder
+    /// Data type: PtypBoolean, 0x000B
+    /// References: [MS-XWDMAIL], [MS-XWDCAL], [MS-XWDDOC]
+    var subfolder: Bool? {
+        return getProperty(id: .tagSubfolder)
+    }
+
+    /// InTransitMessageCorrelator (PSETID_Common, string-named). Not in [MS-OXPROPS].
+    var inTransitMessageCorrelator: Data? {
+        return getProperty(name: .inTransitMessageCorrelator)
+    }
 }

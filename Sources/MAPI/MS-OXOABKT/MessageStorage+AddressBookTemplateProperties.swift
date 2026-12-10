@@ -19,4 +19,11 @@ public extension MessageStorage {
         var dataStream = DataStream(data)
         return try? TRowSet(dataStream: &dataStream)
     }
+
+    /// [MS-OXOABKT] 2.2.1 PidTagSelectable
+    /// Data type: PtypBoolean, 0x000B
+    /// This property is not set and, if set, is ignored.
+    var selectable: Bool? {
+        return getProperty(id: .tagSelectable)
+    }
 }

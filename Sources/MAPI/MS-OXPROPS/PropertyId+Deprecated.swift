@@ -4,6 +4,9 @@
 
 /// Earlier releases exposed these property IDs under placeholder names.
 public extension PropertyId {
+    @available(*, deprecated, renamed: "tagEndEmbed")
+    static let tafEndEmbed = PropertyId.tagEndEmbed
+
     @available(*, deprecated, renamed: "PR_IPM_ARCHIVE_ENTRYID")
     static let unknown0x35FF = PropertyId.PR_IPM_ARCHIVE_ENTRYID
 

@@ -1835,6 +1835,15 @@ public extension MessageStorage {
     var exceptionEndTime: Date? {
         return getProperty(id: .tagExceptionEndTime)
     }
+
+    /// [MS-OXOCAL] 2.2.10.1.6 PidTagExceptionReplaceTime Property
+    /// Type: PtypTime ([MS-OXCDATA] section 2.11.1)
+    /// Set on an Exception Attachment object. Indicates the original date and time, in UTC, at which
+    /// the instance in the recurrence pattern would have occurred if it were not an exception.
+    /// Not to be confused with `exceptionReplaceTime`, which reads PidLidExceptionReplaceTime.
+    var attachmentExceptionReplaceTime: Date? {
+        return getProperty(id: .tagExceptionReplaceTime)
+    }
     
     /// [MS-OXOCAL] 2.2.10.2.5 PidLidExceptionReplaceTime Property
     /// Type: PtypTime ([MS-OXCDATA] section 2.11.1)

@@ -1565,6 +1565,8 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             switch kvp.kind {
             case .stringNamed:
                 switch (kvp.guid, kvp.name) {
+                case (CommonlyUsedPropertySet.PSETID_Common, "InTransitMessageCorrelator"):
+                    s += dataAssert(value: prop.value, accessor: accessor, name: "inTransitMessageCorrelator")
                 case (CommonlyUsedPropertySet.PSETID_XmlExtractedEntities, "XmlExtractedMeetings"):
                     s += stringAssert(value: prop.value, accessor: accessor, name: "extractedMeetings")
                 case (CommonlyUsedPropertySet.PSETID_XmlExtractedEntities, "XmlExtractedContacts"):
@@ -1613,7 +1615,6 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
                      (CommonlyUsedPropertySet.PSETID_Common, "EntityNames"),
                      (CommonlyUsedPropertySet.PSETID_Common, "EntityNamesDelayed"),
                      (CommonlyUsedPropertySet.PSETID_Common, "ExchangeApplicationFlags"),
-                     (CommonlyUsedPropertySet.PSETID_Common, "InTransitMessageCorrelator"),
                      (CommonlyUsedPropertySet.PSETID_Common, "PropertyExistenceTracker"),
                      (CommonlyUsedPropertySet.PSETID_Common, "TeeNextPayload"),
                      (CommonlyUsedPropertySet.PSETID_Common, "TeeVersion"),
@@ -2607,7 +2608,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
         case PropertyId.PR_FREEBUSY_NT_SECURITY_DESCRIPTOR.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_FREEBUSY_NT_SECURITY_DESCRIPTOR")
         case PropertyId.tagSecurityDescriptor.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "tagSecurityDescriptor")
+            s += dataAssert(value: prop.value, accessor: accessor, name: "securityDescriptor")
         case PropertyId.tagResolveMethod.rawValue:
             s += enumAssert(value: prop.value, accessor: accessor, name: "resolveMethod", type: ResolveMethod.self)
         case PropertyId.unknown0x3668.rawValue:
@@ -2665,7 +2666,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
         case PropertyId.unknown0x3014.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3014")
         case PropertyId.tagContentFilterPhishingConfidenceLevel.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "tagContentFilterPhishingConfidenceLevel")
+            s += uint32Assert(value: prop.value, accessor: accessor, name: "contentFilterPhishingConfidenceLevel")
         case PropertyId.tagParentDisplay.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagParentDisplay")
         case PropertyId.tagLastModifierEntryId.rawValue:
@@ -2895,7 +2896,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
         case PropertyId.tagExceptionEndTime.rawValue:
             s += dateAssert(value: prop.value, accessor: accessor, name: "exceptionEndTime")
         case PropertyId.tagExceptionReplaceTime.rawValue:
-            s += dateAssert(value: prop.value, accessor: accessor, name: "exceptionReplaceTime")
+            s += dateAssert(value: prop.value, accessor: accessor, name: "attachmentExceptionReplaceTime")
         case PropertyId.tagAttachSize.rawValue:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "attachSize")
         case PropertyId.tagAttachmentFlags.rawValue:
@@ -2989,7 +2990,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
         case PropertyId.tagPrimarySendAccount.rawValue:
             s += stringAssert(value: prop.value, accessor: accessor, name: "primarySendAccount")
         case PropertyId.tagSentMailEntryId.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "tagSentMailEntryId")
+            s += entryIdAssert(value: prop.value, accessor: accessor, name: "sentMailEntryId")
         case PropertyId.tagStoreUnicodeMask.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagStoreUnicodeMask")
         case PropertyId.tagHasDeferredActionMessages.rawValue:
@@ -3417,7 +3418,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
         case PropertyId.tagUrlComponentName.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagUrlComponentName")
         case PropertyId.tagUrlCompNameSet.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "tagUrlCompNameSet")
+            s += boolAssert(value: prop.value, accessor: accessor, name: "urlCompNameSet")
         case PropertyId.PR_REPLY_RECIPIENT_SMTP_PROXIES.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_REPLY_RECIPIENT_SMTP_PROXIES")
         case PropertyId.tagDisableFullFidelity.rawValue:
@@ -3593,7 +3594,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
         case PropertyId.unknown0x1216.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x1216")
         case PropertyId.tagSecureSubmitFlags.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "tagSecureSubmitFlags")
+            s += uint32Assert(value: prop.value, accessor: accessor, name: "secureSubmitFlags")
         case PropertyId.unknown0x6000.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6000")
         case PropertyId.PR_NEW_NICK_NAME.rawValue:

@@ -109,6 +109,7 @@ public extension MessageStorage {
     /// or meeting is an all-day event; otherwise, false. Setting this property does not affect the start time or
     /// the end time of the appointment or meeting.
     /// For more details about the PidLidAppointmentSubType property, see [MS-OXPROPS] section 2.31.
+    @available(*, deprecated, renamed: "appointmentSubType")
     var apppointmentSubType: Bool? {
         return getProperty(name: .lidAppointmentSubType)
     }
@@ -628,7 +629,7 @@ public extension MessageStorage {
     /// Data type: PtypString ([MS-OXCDATA] section 2.11.1.6)
     /// The PidNameHttpmailSendMessage property ([MS-OXPROPS] section 2.440) gets the calculated
     /// mail submission URI to which outgoing mail is submitted.
-    var httpmailHtmlSendMessage: String? {
+    var httpmailSendMessage: String? {
         return getProperty(name: .nameHttpmailSendMessage)
     }
     

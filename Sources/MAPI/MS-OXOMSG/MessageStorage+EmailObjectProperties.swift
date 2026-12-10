@@ -1393,7 +1393,7 @@ public extension MessageStorage {
     /// The PidTagMessageSubmissionId property ([MS-OXPROPS] section 2.793) contains a unique
     /// identifier that indicates where the message originated. This property is optionally set, at the
     /// implementer's discretion, by a message transfer agent (MTA).
-    var submissionId: UInt32? {
+    var submissionId: Data? {
         return getProperty(id: .tagMessageSubmissionId)
     }
 

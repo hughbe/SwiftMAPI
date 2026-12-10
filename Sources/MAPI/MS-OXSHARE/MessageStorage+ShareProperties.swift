@@ -432,7 +432,7 @@ public extension MessageStorage {
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingInstanceGuid ([MS-OXPROPS] section 2.251)
     var sharingInstanceGuid: GUID? {
-        guard let data: Data = getProperty(name: .lidSharingInitiatorEntryId) else {
+        guard let data: Data = getProperty(name: .lidSharingInstanceGuid) else {
             return nil
         }
         
