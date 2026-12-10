@@ -210,6 +210,15 @@ private func enumAssert<T>(value: Any?, accessor: String, name: String, type: T.
     let rawValue: T.RawValue
     if let value = value as? UInt32, T.RawValue.self == Int32.self {
         rawValue = Int32(bitPattern: value) as! T.RawValue
+    } else if let value = value as? T.RawValue {
+        rawValue = value
+    } else if let value = value as? UInt32 {
+        // A PtypInteger32 property holding a 16-bit enumeration, such as PidLidCalendarType.
+        guard let narrowed = T.RawValue(exactly: value) else {
+            return "XCTAssertNil(\(accessor).\(name))\n"
+        }
+
+        rawValue = narrowed
     } else {
         rawValue = value as! T.RawValue
     }
@@ -2296,23 +2305,23 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000E):
                     s += uint32Assert(value: prop.value, accessor: accessor, name: "startRecurrenceTime")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000F):
-                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidEndRecurrenceDate")
+                    s += uint32Assert(value: prop.value, accessor: accessor, name: "endRecurrenceDate")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000010):
-                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidEndRecurrenceTime")
+                    s += uint32Assert(value: prop.value, accessor: accessor, name: "endRecurrenceTime")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000011):
                     s += int16Assert(value: prop.value, accessor: accessor, name: "dayInterval")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000012):
-                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidWeekInterval")
+                    s += int16Assert(value: prop.value, accessor: accessor, name: "weekInterval")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000013):
                     s += int16Assert(value: prop.value, accessor: accessor, name: "monthInterval")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000014):
-                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidYearInterval")
+                    s += int16Assert(value: prop.value, accessor: accessor, name: "yearInterval")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000017):
                     s += uint32Assert(value: prop.value, accessor: accessor, name: "monthOfYearMask")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000018):
                     s += enumAssert(value: prop.value, accessor: accessor, name: "oldRecurrenceType", type: OldRecurrenceType.self)
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000001C):
-                    s += unknownAssert(value: prop.value, accessor: accessor, namedPropertyName: "lidCalendarType")
+                    s += enumAssert(value: prop.value, accessor: accessor, name: "calendarType", type: RecurrencePattern.CalendarType.self)
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000001D):
                     s += stringAssert(value: prop.value, accessor: accessor, name: "allAttendeesList")
                 case (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000A):

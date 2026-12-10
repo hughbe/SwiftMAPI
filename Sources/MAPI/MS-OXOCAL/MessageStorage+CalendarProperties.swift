@@ -1726,8 +1726,13 @@ public extension MessageStorage {
     /// CalendarType field of the PidLidAppointmentRecur recurrence pattern is zero (0x0000), then
     /// the PidLidCalendarType property is computed as Gregorian (1).
     /// For more details about PidLidCalendarType, see [MS-OXPROPS] section 2.48.
-    var calendarType: String? {
-        return getProperty(name: .lidCalendarType)
+    var calendarType: RecurrencePattern.CalendarType? {
+        guard let rawValue: UInt32 = getProperty(name: .lidCalendarType),
+              let value = UInt16(exactly: rawValue) else {
+            return nil
+        }
+
+        return RecurrencePattern.CalendarType(rawValue: value)
     }
     
     /// [MS-OXOCAL] 2.2.7.3 PidLidAppointmentProposedStartWhole Property
