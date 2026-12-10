@@ -4372,6 +4372,8 @@ public enum PropertyId: UInt16 {
 
     case PR_AGING_GRANULARITY = 0x36ED
     
+    case unknown0x36EE = 0x36EE
+    
     // case unknown0x36EF = 0x36EF
 
     case unknown0x36F0 = 0x36F0
@@ -6493,7 +6495,7 @@ public enum PropertyId: UInt16 {
     /// Alternate names: PR_MESSAGE_CODEPAGE
     case tagMessageCodepage = 0x3FFD
 
-    // case unknown0x3FFE = 0x3FFE
+    case unknown0x3FFE = 0x3FFE
 
     case PR_FROM_I_HAVE = 0x3FFF
 
@@ -6938,7 +6940,7 @@ public enum PropertyId: UInt16 {
     
     // case unknown0x405C = 0x405C
     
-    // case unknown0x405D = 0x405D
+    case unknown0x405D = 0x405D
     
     case unknown0x405E = 0x405E
     

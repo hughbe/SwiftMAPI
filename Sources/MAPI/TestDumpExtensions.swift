@@ -1783,7 +1783,9 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
                      (GUID(0x403FC56B, 0xCD30, 0x47C5, 0x86F8, 0xEDE9E35A022B), "ComplianceTag"),
                      (GUID(0x33EBA41F, 0x7AA8, 0x422E, 0xBE7B, 0x79E1A98E54B3), "ConversationIndexTrackingEx"),
                      (GUID(0xC7A4569B, 0xF7AE, 0x4DC2, 0x9279, 0xA8FE2F3CAF89), "RetentionTagEntryId"),
-                     (GUID(0x58B6F260, 0x0251, 0x4293, 0x9737, 0x2EF23187F89D), "NavigationNodeCalendarArgbColor"):
+                     (GUID(0x58B6F260, 0x0251, 0x4293, 0x9737, 0x2EF23187F89D), "NavigationNodeCalendarArgbColor"),
+                     (CommonlyUsedPropertySet.PS_PUBLIC_STRINGS, "urn:schemas:calendar:version"),
+                     (CommonlyUsedPropertySet.PS_PUBLIC_STRINGS, "urn:schemas:calendar:sequence"):
                     s += unknownAssert(value: prop.value, accessor: accessor, name: kvp)
                 case (CommonlyUsedPropertySet.PSETID_XmlExtractedEntities, "GriffinTriageHeuristicsFeatureSet"):
                     s += "XCTAssertNotNil(\(accessor).getProperty(set: .xmlExtractedEntities, name: \"GriffinTriageHeuristicsFeatureSet\"))\n"
@@ -2406,7 +2408,30 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
                      (GUID(0x29F3AB53, 0x554D, 0x11D0, 0xA97C, 0x00A0C911F50A), 0x0000A044),
                      (GUID(0x29F3AB53, 0x554D, 0x11D0, 0xA97C, 0x00A0C911F50A), 0x0000A045),
                      (GUID(0x86030200, 0x0000, 0x0000, 0xc000, 0x000000000046), 0x00008004),
-                     (GUID(0x29f3ab55, 0x554d, 0x11d0, 0xa97c, 0x00a0c911f50a), 0x0000A074):
+                     (GUID(0x29f3ab55, 0x554d, 0x11d0, 0xa97c, 0x00a0c911f50a), 0x0000A074),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000004),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000006),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000007),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000008),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000009),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000B),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000C),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000D),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000E),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000000F),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000010),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000011),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000012),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000013),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000014),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000015),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000016),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000017),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000018),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000019),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000001C),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x0000001D),
+                     (CommonlyUsedPropertySet.PSETID_Meeting, 0x00000021):
                    s += unknownAssert(value: prop.value, accessor: accessor, name: kvp)
                 default:
                     failures.append("UNKNOWN!!: \(kvp), value: \(String(describing: prop.value))")
@@ -3765,6 +3790,18 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36E7")
         case PropertyId.unknown0x36E8.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36E8")
+        case PropertyId.unknown0x36EE.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36EE")
+        case PropertyId.unknown0x3FFE.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3FFE")
+        case PropertyId.unknown0x405D.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x405D")
+        case PropertyId.tagRulesTable.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "tagRulesTable")
+        case PropertyId.tagRecipientTrackStatusTime.rawValue:
+            s += dateAssert(value: prop.value, accessor: accessor, name: "recipientTrackStatusTime")
+        case PropertyId.tagAccessControlListData.rawValue:
+            s += dataAssert(value: prop.value, accessor: accessor, name: "accessControlListData")
         default:
             if let propId = PstPropertyId(rawValue: prop.key) {
                 failures.append("UNKNOWN!!: \(propId), value: \(String(describing: prop.value)), type: \(type(of: prop.value!))")

@@ -21,9 +21,7 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
             return "\(type)"
         }
 
-        if key < 0x8000 {
-            fatalError("Unknown property ID: \(key.hexString) with value \(valueString(key: key, value: value))")
-        }
+        // Files can contain property IDs this library does not name yet. Describing them must not crash.
         return key.hexString
     }
     
