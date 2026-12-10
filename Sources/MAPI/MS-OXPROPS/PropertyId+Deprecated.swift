@@ -4,6 +4,9 @@
 
 /// Earlier releases exposed these property IDs under placeholder names.
 public extension PropertyId {
+    @available(*, deprecated, renamed: "PR_IPM_ARCHIVE_ENTRYID")
+    static let unknown0x35FF = PropertyId.PR_IPM_ARCHIVE_ENTRYID
+
     @available(*, deprecated, renamed: "PR_POPIMAP_UID")
     static let unknown0x0E2F = PropertyId.PR_POPIMAP_UID
 

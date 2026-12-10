@@ -3879,7 +3879,9 @@ public enum PropertyId: UInt16 {
     
     // case unknown0x35FE = 0x35FE
 
-    case unknown0x35FF = 0x35FF
+    /// PR_IPM_ARCHIVE_ENTRYID 0x35FF PtypBinary
+    /// Not in [MS-OXPROPS]. Defined in Microsoft's MAPITags.h (microsoft/MAPIStubLibrary).
+    case PR_IPM_ARCHIVE_ENTRYID = 0x35FF
 
     /// [MS-OXPROPS] 2.644 PidTagContainerFlags
     /// Canonical name: PidTagContainerFlags
@@ -10476,6 +10478,11 @@ public enum PropertyId: UInt16 {
     
     // case unknown0x80A6 = 0x80A6
     
+    /// IDs from 0x8000 up are named property IDs (NPIDs). Each PST assigns them through its own
+    /// Name-to-ID Map, so they cannot have fixed names; resolve them with the file's map instead.
+    /// The cases below exist for test files whose messages use NPIDs that are missing from that
+    /// file's map. In the Aspose sample files (test.pst, Sub.pst, destination.pst) the messages were
+    /// copied from aspose_Outlook.pst without remapping its NPIDs.
     case unknown0x80A7 = 0x80A7
     
     case unknown0x80A8 = 0x80A8

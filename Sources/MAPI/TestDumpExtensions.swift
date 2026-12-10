@@ -2525,8 +2525,8 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36F6")
         case PropertyId.unknown0x365D.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x365D")
-        case PropertyId.unknown0x35FF.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x35FF")
+        case PropertyId.PR_IPM_ARCHIVE_ENTRYID.rawValue:
+            s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_IPM_ARCHIVE_ENTRYID")
         case PropertyId.unknown0x35EE.rawValue:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x35EE")
         case PstPropertyId.tagPstHiddenCount.rawValue:
