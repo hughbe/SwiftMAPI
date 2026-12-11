@@ -12,7 +12,7 @@ let package = Package(
             targets: ["MAPI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/hughbe/DataStream", from: "2.0.0"),
+        .package(url: "https://github.com/hughbe/DataStream", from: "2.1.0"),
         .package(url: "https://github.com/hughbe/WindowsDataTypes", from: "1.0.0"),
     ],
     targets: [

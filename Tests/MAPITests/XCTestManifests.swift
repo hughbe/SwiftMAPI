@@ -6,6 +6,7 @@ public func allTests() -> [XCTestCaseEntry] {
         testCase(MAPITests.allTests),
         testCase(EntryIDWriteTests.allTests),
         testCase(EntryIDHardeningTests.allTests),
+        testCase(ParserHardeningTests.allTests),
     ]
 }
 #endif
