@@ -355,6 +355,9 @@ public struct SearchFolderDefinition {
         public let restrictionData: SearchRestrictionData
         
         public init(dataStream: inout DataStream) throws {
+            try RestrictionNesting.enter()
+            defer { RestrictionNesting.leave() }
+
             /// RestrictionType (4 bytes): An integer that specifies the type of structure in the RestrictionData field. It can have one of the
             /// following values.
             let restrictionTypeRaw: UInt32 = try dataStream.read(endianess: .littleEndian)

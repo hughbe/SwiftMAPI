@@ -31,6 +31,9 @@ public struct Restriction: RestrictionPacket {
     public let packet: Any
     
     public init(dataStream: inout DataStream, standard: Bool) throws {
+        try RestrictionNesting.enter()
+        defer { RestrictionNesting.leave() }
+
         let restrictTypeRaw: UInt8 = try dataStream.read()
         guard let restrictType = RestrictType(rawValue: restrictTypeRaw) else {
             throw MAPIError.corrupted
