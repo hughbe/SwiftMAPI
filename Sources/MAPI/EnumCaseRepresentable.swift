@@ -140,6 +140,7 @@ extension ObjectType: EnumCaseRepresentable {
 extension OneOffEntryFlags: EnumCaseRepresentable {
     public static let caseNames: [(element: OneOffEntryFlags, name: String)] = [
         (.noRichInfo, ".noRichInfo"),
+        (.noLookup, ".noLookup"),
         (.unicode, ".unicode")
     ]
 }
