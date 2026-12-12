@@ -20,7 +20,7 @@ public struct CN {
     
     /// GlobalCounter (6 bytes): An unsigned 48-bit integer identifying the change to the messaging object.
     public var globalCounter: UInt64 {
-        return rawValue >> 16
+        return rawValue.globalCounterOfLittleEndianId
     }
     
     public init(rawValue: UInt64) {

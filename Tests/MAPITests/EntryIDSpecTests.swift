@@ -151,10 +151,10 @@ final class EntryIDSpecTests: XCTestCase {
         XCTAssertEqual(.privateMessage, message.messageType, file: file, line: line)
         XCTAssertEqual(guid(databaseGuid), message.folderDatabaseGuid, file: file, line: line)
         // GlobalCounter is read least significant byte first (see the report: Exchange writes it most significant first).
-        XCTAssertEqual(0xA6_4E_F0_00_00_00, message.folderGlobalCounter, file: file, line: line)
+        XCTAssertEqual(0xF0_4E_A6, message.folderGlobalCounter, file: file, line: line)
         XCTAssertEqual(0x0000, message.pad1, file: file, line: line)
         XCTAssertEqual(guid(databaseGuid), message.messageDatabaseGuid, file: file, line: line)
-        XCTAssertEqual(0xB0_D5_F0_00_00_00, message.messageGlobalCounter, file: file, line: line)
+        XCTAssertEqual(0xF0_D5_B0, message.messageGlobalCounter, file: file, line: line)
         XCTAssertEqual(0x0000, message.pad2, file: file, line: line)
     }
 
@@ -193,7 +193,7 @@ final class EntryIDSpecTests: XCTestCase {
         XCTAssertEqual(guid(publicStoreUid), folder.providerUid)
         XCTAssertEqual(.publicFolder, folder.folderType)
         XCTAssertEqual(guid(databaseGuid), folder.databaseGuid)
-        XCTAssertEqual(0x06_05_04_03_02_01, folder.globalCounter)
+        XCTAssertEqual(0x01_02_03_04_05_06, folder.globalCounter)
         XCTAssertEqual(0x0000, folder.pad)
         assertWrites(folder, bytes)
 
@@ -218,7 +218,7 @@ final class EntryIDSpecTests: XCTestCase {
         XCTAssertEqual(guid(mailboxGuid), folder.providerUid)
         XCTAssertEqual(.privateFolder, folder.folderType)
         XCTAssertEqual(guid(databaseGuid), folder.databaseGuid)
-        XCTAssertEqual(0xA6_4E_F0_00_00_00, folder.globalCounter)
+        XCTAssertEqual(0xF0_4E_A6, folder.globalCounter)
         XCTAssertEqual(0x0000, folder.pad)
         assertWrites(folder, bytes)
     }
@@ -707,13 +707,13 @@ final class EntryIDSpecTests: XCTestCase {
         XCTAssertEqual(8, dataStream.position)
         XCTAssertEqual(0xA64E_F000_0000_0001, folderID.rawValue)
         XCTAssertEqual(0x0001, folderID.replicaId)
-        XCTAssertEqual(0xA6_4E_F0_00_00_00, folderID.globalCounter)
+        XCTAssertEqual(0xF0_4E_A6, folderID.globalCounter)
 
         var dataStream2 = DataStream(Data(bytes))
         let messageID = try MessageID(dataStream: &dataStream2)
         XCTAssertEqual(8, dataStream2.position)
         XCTAssertEqual(0x0001, messageID.replicaId)
-        XCTAssertEqual(0xA6_4E_F0_00_00_00, messageID.globalCounter)
+        XCTAssertEqual(0xF0_4E_A6, messageID.globalCounter)
     }
 
     func testGIDAndLongTermID() throws {
@@ -722,13 +722,13 @@ final class EntryIDSpecTests: XCTestCase {
         let gid = try GID(dataStream: &dataStream)
         XCTAssertEqual(22, dataStream.position)
         XCTAssertEqual(guid(databaseGuid), gid.databaseGuid)
-        XCTAssertEqual(0x06_05_04_03_02_01, gid.globalCounter)
+        XCTAssertEqual(0x01_02_03_04_05_06, gid.globalCounter)
 
         var dataStream2 = DataStream(Data(gidBytes + [0x00, 0x00]))
         let longTermID = try LongTermID(dataStream: &dataStream2)
         XCTAssertEqual(24, dataStream2.position)
         XCTAssertEqual(guid(databaseGuid), longTermID.databaseGuid)
-        XCTAssertEqual(0x06_05_04_03_02_01, longTermID.globalCounter)
+        XCTAssertEqual(0x01_02_03_04_05_06, longTermID.globalCounter)
         XCTAssertEqual(0x0000, longTermID.pad)
     }
 
@@ -744,9 +744,9 @@ final class EntryIDSpecTests: XCTestCase {
         XCTAssertEqual(21, dataStream.position)
         XCTAssertEqual(0x01, serverId.ours)
         XCTAssertEqual(0x0001, serverId.folderID.replicaId)
-        XCTAssertEqual(0x2A00_0000_0000, serverId.folderID.globalCounter)
+        XCTAssertEqual(0x2A, serverId.folderID.globalCounter)
         XCTAssertEqual(0x0002, serverId.messageID.replicaId)
-        XCTAssertEqual(0x2B00_0000_0000, serverId.messageID.globalCounter)
+        XCTAssertEqual(0x2B, serverId.messageID.globalCounter)
         XCTAssertEqual(0x00000003, serverId.instance)
     }
 
