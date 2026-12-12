@@ -38,8 +38,6 @@ public struct VerbStream {
         for _ in 0..<self.count {
             let voteOption = try VoteOption(dataStream: &dataStream)
             voteOptions.append(voteOption)
-
-            try dataStream.skipChecked(count: 2)
         }
         
         self.voteOptions = voteOptions

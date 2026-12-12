@@ -22,21 +22,38 @@ public struct ContactLinkEntry {
         self.addrBookEntryIdCount = try dataStream.read(endianess: .littleEndian)
         
         /// FieldSize (4 bytes): The size of the AddrBookEntryIdCount field, minus 4.
+        // The text is garbled. What Outlook writes is a FlatEntryList ([MS-OXCDATA] 2.3.3): FieldSize is
+        // the number of bytes that follow it, and each EntryID has its own 4-byte size and is padded to a
+        // multiple of 4 bytes.
         self.fieldSize = try dataStream.read(endianess: .littleEndian)
+        guard self.fieldSize <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+        
+        let position = dataStream.position
         
         /// AddrBookEntryIdData (variable): The EntryID data. Repeated the number of times specified by the
         /// AddrBookEntryIdCount field. Address book EntryIDs are specified in [MS-OXCDATA] section 2.2.5.2.
+        /// Padding (3 bytes): Between 0 and 3 bytes of padding, up to the amount required to make the FieldSize
+        /// field a multiple of 4. The value of each padded byte MUST be 0x0000.
         var addrBookEntryIdData: [EntryID] = []
-        addrBookEntryIdData.reserveCapacity(Int(self.addrBookEntryIdCount))
+        var padding: [UInt8] = []
         for _ in 0..<self.addrBookEntryIdCount {
-            let entryId = try getEntryID(dataStream: &dataStream, size: Int(self.fieldSize))
-            addrBookEntryIdData.append(entryId)
+            let entry = try FlatEntry(dataStream: &dataStream)
+            addrBookEntryIdData.append(entry.entryID)
+            
+            // The last EntryID's padding may be left out.
+            let paddingCount = (4 - Int(entry.size) % 4) % 4
+            if dataStream.position - position + paddingCount <= Int(self.fieldSize) {
+                padding += try dataStream.readBytes(count: paddingCount)
+            }
         }
         
         self.addrBookEntryIdData = addrBookEntryIdData
+        self.padding = padding
         
-        /// Padding (3 bytes): Between 0 and 3 bytes of padding, up to the amount required to make the FieldSize
-        /// field a multiple of 4. The value of each padded byte MUST be 0x0000.
-        self.padding = try dataStream.readBytes(count: Int(self.fieldSize) % 4)
+        guard dataStream.position - position == Int(self.fieldSize) else {
+            throw MAPIError.corrupted
+        }
     }
 }

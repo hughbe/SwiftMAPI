@@ -111,7 +111,9 @@ public struct DistributionListStream {
             self.rawValue = rawValue
         }
         
-        public static let alwaysUseStream = Flags(rawValue: 0x00000001)
+        // Figure 3 puts Always Use Stream at bit 0, and these diagrams number bits from the most
+        // significant (compare [MS-OXOCFG] 2.2.7.1.4, where bits 12 and 13 are 0x000C0000).
+        public static let alwaysUseStream = Flags(rawValue: 0x80000000)
 
         public static let all: Flags = [.alwaysUseStream]
     }
