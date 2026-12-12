@@ -97,15 +97,16 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
                     key == PropertyId.tagWlinkStoreEntryId.rawValue {
                 // Values that don't parse (including empty ones) fall through to hex.
                 if let entryId = try? getEntryID(dataStream: &dataStream, size: dataStream.count) {
-                    return "\(entryId)"
+                    // Every EntryID structure has a description; interpolation would look for one at run time.
+                    return (entryId as? CustomStringConvertible)?.description ?? "\(entryId)"
                 }
             }
 
             if binary.count > 750 {
-                return "\(binary[0..<750].hexString)..."
+                return byteHexString(binary.prefix(750)) + "..."
             }
              
-            return binary.hexString
+            return byteHexString(binary)
         } else if let multipleBinary = typeID == dataArrayTypeID ? (value as! [Data]) : isKnownType ? nil : value as? [Data] ?? (value as? [[UInt8]])?.map({ Data($0) }) {
             var s = "[\n"
             for entry in multipleBinary.enumerated() {
@@ -185,7 +186,7 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
         case let value as Bool:
             return value ? "true" : "false"
         case let value as Date:
-            return value.description
+            return dateDescription(value)
         case let value as Int16:
             return value.description
         case let value as Int64:
@@ -223,4 +224,99 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
     }
 
     return s
+}
+
+private let hexDigits: [UInt8] = Array("0123456789ABCDEF".utf8)
+
+/// The same text as `Sequence.hexString` gives bytes, `[0x01, 0xFF]`, written directly rather than one element
+/// at a time through a generic iterator.
+internal func byteHexString(_ data: Data) -> String {
+    if data.isEmpty {
+        return "[]"
+    }
+
+    // "[" and "]", "0xHH" for each byte, and ", " between them.
+    let length = data.count * 6
+    // Written into an array, then decoded, since String(unsafeUninitializedCapacity:) needs macOS 11.
+    let utf8 = data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
+        [UInt8](unsafeUninitializedCapacity: length) { buffer, count in
+            hexDigits.withUnsafeBufferPointer { digits in
+                var index = 0
+                buffer[index] = UInt8(ascii: "[")
+                index += 1
+                for (offset, byte) in bytes.enumerated() {
+                    if offset != 0 {
+                        buffer[index] = UInt8(ascii: ",")
+                        buffer[index + 1] = UInt8(ascii: " ")
+                        index += 2
+                    }
+                    buffer[index] = UInt8(ascii: "0")
+                    buffer[index + 1] = UInt8(ascii: "x")
+                    buffer[index + 2] = digits[Int(byte >> 4)]
+                    buffer[index + 3] = digits[Int(byte & 0x0F)]
+                    index += 4
+                }
+                buffer[index] = UInt8(ascii: "]")
+                count = index + 1
+            }
+        }
+    }
+    return String(decoding: utf8, as: UTF8.self)
+}
+
+/// `Date.description`, `2006-01-02 03:04:05 +0000`, worked out directly for a whole second from 1601 to 9999, the
+/// dates FILETIMEs hold, and left to Foundation for any other.
+internal func dateDescription(_ date: Date) -> String {
+    let interval = date.timeIntervalSince1970
+    // 1601-01-01 and 10000-01-01.
+    guard interval >= -11_644_473_600, interval < 253_402_300_800, interval == interval.rounded(.down) else {
+        return date.description
+    }
+
+    let seconds = Int64(interval)
+    var days = seconds / 86_400
+    var secondOfDay = seconds % 86_400
+    if secondOfDay < 0 {
+        secondOfDay += 86_400
+        days -= 1
+    }
+
+    // Howard Hinnant's civil_from_days, for the proleptic Gregorian calendar.
+    let z = days + 719_468
+    let era = (z >= 0 ? z : z - 146_096) / 146_097
+    let dayOfEra = z - era * 146_097
+    let yearOfEra = (dayOfEra - dayOfEra / 1_460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365
+    let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
+    let shiftedMonth = (5 * dayOfYear + 2) / 153
+    let day = dayOfYear - (153 * shiftedMonth + 2) / 5 + 1
+    let month = shiftedMonth < 10 ? shiftedMonth + 3 : shiftedMonth - 9
+    let year = yearOfEra + era * 400 + (month <= 2 ? 1 : 0)
+
+    func digits(_ value: Int64, _ count: Int, into buffer: UnsafeMutableBufferPointer<UInt8>, at index: Int) {
+        var value = value
+        for position in stride(from: index + count - 1, through: index, by: -1) {
+            buffer[position] = UInt8(ascii: "0") + UInt8(value % 10)
+            value /= 10
+        }
+    }
+
+    // "yyyy-MM-dd HH:mm:ss +0000"
+    let utf8 = [UInt8](unsafeUninitializedCapacity: 25) { buffer, count in
+        digits(year, 4, into: buffer, at: 0)
+        buffer[4] = UInt8(ascii: "-")
+        digits(month, 2, into: buffer, at: 5)
+        buffer[7] = UInt8(ascii: "-")
+        digits(day, 2, into: buffer, at: 8)
+        buffer[10] = UInt8(ascii: " ")
+        digits(secondOfDay / 3_600, 2, into: buffer, at: 11)
+        buffer[13] = UInt8(ascii: ":")
+        digits(secondOfDay / 60 % 60, 2, into: buffer, at: 14)
+        buffer[16] = UInt8(ascii: ":")
+        digits(secondOfDay % 60, 2, into: buffer, at: 17)
+        for (offset, character) in " +0000".utf8.enumerated() {
+            buffer[19 + offset] = character
+        }
+        count = 25
+    }
+    return String(decoding: utf8, as: UTF8.self)
 }
