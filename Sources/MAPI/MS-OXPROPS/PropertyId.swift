@@ -1504,7 +1504,7 @@ public enum PropertyId: UInt16 {
     /// Data type: PT_STRING8, PT_UNICODE
     /// Area: MAPI Recipient
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrecipientnumberforadvice-canonical-property
-    case tagRecipientNumberForAdvice = 0x0C13
+    case tagRecipientNumberForAdvice = 0x0C14
 
     /// [MS-OXPROPS] 2.909 PidTagRecipientType
     /// Canonical name: PidTagRecipientType
@@ -3318,7 +3318,7 @@ public enum PropertyId: UInt16 {
     /// Defining reference: [MS-OXCTABL] section 2.2.1.4
     /// Consuming references: [MS-OXNSPI], [MS-OXOABK], [MS-OXOABKT]
     /// Alternate names: PR_DEPTH, ptagDepth
-    case tagDepth = 0x0305
+    case tagDepth = 0x3005
 
     /// PidTagProviderDisplay Canonical Property
     /// Not documented in specification but known on internet
@@ -3328,7 +3328,7 @@ public enum PropertyId: UInt16 {
     /// Data type: PT_STRING8, PT_UNICODE
     /// Area: MAPI common
     /// https://docs.microsoft.com/en-US/office/client-developer/outlook/mapi/pidtagproviderdisplay-canonical-property
-    case tagProviderDisplay = 0x0306
+    case tagProviderDisplay = 0x3006
 
     /// [MS-OXPROPS] 2.654 PidTagCreationTime
     /// Canonical name: PidTagCreationTime
@@ -3391,7 +3391,7 @@ public enum PropertyId: UInt16 {
     /// Data type: PT_BINARY
     /// Area: MAPI common
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagprovideruid-canonical-property
-    case tagProviderUid = 0x030C
+    case tagProviderUid = 0x300C
 
     /// PidTagProviderOrdinal Canonical Property
     /// Not documented in specification but known on internet

@@ -168,7 +168,7 @@ public extension MessageStorage {
     /// The PidNameAutomaticSpeechRecognitionData property ([MS-OXPROPS] section 2.375) contains
     /// the automated text transcription of the attached voice message.
     /// Further details on the format of this property are specified in section 2.2.2.5.
-    var automaticSpeechRecognitionData: String? {
+    var automaticSpeechRecognitionData: Data? {
         return getProperty(name: .nameAutomaticSpeechRecognitionData)
     }
 
@@ -177,7 +177,7 @@ public extension MessageStorage {
     /// The PidNameXRequireProtectedPlayOnPhone property ([MS-OXPROPS] section 2.479) specifies
     /// whether a protected voice message can only be played over the phone.
     /// Further details on the format of this property are specified in section 2.2.3.3.
-    var xRequireProtectedPlayOnPhone: String? {
+    var xRequireProtectedPlayOnPhone: Bool? {
         return getProperty(name: .nameXRequireProtectedPlayOnPhone)
     }
     

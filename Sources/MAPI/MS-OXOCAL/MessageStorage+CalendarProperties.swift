@@ -880,7 +880,7 @@ public extension MessageStorage {
     /// The PidLidLinkedTaskItems property ([MS-OXPROPS] section 2.159) specifies a list of
     /// PidTagEntryId properties ([MS-OXCPERM] section 2.2.4) of Task objects related to the Calendar
     /// object that are set by a client.<17> This property is not required.
-    var linkedTaskItems: String? {
+    var linkedTaskItems: [Data]? {
         return getProperty(name: .lidLinkedTaskItems)
     }
     
@@ -1169,7 +1169,7 @@ public extension MessageStorage {
     /// to the organizer the last sequence number that was sent to any attendee. For details about when
     /// and how a client increments the sequence number, see section 3.1.5.4. This property has no meaning
     /// for an attendee.
-    var appointmentLastSequence: Date? {
+    var appointmentLastSequence: UInt32? {
         return getProperty(name: .lidAppointmentLastSequence)
     }
     
@@ -1697,7 +1697,7 @@ public extension MessageStorage {
     /// The PidLidOldWhenStartWhole property ([MS-OXPROPS] section 2.193) indicates the original value
     /// of the PidLidAppointmentStartWhole property (section 2.2.1.5) before a meeting update.<30>
     /// This property is not required.
-    var oldWhenStartWhole: String? {
+    var oldWhenStartWhole: Date? {
         return getProperty(name: .lidOldWhenStartWhole)
     }
 
@@ -1706,7 +1706,7 @@ public extension MessageStorage {
     /// The PidLidOldWhenEndWhole property ([MS-OXPROPS] section 2.192) indicates the original value
     /// of the PidLidAppointmentEndWhole property (section 2.2.1.6) before a meeting update.<31>
     /// This property is not required.
-    var oldWhenEndWhole: String? {
+    var oldWhenEndWhole: Date? {
         return getProperty(name: .lidOldWhenEndWhole)
     }
 

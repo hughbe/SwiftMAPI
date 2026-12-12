@@ -1314,7 +1314,7 @@ public extension MessageStorage {
     /// references a Department object or departmental group. If either the Organization object is missing,
     /// this property is missing, or the property value is empty, the NSPI server does not have a department
     /// hierarchy for that organization.
-    var addressBookHierarchicalRootDepartment: Data? {
+    var addressBookHierarchicalRootDepartment: String? {
         return getProperty(id: .tagAddressBookHierarchicalRootDepartment)
     }
     

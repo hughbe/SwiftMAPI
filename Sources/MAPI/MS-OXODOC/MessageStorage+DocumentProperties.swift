@@ -96,7 +96,7 @@ public extension MessageStorage {
     /// Type: PtypTime ([MS-OXCDATA] section 2.11.1)
     /// The PidNameLastPrinted property ([MS-OXPROPS] section 2.449) specifies the time that the file
     /// was last printed.
-    var lastPrinted: String? {
+    var lastPrinted: Date? {
         return getProperty(name: .nameLastPrinted)
     }
     
@@ -240,7 +240,7 @@ public extension MessageStorage {
     /// Type: PtypMultipleString ([MS-OXCDATA] section 2.11.1)
     /// The PidNameDocumentParts property ([MS-OXPROPS] section 2.419) specifies the title of each part
     /// of the file attached to the Document object.
-    var documentParts: String? {
+    var documentParts: [String]? {
         return getProperty(name: .nameDocumentParts)
     }
     

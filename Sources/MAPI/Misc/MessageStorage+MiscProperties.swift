@@ -106,7 +106,7 @@ public extension MessageStorage {
     /// Contains a reason why a message transfer agent (MTA) has discarded a message.
     /// The reason contained in this property is used in a nondelivery report for the message.
     /// https://docs.microsoft.com/en-ie/office/client-developer/outlook/mapi/pidtagdiscardreason-canonical-property
-    var discardReason: Bool? {
+    var discardReason: UInt32? {
         return getProperty(id: .tagDiscardReason)
     }
 
@@ -200,7 +200,7 @@ public extension MessageStorage {
     /// Contains an ASN.1 proof of submission value.
     /// This property corresponds to an X.400 submission envelope per-message attribute.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagproofofsubmissionrequested-canonical-property
-    var proofOfSubmissionRequested: Data? {
+    var proofOfSubmissionRequested: Bool? {
         return getProperty(id: .tagProofOfSubmissionRequested)
     }
     
@@ -1469,7 +1469,7 @@ public extension MessageStorage {
     /// MAPI furnishes a totally unique PR_SEARCH_KEY (PidTagSearchKey) property in a hard-coded profile section called
     /// MUID_PROFILE_INSTANCE.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagprofilename-canonical-property
-    var profileName: Data? {
+    var profileName: String? {
         return getProperty(id: .tagProfileName)
     }
     

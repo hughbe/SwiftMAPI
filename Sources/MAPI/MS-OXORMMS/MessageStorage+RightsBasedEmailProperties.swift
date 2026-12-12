@@ -27,7 +27,7 @@ public extension MessageStorage {
     /// compressed Use License for the rights-managed email message. The compression format for the Use
     /// License is specified in [RFC1950]. When uncompressed, the resulting data is a length-prefixed
     /// Unicode string that is formatted as follows.
-    var rightsManagementLicense: Data? {
+    var rightsManagementLicense: [Data]? {
         return getProperty(name: .nameRightsManagementLicense)
     }
 }
