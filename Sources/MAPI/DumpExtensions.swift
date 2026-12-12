@@ -15,10 +15,16 @@ import WindowsDataTypes
 private let propertyNames: [UInt16: String] = {
     var names: [UInt16: String] = [:]
     for rawValue in UInt16.min...UInt16.max {
-        if let id = PstPropertyId(rawValue: rawValue) {
-            names[rawValue] = String(describing: id)
-        } else if let id = PropertyId(rawValue: rawValue) {
-            names[rawValue] = String(describing: id)
+        let pstName = PstPropertyId(rawValue: rawValue).map { String(describing: $0) }
+        let name = PropertyId(rawValue: rawValue).map { String(describing: $0) }
+        // [MS-PST] 2.4.7: the name-to-ID map's properties (PidTagNameidBucketCount, PidTagNameidStreamGuid,
+        // PidTagNameidBucketBase, ...) only exist in the map's own property context. Their IDs, such as
+        // 0x0002 and 0x1000, are ordinary properties everywhere else: PidTagAlternateRecipientAllowed and
+        // PidTagBody.
+        if let pstName = pstName, !(pstName.hasPrefix("tagNameid") && name != nil) {
+            names[rawValue] = pstName
+        } else if let name = name {
+            names[rawValue] = name
         }
     }
 
