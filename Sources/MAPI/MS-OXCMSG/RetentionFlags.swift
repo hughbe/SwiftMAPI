@@ -13,9 +13,9 @@
 /// The value of the PidTagRetentionFlags property is a bitwise OR of zero or more of the values from
 /// the following table.
 public struct RetentionFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

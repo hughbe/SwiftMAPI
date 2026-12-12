@@ -688,7 +688,7 @@ public extension MessageStorage {
     /// by using the value of the PidTagSensitivity property ([MS-OXCMSG] section 2.2.1.13) of the original
     /// message.
     var originalSensitivity: MessageSensitivity? {
-        guard let rawValue = (getProperty(id: .tagOriginalSensitivity) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagOriginalSensitivity) else {
             return nil
         }
         
@@ -1305,7 +1305,7 @@ public extension MessageStorage {
     /// the default value of 0x00000000 is used. If set, this property is set to one of the values in the
     /// following table.
     var autoProcessState: AutoProcessState? {
-        guard let rawValue = (getProperty(name: .lidAutoProcessState) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidAutoProcessState) else {
             return nil
         }
         
@@ -1377,7 +1377,7 @@ public extension MessageStorage {
     /// The PidTagMessageEditorFormat property ([MS-OXPROPS] section 2.784) specifies the format that
     /// an e-mail editor can use for editing the message body. Valid values are listed in the following table.
     var messageEditorFormat: MessageEditorFormat? {
-        guard let rawValue = (getProperty(id: .tagMessageEditorFormat) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagMessageEditorFormat) else {
             return nil
         }
         
@@ -1401,7 +1401,7 @@ public extension MessageStorage {
     /// indicates the likelihood that the current message is spam. Valid values are given in the following
     /// table.
     var senderIdStatus: MessageSenderStatus? {
-        guard let rawValue = (getProperty(id: .tagSenderIdStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagSenderIdStatus) else {
             return nil
         }
         
@@ -1859,7 +1859,7 @@ public extension MessageStorage {
     /// contain the following property columns.
     /// 0x0c15 PtypInteger32 PidTagRecipientType Type of recipient. 
     var recipientType: RecipientType? {
-        guard let value = (getProperty(id: .tagRecipientType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let value: Int32 = getProperty(id: .tagRecipientType) else {
             return nil
         }
         
@@ -1888,7 +1888,7 @@ public extension MessageStorage {
     /// which the value of the PidTagDeferredSendNumber property (section 2.2.3.2) is multiplied. If set,
     /// the PidTagDeferredSendUnits property has one of the values listed in the following table.
     var deferredSendUnits: MessageUnits? {
-        guard let value = (getProperty(id: .tagDeferredSendUnits) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let value: Int32 = getProperty(id: .tagDeferredSendUnits) else {
             return nil
         }
         
@@ -1935,7 +1935,7 @@ public extension MessageStorage {
     /// that the value of the PidTagExpiryNumber property (section 2.2.3.5) multiplies. If set, the following
     /// are the valid values of this property.
     var expiryUnits: MessageUnits? {
-        guard let value = (getProperty(id: .tagExpiryUnits) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let value: Int32 = getProperty(id: .tagExpiryUnits) else {
             return nil
         }
         

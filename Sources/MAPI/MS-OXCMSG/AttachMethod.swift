@@ -12,7 +12,7 @@ import Foundation
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagAttachMethod property ([MS-OXPROPS] section 2.601) represents the way the contents of an attachment are accessed.
 /// This property is set to one of the following values.
-public enum AttachMethod: UInt32 {
+public enum AttachMethod: Int32 {
     /// The attachment has just been created
     case none = 0x00000000
     

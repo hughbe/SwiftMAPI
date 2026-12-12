@@ -286,7 +286,7 @@ public extension MessageStorage {
     /// conflicts with the message. This property is not required.
     /// The following table defines valid values for the PidTagResolveMethod property.
     var resolveMethod: ResolveMethod? {
-        guard let rawValue = (getProperty(id: .tagResolveMethod) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagResolveMethod) else {
             return nil
         }
         

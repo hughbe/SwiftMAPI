@@ -78,7 +78,7 @@ public extension MessageStorage {
     /// specify conditions such that e-mail messages from contacts can be treated as junk. The conditions of
     /// the Junk Email rule are specified in the PidTagExtendedRuleMessageCondition property ([MSOXORULE] section 2.2.4.1.10). For details about creating the Junk Email rule, see section 3.1.4.1.
     var junkIncludeContacts: Bool? {
-        guard let rawValue = (getProperty(id: .tagJunkIncludeContacts) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagJunkIncludeContacts) else {
             return nil
         }
         
@@ -92,7 +92,7 @@ public extension MessageStorage {
     /// can be permanently deleted. If this property is set to 0 (zero), messages identified as spam cannot be
     /// permanently deleted.
     var junkPermanentlyDelete: Bool? {
-        guard let rawValue = (getProperty(id: .tagJunkPermanentlyDelete) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagJunkPermanentlyDelete) else {
             return nil
         }
         
@@ -118,7 +118,7 @@ public extension MessageStorage {
     /// messages from senders on the trusted senders list or sent to recipients on the trusted recipients list.
     /// The following table lists the valid values for this property.
     var junkThreshold: JunkThreshold? {
-        guard let rawValue = (getProperty(id: .tagJunkThreshold) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagJunkThreshold) else {
             return nil
         }
         

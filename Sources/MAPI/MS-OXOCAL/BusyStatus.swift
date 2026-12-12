@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidBusyStatus property ([MS-OXPROPS] section 2.48) specifies the availability of a user for the event described by the object.
 /// This property MUST be one of the values specified in the following table.
-public enum BusyStatus: UInt32 {
+public enum BusyStatus: Int32 {
     /// The user is available.
     case free = 0x00000000
     

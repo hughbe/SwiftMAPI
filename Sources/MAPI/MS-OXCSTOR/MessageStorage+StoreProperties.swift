@@ -73,7 +73,7 @@ public extension MessageStorage {
     /// The value 0x00000000 indicates that the mailbox does not have active search folders. The value 0x01000000 indicates that
     /// one or more active search folders have been created.
     var storeState: StoreState? {
-        guard let rawValue = (getProperty(id: .tagStoreState) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagStoreState) else {
             return nil
         }
         

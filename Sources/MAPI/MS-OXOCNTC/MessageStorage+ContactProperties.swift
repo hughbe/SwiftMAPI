@@ -620,7 +620,7 @@ public extension MessageStorage {
     /// 0x00000000, then the PidLidAddressBookProviderArrayType property would have the bit
     /// 0x00000001 set.
     var addressBookProviderEmailList: [AddressBookProviderEmailList]? {
-        guard let rawValues = (getProperty(name: .lidAddressBookProviderEmailList) as [Int32]?).map({ $0.map(UInt32.init(bitPattern:)) }) else {
+        guard let rawValues: [Int32] = getProperty(name: .lidAddressBookProviderEmailList) else {
             return nil
         }
         
@@ -638,7 +638,7 @@ public extension MessageStorage {
     /// For example, if this property has the bit 0x00000001 set, then one of the values of the
     /// PidLidAddressBookProviderEmailList property would be 0x00000000.
     var addressBookProviderArrayType: AddressBookProviderArrayType? {
-        guard let rawValue = (getProperty(name: .lidAddressBookProviderArrayType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidAddressBookProviderArrayType) else {
             return nil
         }
         
@@ -925,7 +925,7 @@ public extension MessageStorage {
     /// specified in the following table. If not set, the client SHOULD assume that the value is 0x00000000.
     /// This property is optional.
     var postalAddressId: PostalAddressId? {
-        guard let rawValue = (getProperty(name: .lidPostalAddressId) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidPostalAddressId) else {
             return nil
         }
         
@@ -1215,7 +1215,7 @@ public extension MessageStorage {
     /// specifies the state of the linking between the GAL contact and the duplicate contact.<8>
     /// The valid values for this property are specified in the following table.
     var contactLinkGlobalAddressListLinkState: ContactLinkGlobalAddressListLinkState? {
-        guard let rawValue = (getProperty(name: .lidContactLinkGlobalAddressListLinkState) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidContactLinkGlobalAddressListLinkState) else {
             return nil
         }
         
@@ -1469,7 +1469,7 @@ public extension MessageStorage {
     /// The PidTagGender property ([MS-OXPROPS] section 2.708) specifies the gender of the contact. If
     /// present, the property MUST be one of the following values. This property is optional.
     var gender: Gender? {
-        guard let rawValue = (getProperty(id: .tagGender) as Int16?).map(UInt16.init(bitPattern:)) else {
+        guard let rawValue: Int16 = getProperty(id: .tagGender) else {
             return nil
         }
         

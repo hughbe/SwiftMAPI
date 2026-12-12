@@ -11,9 +11,9 @@
 /// rendering data. This property contains a bitwise OR of zero or more of the following flags. If this property is absent or its value is
 /// 0x00000000, the attachment is available to be rendered in any format.
 public struct AttachFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

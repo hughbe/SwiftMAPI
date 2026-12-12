@@ -122,7 +122,7 @@ public extension MessageStorage {
     /// This property is not validated or enforced by the server. It is the responsibility of the client to keep
     /// this property synchronized.
     var calendarAttendeeRole: CalendarAttendeeRole? {
-        guard let rawValue = (getProperty(name: .nameCalendarAttendeeRole) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .nameCalendarAttendeeRole) else {
             return nil
         }
         
@@ -277,7 +277,7 @@ public extension MessageStorage {
     /// PidNameCalendarInstanceType property is single instance ("2") or exception ("3"), the value does
     /// not change.
     var calendarInstanceType: CalendarInstanceType? {
-        guard let rawValue = (getProperty(name: .nameCalendarInstanceType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .nameCalendarInstanceType) else {
             return nil
         }
         
@@ -452,7 +452,7 @@ public extension MessageStorage {
     /// section 2.397) is specified.
     /// The following table lists the valid values of the PidNameCalendarTimeZoneId property.
     var calendarTimeZoneId: CalendarTimeZoneId? {
-        guard let rawValue = (getProperty(name: .nameCalendarTimeZoneId) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .nameCalendarTimeZoneId) else {
             return nil
         }
         
@@ -874,7 +874,7 @@ public extension MessageStorage {
     /// recurrence pattern for the appointment or meeting.
     /// The following table lists the valid values.
     var oldRecurrenceType: OldRecurrenceType? {
-        guard let rawValue = (getProperty(name: .lidOldRecurrenceType) as Int16?).map(UInt16.init(bitPattern:)) else {
+        guard let rawValue: Int16 = getProperty(name: .lidOldRecurrenceType) else {
             return nil
         }
         
@@ -932,7 +932,7 @@ public extension MessageStorage {
     /// the remote status of the calendar item.
     /// The following table lists the valid values for this property
     var remoteStatus: RemoteStatus? {
-        guard let rawValue = (getProperty(name: .lidRemoteStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidRemoteStatus) else {
             return nil
         }
         

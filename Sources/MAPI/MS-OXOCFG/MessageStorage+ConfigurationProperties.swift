@@ -84,7 +84,7 @@ public extension MessageStorage {
     /// The bitmask is a bitwise OR of the following bits. Other bits MUST NOT be set and MUST be ignored if
     /// set.
     var roamingDatatypes: RoamingDatatypes? {
-        guard let rawValue = (getProperty(id: .tagRoamingDatatypes) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRoamingDatatypes) else {
             return nil
         }
         
@@ -250,7 +250,7 @@ public extension MessageStorage {
     /// The PidTagWlinkType property ([MS-OXPROPS] section 2.1073) specifies the type of navigation
     /// shortcut, as specified in section 2.2.9. The valid values of this property are as follows.
     var wlinkType: WlinkType? {
-        guard let rawValue = (getProperty(id: .tagFreeBusyMessageEmailAddressOrTagWlinkType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagFreeBusyMessageEmailAddressOrTagWlinkType) else {
             return nil
         }
         
@@ -262,7 +262,7 @@ public extension MessageStorage {
     /// The PidTagWlinkType property ([MS-OXPROPS] section 2.1073) specifies the type of navigation
     /// shortcut, as specified in section 2.2.9. The valid values of this property are as follows.
     var wlinkFlags: WlinkFlags? {
-        guard let rawValue = (getProperty(id: .tagScheduleInfoDelegateNamesWOrTagWlinkFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagScheduleInfoDelegateNamesWOrTagWlinkFlags) else {
             return nil
         }
         
@@ -360,7 +360,7 @@ public extension MessageStorage {
     /// The PidTagWlinkSection property ([MS-OXPROPS] section 2.1071) specifies the section where the
     /// shortcut can be grouped. The possible values are listed in the following table.
     var wlinkSection: WlinkSection? {
-        guard let rawValue = (getProperty(id: .tagScheduleInfoFreeBusyTentativeOrTagWlinkSection) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagScheduleInfoFreeBusyTentativeOrTagWlinkSection) else {
             return nil
         }
         

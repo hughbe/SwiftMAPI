@@ -86,7 +86,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagRuleState property ([MS-OXPROPS] section 2.957) MUST be set to 0x00000001
     var ruleState: RuleState? {
-        guard let rawValue = (getProperty(id: .tagRuleState) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRuleState) else {
             return nil
         }
         
@@ -250,7 +250,7 @@ public extension MessageStorage {
     /// message. This property has the same semantics and flag meanings as the PidTagRuleState property
     /// (section 2.2.1.3.1.3).
     var ruleMessageState: RuleState? {
-        guard let rawValue = (getProperty(id: .tagRuleMessageState) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRuleMessageState) else {
             return nil
         }
         
@@ -419,7 +419,7 @@ public extension MessageStorage {
     /// The PidTagRuleError property ([MS-OXPROPS] section 2.943) MUST be set to one of the following
     /// values, indicating the cause of the error encountered during the execution of the rule (2).
     var ruleError: RuleError? {
-        guard let rawValue = (getProperty(id: .tagRuleError) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRuleError) else {
             return nil
         }
         

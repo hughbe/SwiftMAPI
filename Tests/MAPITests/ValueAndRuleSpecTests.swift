@@ -105,11 +105,21 @@ final class ValueAndRuleSpecTests: XCTestCase {
             PropertyId.tagImportance.rawValue: Int32(2),
         ])
         XCTAssertEqual(-5, storage.messageSize)
-        XCTAssertEqual(MessageFlags(rawValue: 0x80000009), storage.messageFlags)
+        XCTAssertEqual(MessageFlags(rawValue: Int32(bitPattern: 0x80000009)), storage.messageFlags)
         XCTAssertEqual(true, storage.messageFlags?.contains(.read))
         XCTAssertEqual(-1, storage.replChangenum)
         XCTAssertEqual([1, -1], storage.formHostMap)
         XCTAssertEqual(.high, storage.importance)
+
+        // Enumerations and flag sets are backed by the property's own type, so the spec's -1 values
+        // ([MS-OXCMSG] 2.2.1.11, [MS-OXCSPAM] 2.2.1.4) are their raw values.
+        let minusOne = MockStorage(properties: [
+            PropertyId.tagPriority.rawValue: Int32(-1),
+            PropertyId.tagJunkThreshold.rawValue: Int32(-1),
+        ])
+        XCTAssertEqual(.notUrgent, minusOne.priority)
+        XCTAssertEqual(-1, MessagePriority.notUrgent.rawValue)
+        XCTAssertEqual(.noSpamFiltering, minusOne.junkThreshold)
 
         // An unsigned value isn't a PtypInteger32 value, so the accessors don't take it.
         XCTAssertNil(MockStorage(properties: [PropertyId.tagMessageSize.rawValue: UInt32(5)]).messageSize)

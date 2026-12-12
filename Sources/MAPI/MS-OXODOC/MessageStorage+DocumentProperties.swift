@@ -282,7 +282,7 @@ public extension MessageStorage {
     /// the Document object that is in the Document Libraries folder of the site mailbox.<1>
     /// The valid values for this property are shown in the following table.
     var pendingStateForSiteMailboxDocument: PendingStateForSiteMailboxDocument? {
-        guard let rawValue = (getProperty(name: .lidPendingStateForSiteMailboxDocument) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidPendingStateForSiteMailboxDocument) else {
             return nil
         }
         

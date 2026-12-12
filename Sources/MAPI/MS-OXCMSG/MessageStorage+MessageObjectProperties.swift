@@ -26,7 +26,7 @@ public extension MessageStorage {
     /// The PidTagAccess property ([MS-OXPROPS] section 2.499) indicates the operations available to the client for the object.
     /// The value is a bitwise OR of zero or more values from the following table. This property is read-only for the client.
     var access: MessageAccess? {
-        guard let rawValue = (getProperty(id: .tagAccess) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagAccess) else {
             return nil
         }
         
@@ -43,7 +43,7 @@ public extension MessageStorage {
     /// The PidTagAccessLevel property ([MS-OXPROPS] section 2.501) indicates the client's access level to the object. This property does not apply to Folder
     /// objects and Logon objects. This value of this property MUST be one of the values in the following table. This property is read-only for the client.
     var accessLevel: MessageAccessLevel? {
-        guard let rawValue = (getProperty(id: .tagAccessLevel) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagAccessLevel) else {
             return nil
         }
         
@@ -165,7 +165,7 @@ public extension MessageStorage {
     /// contain the following property columns.
     /// 0x0FFE PtypInteger32 PidTagObjectType Recipient Object type. 
     var objectType: ObjectType? {
-        guard let rawValue = (getProperty(id: .tagObjectType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagObjectType) else {
             return nil
         }
         
@@ -599,7 +599,7 @@ public extension MessageStorage {
     /// have no data rows, and MUST contain the following property columns.
     /// 0x0E07 PtypInteger32 PidTagMessageFlags Message flags 
     var messageFlags: MessageFlags? {
-        guard let rawValue = (getProperty(id: .tagMessageFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagMessageFlags) else {
             return nil
         }
         
@@ -731,7 +731,7 @@ public extension MessageStorage {
     /// have no data rows, and MUST contain the following property columns.
     /// 0x0E17 PtypInteger32 PidTagMessageStatus Message status
     var messageStatus: MessageStatus? {
-        guard let rawValue = (getProperty(id: .tagMessageStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagMessageStatus) else {
             return nil
         }
         
@@ -856,7 +856,7 @@ public extension MessageStorage {
     /// have no data rows, and MUST contain the following property columns.
     /// 0x0017 PtypInteger32 PidTagImportance Importance
     var importance: MessageImportance? {
-        guard let rawValue = (getProperty(id: .tagImportance) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagImportance) else {
             return nil
         }
         
@@ -875,7 +875,7 @@ public extension MessageStorage {
     /// message is to be sent by the messaging system.
     /// For more details about the PidTagPriority property, see [MS-OXPROPS] section 2.862.
     var priority: MessagePriority? {
-        guard let rawValue = (getProperty(id: .tagPriority) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagPriority) else {
             return nil
         }
         
@@ -912,7 +912,7 @@ public extension MessageStorage {
     /// have no data rows, and MUST contain the following property columns.
     /// 0x0036 PtypInteger32 PidTagSensitivity Sensitivity 
     var sensitivity: MessageSensitivity? {
-        guard let rawValue = (getProperty(id: .tagSensitivity) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagSensitivity) else {
             return nil
         }
         
@@ -961,7 +961,7 @@ public extension MessageStorage {
     ///  seCannotUndoCopy (0x00000800)
     ///  seCannotUndoMove (0x00001000)
     var sideEffects: MessageSideEffects? {
-        guard let rawValue = (getProperty(name: .lidSideEffects) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidSideEffects) else {
             return nil
         }
         
@@ -1296,7 +1296,7 @@ public extension MessageStorage {
     /// 0x00000000 | Message was not delivered through a trusted transport channel.
     /// 0x00000001 | Message was delivered through a trusted transport channel.
     var trustSender: Bool? {
-        guard let rawValue = (getProperty(id: .tagTrustSender) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagTrustSender) else {
             return nil
         }
         
@@ -1503,7 +1503,7 @@ public extension MessageStorage {
     /// The properties specified in [MS-OXCMSG] section 2.2.1.56 are used to specify Rich Text Format
     /// (RTF) for the body of a Task object.
     var nativeBody: MessageNativeBody? {
-        guard let rawValue = (getProperty(id: .tagNativeBody) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagNativeBody) else {
             return nil
         }
         
@@ -1795,7 +1795,7 @@ public extension MessageStorage {
     /// The value of the PidTagRetentionFlags property is a bitwise OR of zero or more of the values from
     /// the following table.
     var retentionFlags: RetentionFlags? {
-        guard let rawValue = (getProperty(id: .tagRetentionFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRetentionFlags) else {
             return nil
         }
         
@@ -2015,7 +2015,7 @@ public extension MessageStorage {
     /// Attachment object PC.
     /// 0x3705 PtypInteger32 PidTagAttachMethod Attachment method.
     var attachMethod: AttachMethod? {
-        guard let rawValue = (getProperty(id: .tagAttachMethod) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagAttachMethod) else {
             return nil
         }
         
@@ -2211,7 +2211,7 @@ public extension MessageStorage {
     /// the following flags. If this property is absent or its value is 0x00000000, the attachment is available
     /// to be rendered in any format.
     var attachFlags: AttachFlags? {
-        guard let rawValue = (getProperty(id: .tagAttachFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagAttachFlags) else {
             return nil
         }
         
@@ -2314,7 +2314,7 @@ public extension MessageStorage {
     /// The PidNameAttachmentOriginalPermissionType property ([MS-OXPROPS] section 2.370)
     /// contains the original permission type data associated with a web reference attachment.
     var attachmentOriginalPermissionType: AttachmentPermissionType? {
-        guard let rawValue = (getProperty(name: .nameAttachmentOriginalPermissionType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .nameAttachmentOriginalPermissionType) else {
             return nil
         }
         
@@ -2326,7 +2326,7 @@ public extension MessageStorage {
     /// The PidNameAttachmentPermissionType property ([MS-OXPROPS] section 2.371) contains the
     /// permission type data associated with a web reference attachment.
     var attachmentPermissionType: AttachmentPermissionType? {
-        guard let rawValue = (getProperty(name: .nameAttachmentPermissionType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .nameAttachmentPermissionType) else {
             return nil
         }
         

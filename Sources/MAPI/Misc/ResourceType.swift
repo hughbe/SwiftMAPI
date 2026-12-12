@@ -8,7 +8,7 @@
 /// Contains a value that indicates the service provider type.
 /// This property can have exactly one of the following values:
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagresourcetype-canonical-property
-public enum ResourceType: UInt32 {
+public enum ResourceType: Int32 {
     /// MAPI_STORE_PROVIDER Message store provider
     case storeProvider = 33
 

@@ -23,7 +23,7 @@ public extension MessageStorage {
     /// The PidLidNoteColor property ([MS-OXPROPS] section 2.183) specifies the suggested background
     /// color of the note. This property MUST be set to one of the values specified in the following table.<1>
     var noteColor: NoteColor? {
-        guard let rawValue = (getProperty(name: .lidNoteColor) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidNoteColor) else {
             return nil
         }
         

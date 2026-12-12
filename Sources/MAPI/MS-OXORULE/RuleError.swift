@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagRuleError property ([MS-OXPROPS] section 2.943) MUST be set to one of the following values, indicating the cause
 /// of the error encountered during the execution of the rule (2).
-public enum RuleError: UInt32 {
+public enum RuleError: Int32 {
     /// Generic error that doesn't fall into any of the other categories.
     case genericError = 0x00000001
     

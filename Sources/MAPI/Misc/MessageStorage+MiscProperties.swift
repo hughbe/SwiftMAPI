@@ -14,7 +14,7 @@ public extension MessageStorage {
     /// Contains the identifier of the mode for message acknowledgment.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagacknowledgementmode-canonical-property
     var acknowledgementMode: AcknowledgementMode? {
-        guard let rawValue = (getProperty(id: .tagTemplateDataOrTagAcknowledgementMode) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagTemplateDataOrTagAcknowledgementMode) else {
             return nil
         }
         
@@ -439,7 +439,7 @@ public extension MessageStorage {
     /// The default value is MAPI_MH_DP_PRIVATE_UA, that is, a MAPI client.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagdeliverypoint-canonical-property
     var deliveryPoint: DeliveryPoint? {
-        guard let rawValue = (getProperty(id: .tagDeliveryPoint) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagDeliveryPoint) else {
             return nil
         }
         
@@ -578,7 +578,7 @@ public extension MessageStorage {
     /// Contains a bitmask of flags indicating details about a message submission.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagsubmitflags-canonical-property
     var submitFlags: SubmitFlags? {
-        guard let rawValue = (getProperty(id: .tagSubmitFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagSubmitFlags) else {
             return nil
         }
         
@@ -704,7 +704,7 @@ public extension MessageStorage {
     /// For a service provider, one or more of the following flags can be set in PR_RESOURCE_FLAGS:
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagresourceflags-canonical-property
     var resourceFlags: ResourceFlags? {
-        guard let rawValue = (getProperty(id: .tagResourceFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagResourceFlags) else {
             return nil
         }
         
@@ -853,7 +853,7 @@ public extension MessageStorage {
     /// it is actually compressed or not.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagstoreunicodemask-canonical-property
     var storeUnicodeMask: StoreSupportMask? {
-        guard let rawValue = (getProperty(id: .tagStoreUnicodeMask) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagStoreUnicodeMask) else {
             return nil
         }
         
@@ -896,7 +896,7 @@ public extension MessageStorage {
     /// One or more of the following flags can be set for the bitmask:
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagvalidfoldermask-canonical-property
     var validFolderMask: ValidFolderMask? {
-        guard let rawValue = (getProperty(id: .tagValidFolderMask) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagValidFolderMask) else {
             return nil
         }
         
@@ -1075,7 +1075,7 @@ public extension MessageStorage {
     /// bits are reserved for use by MAPI; those not defined in the preceding list should be initially set to zero and not altered. 
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagstatus-canonical-property
     var status: FolderStatus? {
-        guard let rawValue = (getProperty(id: .tagStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagStatus) else {
             return nil
         }
         
@@ -1526,7 +1526,7 @@ public extension MessageStorage {
     /// One or more of the following flags can be set in PR_RESOURCE_METHODS:
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagresourcemethods-canonical-property
     var resourceMethods: ResourceMethods? {
-        guard let rawValue = (getProperty(id: .tagResourceMethods) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagResourceMethods) else {
             return nil
         }
         
@@ -1538,7 +1538,7 @@ public extension MessageStorage {
     /// This property can have exactly one of the following values:
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagresourcetype-canonical-property
     var resourceType: ResourceType? {
-        guard let rawValue = (getProperty(id: .tagResourceType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagResourceType) else {
             return nil
         }
         
@@ -1554,7 +1554,7 @@ public extension MessageStorage {
     /// Transport providers can also set their status objects' PR_STATUS_CODE properties to the following values:
     /// https://www.google.com/search?q=0x3E04+mapi&oq=0x3E04+mapi&aqs=chrome..69i57j33.704j0j1&sourceid=chrome&ie=UTF-8
     var statusCode: StatusCode? {
-        guard let rawValue = (getProperty(id: .tagStatusCode) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagStatusCode) else {
             return nil
         }
         
@@ -1653,7 +1653,7 @@ public extension MessageStorage {
     /// a remote procedure call (RPC) over Hypertext Transfer Protocol (HTTP).
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrpcoverhttpflags-canonical-property
     var rpcOverHttpFlags: RpcOverHttpFlags? {
-        guard let rawValue = (getProperty(id: .tagRpcOverHttpFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRpcOverHttpFlags) else {
             return nil
         }
         
@@ -1678,7 +1678,7 @@ public extension MessageStorage {
     /// Contains a bitmask of flags governing the behavior of a control used in a dialog box built from a display table.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagcontrolflags-canonical-property
     var controlFlags: DisplayTableControlFlags? {
-        guard let rawValue = (getProperty(id: .tagControlFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagControlFlags) else {
             return nil
         }
         
@@ -1709,7 +1709,7 @@ public extension MessageStorage {
     /// Contains a value indicating a control type for a control used in a dialog box.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagcontroltype-canonical-property
     var controlType: DisplayTableControlType? {
-        guard let rawValue = (getProperty(id: .tagControlType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagControlType) else {
             return nil
         }
         
@@ -2090,7 +2090,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32, 0x0003
     /// Defining reference: [MS-OXMSG] section 2.1.1.1
     var storeSupportMask: StoreSupportMask? {
-        guard let rawValue = (getProperty(id: .tagStoreSupportMask) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagStoreSupportMask) else {
             return nil
         }
 

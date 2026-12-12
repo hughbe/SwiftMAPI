@@ -11,7 +11,7 @@
 /// This property is present on the Message object only if the object has been flagged and is not present otherwise
 /// It MUST NOT exist on a meeting-related object, and it SHOULD NOT<1> exist on a Task object. When acting on
 /// other Message objects, this property is set to one of the following values.
-public enum FlagStatus: UInt32 {
+public enum FlagStatus: Int32 {
     /// The object is flagged as complete. This value is valid only for a complete flag.
     case complete = 0x00000001
     

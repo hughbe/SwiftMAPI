@@ -11,7 +11,7 @@
 /// recognize and be capable of accepting and returning these display types. The following table lists the permitted display type values for the
 /// Exchange Server NSPI Protocol.
 /// All clients and servers MUST NOT use any other display types.
-public enum DisplayType: UInt32 {
+public enum DisplayType: Int32 {
     /// A typical messaging user.
     case mailUser = 0x00000000
     

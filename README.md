@@ -21,7 +21,7 @@ import MAPI
 
 - Raw values are `Int16`, `Int32` and `Int64`, and their lists `[Int16]`, `[Int32]` and `[Int64]`. A `MessageStorage` implementation must return these types for its integer properties, or the accessors return nil. PtypErrorCode values stay `UInt32`.
 - Accessors that return a number return the signed type, such as `messageSize: Int32?` and `replChangenum: Int64?`.
-- Accessors that return flags or an enumeration are unchanged; they take the value's bits, so a flag in the top bit still works.
+- The enumerations and flag sets that integer properties hold are backed by the property's type: `Int32` (such as `MessageFlags`, `RecipientType` and `BusyStatus`) or `Int16` (`Gender`, `OldRecurrenceType`). Their `rawValue` is the property's value, and `MessagePriority.notUrgent` and `JunkThreshold.noSpamFiltering` are -1, as the specs define them. A flag in the top bit is `Int32(bitPattern: 0x80000000)`.
 - Descriptions print integers in decimal, so negative values show as negative numbers.
 - `MAPITestSupport` writes signed literals.
 - Property 0x1000 and other IDs below 0x8000 that MS-PST also uses for its named-property map are named by their MS-OXPROPS names (`tagBody`, not `tagNameidBucketBase`).

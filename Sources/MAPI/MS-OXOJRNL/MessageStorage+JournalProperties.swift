@@ -66,7 +66,7 @@ public extension MessageStorage {
     /// Journal object has a journal-associated attachment. This property MUST be set to one of the values
     /// in the following table.
     var logFlags: LogFlags? {
-        guard let rawValue = (getProperty(name: .lidLogFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidLogFlags) else {
             return nil
         }
         

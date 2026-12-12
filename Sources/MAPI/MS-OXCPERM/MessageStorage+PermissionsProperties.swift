@@ -126,7 +126,7 @@ public extension MessageStorage {
     /// The flags that are used to specify permissions are listed in the following table. The client and server
     /// MUST NOT set any other flags.
     var memberRights: MessageRights? {
-        guard let rawValue = (getProperty(id: .tagMemberRights) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagMemberRights) else {
             return nil
         }
         

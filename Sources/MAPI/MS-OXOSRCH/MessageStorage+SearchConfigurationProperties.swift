@@ -69,7 +69,7 @@ public extension MessageStorage {
     /// The PidTagSearchFolderTemplateId property ([MS-OXPROPS] section 2.990) specifies the ID of the template that is being used for
     /// the search. For more details about search templates, see section 2.2.3.
     var searchFolderTemplateId: SearchFolderTemplateId? {
-        guard let rawValue = (getProperty(id: .tagScheduleInfoResourceTypeOrTagSearchFolderTemplateId) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagScheduleInfoResourceTypeOrTagSearchFolderTemplateId) else {
             return nil
         }
         

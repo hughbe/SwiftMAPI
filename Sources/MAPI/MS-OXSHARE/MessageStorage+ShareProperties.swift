@@ -47,7 +47,7 @@ public extension MessageStorage {
     /// The PidLidSharingCapabilities property ([MS-OXPROPS] section 2.237) MUST be set to one of the
     /// following values.
     var sharingCapabilities: SharingCapabilities? {
-        guard let rawValue = (getProperty(name: .lidSharingCapabilities) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidSharingCapabilities) else {
             return nil
         }
         
@@ -88,7 +88,7 @@ public extension MessageStorage {
     /// The PidLidSharingFlavor property ([MS-OXPROPS] section 2.245) specifies the type of Sharing
     /// Message object. This property MUST be set to one of the following values.
     var sharingFlavor: SharingFlavor? {
-        guard let rawValue = (getProperty(name: .lidSharingFlavor) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidSharingFlavor) else {
             return nil
         }
         
@@ -315,7 +315,7 @@ public extension MessageStorage {
     /// sharing response with which the recipient of the sharing request responded. This property MUST
     /// be set to one of the following values.
     var sharingResponseType: SharingResponseType? {
-        guard let rawValue = (getProperty(name: .lidSharingResponseType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidSharingResponseType) else {
             return nil
         }
         

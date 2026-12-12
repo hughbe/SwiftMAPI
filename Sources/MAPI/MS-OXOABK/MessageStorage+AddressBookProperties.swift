@@ -137,7 +137,7 @@ public extension MessageStorage {
     /// The flags listed in the following table are defined for the bitmask of the PidTagContainerFlags
     /// property. The PidTagContainerFlags property MUST NOT contain any other flags.
     var containerFlags: ContainerFlags? {
-        guard let rawValue = (getProperty(id: .tagContainerFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagContainerFlags) else {
             return nil
         }
         
@@ -254,7 +254,7 @@ public extension MessageStorage {
     /// contain the following property columns.
     /// 0x3900 PtypInteger32 PidTagDisplayType Display type. 
     var displayType: DisplayType? {
-        guard let rawValue = (getProperty(id: .tagDisplayType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagDisplayType) else {
             return nil
         }
         
@@ -295,7 +295,7 @@ public extension MessageStorage {
     /// specified Address Book object to reserve the equipment.
     /// DT_SEC_DISTLIST 0x09 A distribution list used as a security group on the server.
     var displayTypeEx: DisplayTypeEx? {
-        guard let rawValue = (getProperty(id: .tagDisplayTypeEx) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagDisplayTypeEx) else {
             return nil
         }
         

@@ -116,55 +116,56 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
             return s
         } else if let valueAsUInt32 = typeID == int32TypeID ? UInt32(bitPattern: value as! Int32) : typeID == uint32TypeID ? (value as! UInt32) : isKnownType ? nil : (value as? Int32).map(UInt32.init(bitPattern:)) ?? value as? UInt32 {
             // PtypInteger32 values are signed ([MS-OXCDATA] 2.11.1); flags and enumerations are their bits.
-            if key == PropertyId.tagImportance.rawValue, let importance = MessageImportance(rawValue: valueAsUInt32) {
+            let valueAsInt32 = Int32(bitPattern: valueAsUInt32)
+            if key == PropertyId.tagImportance.rawValue, let importance = MessageImportance(rawValue: valueAsInt32) {
                 return importance.stringRepresentation
-            } else if key == PropertyId.tagSensitivity.rawValue, let sensitivity = MessageSensitivity(rawValue: valueAsUInt32) {
+            } else if key == PropertyId.tagSensitivity.rawValue, let sensitivity = MessageSensitivity(rawValue: valueAsInt32) {
                 return sensitivity.stringRepresentation
             } else if key == PropertyId.tagStoreSupportMask.rawValue {
-                let mask = StoreSupportMask(rawValue: valueAsUInt32)
+                let mask = StoreSupportMask(rawValue: valueAsInt32)
                 return mask.stringRepresentation
             } else if key == PropertyId.tagValidFolderMask.rawValue {
-                let mask = ValidFolderMask(rawValue: valueAsUInt32)
+                let mask = ValidFolderMask(rawValue: valueAsInt32)
                 return mask.stringRepresentation
             } else if key == PropertyId.tagMessageFlags.rawValue {
-                let flags = MessageFlags(rawValue: valueAsUInt32)
+                let flags = MessageFlags(rawValue: valueAsInt32)
                 return flags.stringRepresentation
             } else if key == PropertyId.tagMessageStatus.rawValue {
-                let flags = MessageStatus(rawValue: valueAsUInt32)
+                let flags = MessageStatus(rawValue: valueAsInt32)
                 return flags.stringRepresentation
-            } else if key == PropertyId.tagDisplayType.rawValue, let displayType = DisplayType(rawValue: valueAsUInt32) {
+            } else if key == PropertyId.tagDisplayType.rawValue, let displayType = DisplayType(rawValue: valueAsInt32) {
                 return displayType.stringRepresentation
-            } else if key == PropertyId.tagRecipientType.rawValue, let recipientType = RecipientType(rawValue: valueAsUInt32) {
+            } else if key == PropertyId.tagRecipientType.rawValue, let recipientType = RecipientType(rawValue: valueAsInt32) {
                 return recipientType.stringRepresentation
             } else if key == PropertyId.tagRecipientFlags.rawValue {
-                let recipientFlags = RecipientFlags(rawValue: valueAsUInt32)
+                let recipientFlags = RecipientFlags(rawValue: valueAsInt32)
                 return recipientFlags.stringRepresentation
-            } else if key == PropertyId.tagObjectType.rawValue, let objectType = ObjectType(rawValue: valueAsUInt32) {
+            } else if key == PropertyId.tagObjectType.rawValue, let objectType = ObjectType(rawValue: valueAsInt32) {
                 return objectType.stringRepresentation
-            } else if key == PropertyId.tagResolveMethod.rawValue, let resolveMethod = ResolveMethod(rawValue: valueAsUInt32) {
+            } else if key == PropertyId.tagResolveMethod.rawValue, let resolveMethod = ResolveMethod(rawValue: valueAsInt32) {
                 return resolveMethod.stringRepresentation
-            } else if key == PropertyId.tagAccessLevel.rawValue, let accessLevel = MessageAccessLevel(rawValue: valueAsUInt32) {
+            } else if key == PropertyId.tagAccessLevel.rawValue, let accessLevel = MessageAccessLevel(rawValue: valueAsInt32) {
                 return accessLevel.stringRepresentation
             } else if key == PropertyId.tagAccess.rawValue {
-                let access = MessageAccess(rawValue: valueAsUInt32)
+                let access = MessageAccess(rawValue: valueAsInt32)
                 return access.stringRepresentation
-            } else if key == PropertyId.tagAttachMethod.rawValue, let attachMethod = AttachMethod(rawValue: valueAsUInt32) {
+            } else if key == PropertyId.tagAttachMethod.rawValue, let attachMethod = AttachMethod(rawValue: valueAsInt32) {
                 return attachMethod.stringRepresentation
             } else if key == PropertyId.tagAttachFlags.rawValue {
-                let flags = AttachFlags(rawValue: valueAsUInt32)
+                let flags = AttachFlags(rawValue: valueAsInt32)
                 return flags.stringRepresentation
             } else if key == PropertyId.tagDisplayTypeEx.rawValue {
-                let flags = DisplayTypeEx(rawValue: valueAsUInt32)
+                let flags = DisplayTypeEx(rawValue: valueAsInt32)
                 return flags.stringRepresentation
             } else if key == PropertyId.tagToDoItemFlags.rawValue {
-                let flags = ToDoItemFlags(rawValue: valueAsUInt32)
+                let flags = ToDoItemFlags(rawValue: valueAsInt32)
                 return flags.stringRepresentation
-            }  else if key == PropertyId.tagFlagStatus.rawValue, let flagStatus = FlagStatus(rawValue: valueAsUInt32) {
+            }  else if key == PropertyId.tagFlagStatus.rawValue, let flagStatus = FlagStatus(rawValue: valueAsInt32) {
                 return flagStatus.stringRepresentation
-            }  else if key == PropertyId.tagFollowupIcon.rawValue, let followupIcon = FollowupIcon(rawValue: valueAsUInt32) {
+            }  else if key == PropertyId.tagFollowupIcon.rawValue, let followupIcon = FollowupIcon(rawValue: valueAsInt32) {
                 return followupIcon.stringRepresentation
             } else if key == PropertyId.tagSubmitFlags.rawValue {
-                let flags = SubmitFlags(rawValue: valueAsUInt32)
+                let flags = SubmitFlags(rawValue: valueAsInt32)
                 return flags.stringRepresentation
             }
             

@@ -42,7 +42,7 @@ public extension MessageStorage {
     /// The PidTagRowType property ([MS-OXPROPS] section 2.940) identifies the type of the row. The
     /// possible values are given in the following table.
     var rowType: RowType? {
-        guard let rawValue = (getProperty(id: .tagRowType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRowType) else {
             return nil
         }
         

@@ -10,7 +10,7 @@
 /// The PidTagSenderIdStatus property ([MS-OXPROPS] section 2.997) contains the results reported by the Sender ID agent, which compares
 /// the IP address of the message sender against the domain (called the purported responsible domain) of the sender's e-mail address.
 /// The value of this property indicates the likelihood that the current message is spam. Valid values are given in the following table.
-public enum MessageSenderStatus: UInt32 {
+public enum MessageSenderStatus: Int32 {
     /// The verification check was inconclusive.
     case neutral = 0x00000001
     

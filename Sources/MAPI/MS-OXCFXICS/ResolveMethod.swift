@@ -11,7 +11,7 @@ import Foundation
 /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagResolveMethod property ([MS-OXPROPS] section 2.929) specifies how to resolve any conflicts with the message.
 /// This property is not required. The following table defines valid values for the PidTagResolveMethod property.
-public enum ResolveMethod: UInt32 {
+public enum ResolveMethod: Int32 {
     /// A conflict resolve message SHOULD be generated.
     case `default` = 0x00000000
     

@@ -24,6 +24,21 @@ private func unsignedBits(_ value: Any?) -> Any? {
     }
 }
 
+/// The generator holds integer values as their unsigned bits (see `unsignedBits`); this gives them back as an
+/// enumeration's or flag set's raw type. A 32-bit value only becomes a 16-bit raw value if it fits.
+private func rawBits<R: FixedWidthInteger>(_ value: Any?, as type: R.Type) -> R? {
+    switch value {
+    case let value as R:
+        return value
+    case let value as UInt32:
+        return R.bitWidth == 32 ? R(truncatingIfNeeded: value) : R(exactly: Int32(bitPattern: value))
+    case let value as UInt16:
+        return R.bitWidth == 16 ? R(truncatingIfNeeded: value) : R(exactly: Int16(bitPattern: value))
+    default:
+        return nil
+    }
+}
+
 private func boolAssert(value: Any?, accessor: String, name: String) -> String {
     let actual: Bool
     if let value = value as? UInt32 {
@@ -210,23 +225,8 @@ private func xidAssert(value: Any?, accessor: String, name: String) -> String {
 }
 
 private func enumAssert<T>(value: Any?, accessor: String, name: String, type: T.Type) -> String where T: RawRepresentable, T: EnumCaseRepresentable, T.RawValue: FixedWidthInteger, T.Element: RawRepresentable, T.Element.RawValue == T.RawValue {
-    let rawValue: T.RawValue
-    if let value = value as? UInt32, T.RawValue.self == Int32.self {
-        rawValue = Int32(bitPattern: value) as! T.RawValue
-    } else if let value = value as? T.RawValue {
-        rawValue = value
-    } else if let value = value as? UInt32 {
-        // A PtypInteger32 property holding a 16-bit enumeration, such as PidLidCalendarType.
-        guard let narrowed = T.RawValue(exactly: value) else {
-            return "XCTAssertNil(\(accessor).\(name))\n"
-        }
-
-        rawValue = narrowed
-    } else {
-        rawValue = value as! T.RawValue
-    }
-
-    guard let actual = T(rawValue: rawValue) else {
+    // A PtypInteger32 property can hold a 16-bit enumeration, such as PidLidCalendarType.
+    guard let rawValue = rawBits(value, as: T.RawValue.self), let actual = T(rawValue: rawValue) else {
         return "XCTAssertNil(\(accessor).\(name))\n"
     }
 
@@ -234,12 +234,12 @@ private func enumAssert<T>(value: Any?, accessor: String, name: String, type: T.
 }
 
 private func multipleEnumAssert<T>(value: Any?, accessor: String, name: String, type: T.Type) -> String where T: RawRepresentable, T: EnumCaseRepresentable, T.RawValue: FixedWidthInteger, T.Element: RawRepresentable, T.Element.RawValue == T.RawValue {
-    let actual = value as! [T.RawValue]
+    let actual = (value as! [Any]).map { rawBits($0, as: T.RawValue.self)! }
     return "XCTAssertEqual([\(actual.compactMap(T.init).map { $0.stringRepresentation }.joined(separator: ","))], \(accessor).\(name)!)\n"
 }
 
 private func optionSetAssert<T>(value: Any?, accessor: String, name: String, type: T.Type) -> String where T: OptionSet, T: EnumCaseRepresentable, T.RawValue: FixedWidthInteger {
-    let actual = T(rawValue: value as! T.RawValue)!
+    let actual = T(rawValue: rawBits(value, as: T.RawValue.self)!)!
     let caseNames = actual.stringRepresentation
     return "XCTAssertEqual(\(caseNames), \(accessor).\(name))\n"
 }

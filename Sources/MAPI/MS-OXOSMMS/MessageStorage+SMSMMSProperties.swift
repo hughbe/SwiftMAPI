@@ -39,7 +39,7 @@ public extension MessageStorage {
     /// used to send the SMS or MMS message. The value of this property MUST be one of the values in the
     /// following table.
     var omsServiceType: OMSServiceType? {
-        guard let rawValue = (getProperty(name: .nameOMSServiceType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .nameOMSServiceType) else {
             return nil
         }
         
@@ -51,7 +51,7 @@ public extension MessageStorage {
     /// The PidNameOMSSourceType property ([MS-OXPROPS] section 2.458) indicates the source of the
     /// SMS or MMS message. The value of this property MUST be one of the values in the following table.
     var omsSourceType: OMSSourceType? {
-        guard let rawValue = (getProperty(name: .nameOMSSourceType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .nameOMSSourceType) else {
             return nil
         }
         

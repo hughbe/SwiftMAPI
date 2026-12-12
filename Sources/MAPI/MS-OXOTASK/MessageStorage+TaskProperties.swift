@@ -50,7 +50,7 @@ public extension MessageStorage {
     /// Task object that is embedded in the task communication. The following table specifies the valid
     /// values for this property.
     var taskMode: TaskMode? {
-        guard let rawValue = (getProperty(name: .lidTaskMode) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidTaskMode) else {
             return nil
         }
         
@@ -74,7 +74,7 @@ public extension MessageStorage {
     ///  For other flags: the PidLidTaskStatus property is not present.
     /// The server does not set this property.
     var taskStatus: TaskStatus? {
-        guard let rawValue = (getProperty(name: .lidTaskStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidTaskStatus) else {
                 return nil
         }
         
@@ -252,7 +252,7 @@ public extension MessageStorage {
     /// The PidLidTaskState property ([MS-OXPROPS] section 2.334) indicates the current assignment state
     /// of the Task object. The value is one of the following.
     var taskState: TaskState? {
-        guard let rawValue = (getProperty(name: .lidTaskState) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidTaskState) else {
             return nil
         }
         
@@ -316,7 +316,7 @@ public extension MessageStorage {
     /// PidLidTaskLastUpdate property (section 2.2.2.2.10) MUST also be set to the current time.
     /// The value is one of the following (listed in order of decreasing priority).
     var taskHistory: TaskHistory? {
-        guard let rawValue = (getProperty(name: .lidTaskHistory) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidTaskHistory) else {
             return nil
         }
         
@@ -380,7 +380,7 @@ public extension MessageStorage {
     /// This property can be left unset; if set, it MUST be set to a bitwise OR of zero or more of the following
     /// flags. Any other settings MUST be ignored.
     var taskMultipleRecipients: TaskMultipleRecipients? {
-        guard let rawValue = (getProperty(name: .lidTaskMultipleRecipients) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidTaskMultipleRecipients) else {
             return nil
         }
         
@@ -448,7 +448,7 @@ public extension MessageStorage {
     /// The PidLidTaskOwnership property ([MS-OXPROPS] section 2.329) indicates the role of the current
     /// user relative to the Task object. The value is one of the following.
     var taskOwnership: TaskOwnership? {
-        guard let rawValue = (getProperty(name: .lidTaskOwnership) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidTaskOwnership) else {
             return nil
         }
         
@@ -460,7 +460,7 @@ public extension MessageStorage {
     /// The PidLidTaskAcceptanceState property ([MS-OXPROPS] section 2.305) indicates the acceptance
     /// state of the task. The value is one of the following.
     var taskAcceptanceState: TaskAcceptanceState? {
-        guard let rawValue = (getProperty(name: .lidTaskAcceptanceState) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidTaskAcceptanceState) else {
             return nil
         }
         

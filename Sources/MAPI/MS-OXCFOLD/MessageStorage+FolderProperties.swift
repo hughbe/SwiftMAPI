@@ -154,7 +154,7 @@ public extension MessageStorage {
     /// specifies the type or state of a folder. The value is a bitwise OR of zero or more values from the
     /// following table.
     var folderFlags: FolderFlags? {
-        guard let rawValue = (getProperty(id: .tagFolderFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagFolderFlags) else {
             return nil
         }
         
@@ -518,7 +518,7 @@ public extension MessageStorage {
     /// The PidTagFolderType property ([MS-OXPROPS] section 2.696) specifies the type of the folder.
     /// The valid values of the PidTagFolderType property are listed in the following table.
     var folderType: FolderType? {
-        guard let rawValue = (getProperty(id: .tagFolderType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagFolderType) else {
             return nil
         }
         
@@ -532,7 +532,7 @@ public extension MessageStorage {
     /// section 2.2.7). The FreeBusyDetailed flag and the FreeBusySimple flag do not apply to the
     /// PidTagRights property.
     var rights: MessageRights? {
-        guard let rawValue = (getProperty(id: .tagRights) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRights) else {
             return nil
         }
         

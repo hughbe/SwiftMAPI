@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidTaskStatus property ([MS-OXPROPS] section 2.335) specifies the status of the user's progress on the task.
 /// The value is one of the following.
-public enum TaskStatus: UInt32 {
+public enum TaskStatus: Int32 {
     /// The user has not started work on the Task object. If the property is set to this value, the value of the PidLidPercentComplete
     /// property (section 2.2.2.2.3) MUST be 0.0.
     case notStarted = 0x00000000

@@ -11,9 +11,9 @@
 /// specifies the type or state of a folder. The value is a bitwise OR of zero or more values from the
 /// following table.
 public struct FolderFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

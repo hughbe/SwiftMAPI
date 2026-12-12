@@ -11,7 +11,7 @@
 /// address is the Mailing Address for this contact. If present, the property MUST have one of the values
 /// specified in the following table. If not set, the client SHOULD assume that the value is 0x00000000.
 /// This property is optional.
-public enum PostalAddressId: UInt32 {
+public enum PostalAddressId: Int32 {
     /// No address is selected as the Mailing Address. PidTagStreetAddress (section 2.2.1.3.1),
     /// PidTagLocality (section 2.2.1.3.2), PidTagStateOrProvince (section 2.2.1.3.3),
     /// PidTagPostalCode (section 2.2.1.3.4), PidTagCountry (section 2.2.1.3.5),

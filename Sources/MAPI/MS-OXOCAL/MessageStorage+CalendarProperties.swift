@@ -138,7 +138,7 @@ public extension MessageStorage {
     /// section 2.2.1.2.
     /// For more details about the PidLidBusyStatus property, see [MS-OXPROPS] section 2.47.
     var busyStatus: BusyStatus? {
-        guard let rawValue = (getProperty(name: .lidBusyStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidBusyStatus) else {
             return nil
         }
         
@@ -151,7 +151,7 @@ public extension MessageStorage {
     /// that describes the auxiliary state of the object. This property is not required. The individual flags that
     /// can be set are specified in the following diagram.
     var appointmentAuxiliaryFlags: AppointmentAuxiliaryFlags? {
-        guard let rawValue = (getProperty(name: .lidAppointmentAuxiliaryFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidAppointmentAuxiliaryFlags) else {
             return nil
         }
         
@@ -277,7 +277,7 @@ public extension MessageStorage {
     /// For more details about the PidLidAppointmentStateFlags property, see [MS-OXPROPS] section
     /// 2.30.
     var appointmentStateFlags: AppointmentStateFlags? {
-        guard let rawValue = (getProperty(name: .lidAppointmentStateFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidAppointmentStateFlags) else {
             return nil
         }
         
@@ -307,7 +307,7 @@ public extension MessageStorage {
     /// response status of the attendee.
     /// For more details about PidLidResponseStatus, see [MS-OXPROPS] section 2.231.
     var responseStatus: ResponseStatus? {
-        guard let rawValue = (getProperty(name: .lidResponseStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidResponseStatus) else {
             return nil
         }
         
@@ -853,7 +853,7 @@ public extension MessageStorage {
     /// 2.2.1.45.
     /// For more details about the PidLidRecurrenceType property, see [MS-OXPROPS] section 2.215.
     var recurrenceType: RecurrenceType? {
-        guard let rawValue = (getProperty(name: .lidRecurrenceType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidRecurrenceType) else {
             return nil
         }
         
@@ -906,7 +906,7 @@ public extension MessageStorage {
     /// when displaying a Calendar object. The client SHOULD set this property for backward compatibility
     /// with older clients. The valid values for this property are listed in the following table.
     var appointmentColor: AppointmentColor? {
-        guard let rawValue = (getProperty(name: .lidAppointmentColor) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidAppointmentColor) else {
             return nil
         }
         
@@ -1019,7 +1019,7 @@ public extension MessageStorage {
     /// The PidLidConferencingType ([MS-OXPROPS] section 2.67) property specifies the type of the
     /// meeting. The value of this property MUST be set to one of the values listed in the following table.
     var conferencingType: ConferencingType? {
-        guard let rawValue = (getProperty(name: .lidConferencingType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidConferencingType) else {
             return nil
         }
         
@@ -1146,7 +1146,7 @@ public extension MessageStorage {
     /// The PidLidClientIntent property ([MS-OXPROPS] section 2.59) indicates what actions a user has
     /// taken on a Meeting object.
     var clientIntent: ClientIntent? {
-        guard let rawValue = (getProperty(name: .lidClientIntent) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidClientIntent) else {
             return nil
         }
         
@@ -1308,7 +1308,7 @@ public extension MessageStorage {
     /// describes the recipient (2) status. This property is not required. The following individual flags can be
     /// set.
     var recipientFlags: RecipientFlags? {
-        guard let rawValue = (getProperty(id: .tagRecipientFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRecipientFlags) else {
             return nil
         }
         
@@ -1335,7 +1335,7 @@ public extension MessageStorage {
     ///  respDeclined (0x00000004)
     ///  respTentative (0x00000002)
     var recipientTrackStatus: ResponseStatus? {
-        guard let rawValue = (getProperty(id: .tagRecipientTrackStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRecipientTrackStatus) else {
             return nil
         }
         
@@ -1465,7 +1465,7 @@ public extension MessageStorage {
     /// processing actions have been taken on the Meeting Request object or Meeting Update object.
     /// The following flags can be set.
     var serverProcessingActions: ServerProcessingActions? {
-        guard let rawValue = (getProperty(name: .lidServerProcessingActions) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidServerProcessingActions) else {
             return nil
         }
         
@@ -1607,7 +1607,7 @@ public extension MessageStorage {
     /// how the Meeting object has changed.<27> This property is not required. The individual flags that
     /// can be set are as follows.
     var changeHighlight: ChangeHighlight? {
-        guard let rawValue = (getProperty(name: .lidChangeHighlight) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidChangeHighlight) else {
             return nil
         }
         
@@ -1644,7 +1644,7 @@ public extension MessageStorage {
     /// sent. The allowable values of this property are the same as those for the PidLidBusyStatus property.
     /// For more details about the PidLidIntendedBusyStatus property, see [MS-OXPROPS] section 2.151.
     var intendedBusyStatus: BusyStatus? {
-        guard let rawValue = (getProperty(name: .lidIntendedBusyStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidIntendedBusyStatus) else {
             return nil
         }
         
@@ -1665,7 +1665,7 @@ public extension MessageStorage {
     /// mtgDelegatorCopy 0x00100000 This is set on the delegator's copy when a delegate will handle
     /// meeting-related objects. For more details, see section 3.1.4.7.2.1.
     var meetingType: MeetingType? {
-        guard let rawValue = (getProperty(name: .lidMeetingType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let rawValue: Int32 = getProperty(name: .lidMeetingType) else {
             return nil
         }
         
