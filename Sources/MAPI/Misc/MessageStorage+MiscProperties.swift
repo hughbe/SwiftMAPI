@@ -1262,7 +1262,10 @@ public extension MessageStorage {
         var results: [GUID] = []
         results.reserveCapacity(count)
         for _ in 0..<count {
-            let result = try! GUID(dataStream: &dataStream)
+            guard let result = try? GUID(dataStream: &dataStream) else {
+                return nil
+            }
+
             results.append(result)
         }
         
@@ -1283,7 +1286,10 @@ public extension MessageStorage {
         var results: [GUID] = []
         results.reserveCapacity(count)
         for _ in 0..<count {
-            let result = try! GUID(dataStream: &dataStream)
+            guard let result = try? GUID(dataStream: &dataStream) else {
+                return nil
+            }
+
             results.append(result)
         }
         
@@ -1410,7 +1416,10 @@ public extension MessageStorage {
         var results: [GUID] = []
         results.reserveCapacity(count)
         for _ in 0..<count {
-            let result = try! GUID(dataStream: &dataStream)
+            guard let result = try? GUID(dataStream: &dataStream) else {
+                return nil
+            }
+
             results.append(result)
         }
         

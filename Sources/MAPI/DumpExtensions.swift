@@ -7,22 +7,34 @@
 
 import DataStream
 import Foundation
+import WindowsDataTypes
 
 
+/// The name of every property ID this library knows, worked out once: describing an enum case
+/// goes through reflection, which is slow to repeat for every property.
+private let propertyNames: [UInt16: String] = {
+    var names: [UInt16: String] = [:]
+    for rawValue in UInt16.min...UInt16.max {
+        if let id = PstPropertyId(rawValue: rawValue) {
+            names[rawValue] = String(describing: id)
+        } else if let id = PropertyId(rawValue: rawValue) {
+            names[rawValue] = String(describing: id)
+        }
+    }
+
+    return names
+}()
+
+/// Every property as `- name: value` lines, sorted by property ID so the output is the same on
+/// every run.
 public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt16: NamedProperty]?) -> String {
     func keyString(key: UInt16, value: Any?) -> String {
         if key >= 0x8000, let kvp = namedProperties?[key - 0x8000] {
             return kvp.description
         }
 
-        if let type = PstPropertyId(rawValue: key) {
-            return "\(type)"
-        } else if let type = PropertyId(rawValue: key) {
-            return "\(type)"
-        }
-
         // Files can contain property IDs this library does not name yet. Describing them must not crash.
-        return key.hexString
+        return propertyNames[key] ?? key.hexString
     }
     
     func valueString(key: UInt16, value: Any?) -> String {
@@ -66,7 +78,7 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
             }
              
             return binary.hexString
-        } else if let multipleBinary = value as? [[UInt8]] {
+        } else if let multipleBinary = value as? [Data] ?? (value as? [[UInt8]])?.map({ Data($0) }) {
             var s = "[\n"
             for entry in multipleBinary.enumerated() {
                 s += "\t - [\(entry.offset)] \(valueString(key: key, value: entry.element))\n"
@@ -130,18 +142,46 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
             return "\(valueAsUInt32.hexString)"
         } else if let valueAsString = value as? String {
             return "\"\(valueAsString)\""
-        } else {
+        }
+
+        // Common types, formatted the way string interpolation would but without its dynamic
+        // protocol lookups.
+        switch value {
+        case let value as Bool:
+            return value ? "true" : "false"
+        case let value as Date:
+            return value.description
+        case let value as UInt16:
+            return value.description
+        case let value as UInt64:
+            return value.description
+        case let value as Double:
+            return value.description
+        case let value as Float:
+            return value.description
+        case let value as GUID:
+            return value.description
+        case let value as [String]:
+            return value.description
+        case let value as [UInt32]:
+            return value.description
+        default:
             return "\(value)"
         }
     }
     
     var s = ""
-    for entry in properties.enumerated() {
-        s += "- \(keyString(key: entry.element.key, value: entry.element.value)): \(valueString(key: entry.element.key, value: entry.element.value))"
-        if entry.offset != properties.count - 1 {
+    for (offset, key) in properties.keys.sorted().enumerated() {
+        let value = properties[key] ?? nil
+        if offset != 0 {
             s += "\n"
         }
+
+        s += "- "
+        s += keyString(key: key, value: value)
+        s += ": "
+        s += valueString(key: key, value: value)
     }
-    
+
     return s
 }
