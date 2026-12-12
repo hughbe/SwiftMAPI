@@ -2782,6 +2782,18 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "recipientFlags", type: RecipientFlags.self)
         case PropertyId.tagEntryId.rawValue:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "entryId")
+        case PropertyId.tagParentEntryId.rawValue:
+            s += entryIdAssert(value: prop.value, accessor: accessor, name: "parentEntryId")
+        case PropertyId.tagStoreEntryId.rawValue:
+            s += entryIdAssert(value: prop.value, accessor: accessor, name: "storeEntryId")
+        case PropertyId.tagStoreRecordKey.rawValue:
+            s += dataAssert(value: prop.value, accessor: accessor, name: "storeRecordKey")
+        case PropertyId.tagMappingSignature.rawValue:
+            s += dataAssert(value: prop.value, accessor: accessor, name: "mappingSignature")
+        case PropertyId.tagStoreState.rawValue:
+            s += optionSetAssert(value: prop.value, accessor: accessor, name: "storeState", type: StoreState.self)
+        case PropertyId.tagFolderType.rawValue:
+            s += enumAssert(value: prop.value, accessor: accessor, name: "folderType", type: FolderType.self)
         case PropertyId.tagTransmittableDisplayName.rawValue:
             s += stringAssert(value: prop.value, accessor: accessor, name: "transmittableDisplayName")
         case PropertyId.tagObjectType.rawValue:
