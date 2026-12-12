@@ -25,7 +25,7 @@ public struct ChangeHighlightStructure {
         
         /// ChangeHighlightValue (4 bytes): The value of the PidLidChangeHighlight property (section 2.2.6.2) in the
         /// Exception Embedded Message object.
-        let changeHighlightValueRaw: UInt32 = try dataStream.read(endianess: .littleEndian)
+        let changeHighlightValueRaw: Int32 = try dataStream.read(endianess: .littleEndian)
         self.changeHighlightValue = ChangeHighlight(rawValue: changeHighlightValueRaw)
         
         /// Reserved (variable): Reserved.<15> This field is reserved for future enhancements and is not used.

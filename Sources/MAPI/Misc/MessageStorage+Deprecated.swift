@@ -7,7 +7,7 @@ import Foundation
 /// Accessors renamed to fix misspellings.
 public extension MessageStorage {
     @available(*, deprecated, renamed: "receivedRepresentingFlags")
-    var rReceivedRepresentingFlags: UInt32? {
+    var rReceivedRepresentingFlags: Int32? {
         return receivedRepresentingFlags
     }
 

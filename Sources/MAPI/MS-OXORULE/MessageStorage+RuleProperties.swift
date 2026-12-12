@@ -61,7 +61,7 @@ public extension MessageStorage {
     /// messaging server generates for each rule (2) when the rule (2) is first created. The PidTagRuleId
     /// property MUST NOT be used when requesting that a new rule (2) be created but MUST be used when
     /// requesting that a rule (2) be modified or deleted.
-    var ruleId: UInt64? {
+    var ruleId: Int64? {
         return getProperty(id: .tagRuleId)
     }
     
@@ -73,7 +73,7 @@ public extension MessageStorage {
     /// the same value in the PidTagRuleSequence property is undefined: the server can choose an
     /// arbitrary order for rules (2) with the same value, but that does not affect the sequence of other rules
     /// (2).
-    var ruleSequence: UInt32? {
+    var ruleSequence: Int32? {
         return getProperty(id: .tagRuleSequence)
     }
     
@@ -86,7 +86,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagRuleState property ([MS-OXPROPS] section 2.957) MUST be set to 0x00000001
     var ruleState: RuleState? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRuleState) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRuleState) else {
             return nil
         }
         
@@ -137,7 +137,7 @@ public extension MessageStorage {
     /// [MS-OXORULE] 2.2.3.1.4 PidTagRuleLevel Property
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagRuleLevel property ([MS-OXPROPS] section 2.945) MUST be set to 0x00000000.
-    var ruleLevel: UInt32? {
+    var ruleLevel: Int32? {
         return getProperty(id: .tagRuleLevel)
     }
     
@@ -146,7 +146,7 @@ public extension MessageStorage {
     /// The PidTagRuleUserFlags property ([MS-OXPROPS] section 2.960) is an opaque property that the
     /// client sets for the exclusive use of the client. The server is to preserve this value if set by the client
     /// but ignores its contents during rule (2) evaluation and processing.
-    var ruleUserFlags: UInt32? {
+    var ruleUserFlags: Int32? {
         return getProperty(id: .tagRuleUserFlags)
     }
     
@@ -240,7 +240,7 @@ public extension MessageStorage {
     /// The PidTagRuleMessageSequence property ([MS-OXPROPS] section 2.952) MUST be set on the
     /// FAI message. This property has the same semantics as the PidTagRuleSequence property (section
     /// 2.2.1.3.1.2).
-    var ruleMessageSequence: UInt32? {
+    var ruleMessageSequence: Int32? {
         return getProperty(id: .tagRuleMessageSequence)
     }
     
@@ -250,7 +250,7 @@ public extension MessageStorage {
     /// message. This property has the same semantics and flag meanings as the PidTagRuleState property
     /// (section 2.2.1.3.1.3).
     var ruleMessageState: RuleState? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRuleMessageState) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRuleMessageState) else {
             return nil
         }
         
@@ -262,7 +262,7 @@ public extension MessageStorage {
     /// This PidTagRuleMessageUserFlags property ([MS-OXPROPS] section 2.954) MAY be set on the FAI
     /// message. This property has the same semantics as the PidTagRuleUserFlags property (section
     /// 2.2.1.3.1.7).
-    var ruleMessageUserFlags: UInt32? {
+    var ruleMessageUserFlags: Int32? {
         return getProperty(id: .tagRuleMessageUserFlags)
     }
     
@@ -271,7 +271,7 @@ public extension MessageStorage {
     /// The PidTagRuleMessageLevel property ([MS-OXPROPS] section 2.948) SHOULD be set on the FAI
     /// message. This property has the same semantics as the PidTagRuleLevel property (section
     /// 2.2.1.3.1.6).
-    var ruleMessageLevel: UInt32? {
+    var ruleMessageLevel: Int32? {
         return getProperty(id: .tagRuleMessageLevel)
     }
     
@@ -419,7 +419,7 @@ public extension MessageStorage {
     /// The PidTagRuleError property ([MS-OXPROPS] section 2.943) MUST be set to one of the following
     /// values, indicating the cause of the error encountered during the execution of the rule (2).
     var ruleError: RuleError? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRuleError) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRuleError) else {
             return nil
         }
         
@@ -433,7 +433,7 @@ public extension MessageStorage {
     /// specified in section 2.2.5.1, or to 0x00000000 if the failure is not specific to an action (2). Related
     /// property: PidTagRuleActionNumber (section 2.2.7.4).
     var ruleActionType: RuleActionType? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRuleActionType) else {
+        guard let rawValue = (getProperty(id: .tagRuleActionType) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -447,7 +447,7 @@ public extension MessageStorage {
     /// action (2) failed, 0x00000001 means that the second action (2) failed.) The ActionType field value of
     /// the action (2) at this index MUST be the same value as the value of the PidTagRuleActionType
     /// property (section 2.2.7.3) in this DEM.
-    var ruleActionNumber: UInt32? {
+    var ruleActionNumber: Int32? {
         return getProperty(id: .tagRuleActionNumber)
     }
     

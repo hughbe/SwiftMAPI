@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagWlinkSection property ([MS-OXPROPS] section 2.1071) specifies the section where the
 /// shortcut can be grouped. The possible values are listed in the following table.
-public enum WlinkSection: UInt32 {
+public enum WlinkSection: Int32 {
     /// Shortcut is grouped under Mail.
     case mail = 0x00000001
     

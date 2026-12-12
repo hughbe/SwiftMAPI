@@ -10,6 +10,35 @@ import MAPI
 import Foundation
 import WindowsDataTypes
 
+/// PtypInteger16, PtypInteger32 and PtypInteger64 values are signed ([MS-OXCDATA] 2.11.1). The generator works on
+/// their bits, as flags, enumerations and dates need, and writes signed literals for the accessors that return them.
+private func unsignedBits(_ value: Any?) -> Any? {
+    switch value {
+    case let value as Int16: return UInt16(bitPattern: value)
+    case let value as Int32: return UInt32(bitPattern: value)
+    case let value as Int64: return UInt64(bitPattern: value)
+    case let value as [Int16]: return value.map(UInt16.init(bitPattern:))
+    case let value as [Int32]: return value.map(UInt32.init(bitPattern:))
+    case let value as [Int64]: return value.map(UInt64.init(bitPattern:))
+    default: return value
+    }
+}
+
+/// The generator holds integer values as their unsigned bits (see `unsignedBits`); this gives them back as an
+/// enumeration's or flag set's raw type. A 32-bit value only becomes a 16-bit raw value if it fits.
+private func rawBits<R: FixedWidthInteger>(_ value: Any?, as type: R.Type) -> R? {
+    switch value {
+    case let value as R:
+        return value
+    case let value as UInt32:
+        return R.bitWidth == 32 ? R(truncatingIfNeeded: value) : R(exactly: Int32(bitPattern: value))
+    case let value as UInt16:
+        return R.bitWidth == 16 ? R(truncatingIfNeeded: value) : R(exactly: Int16(bitPattern: value))
+    default:
+        return nil
+    }
+}
+
 private func boolAssert(value: Any?, accessor: String, name: String) -> String {
     let actual: Bool
     if let value = value as? UInt32 {
@@ -110,31 +139,23 @@ private func multipleGuidAssert(value: Any?, accessor: String, name: String) -> 
 }
 
 private func int16Assert(value: Any?, accessor: String, name: String, hexString: Bool = false) -> String {
-    let actual = value! as! UInt16
-    if hexString {
-        return "XCTAssertEqual(\(actual.hexString), \(accessor).\(name)!)\n"
-    }
-
+    let actual = Int16(bitPattern: value! as! UInt16)
     return "XCTAssertEqual(\(actual), \(accessor).\(name)!)\n"
 }
 
 private func multipleInt16Assert(value: Any?, accessor: String, name: String) -> String {
-    let actual = value! as! [UInt16]
-    return "XCTAssertEqual([\(actual.map { $0.hexString }.joined(separator: ", "))], \(accessor).\(name)!)\n"
+    let actual = (value! as! [UInt16]).map(Int16.init(bitPattern:))
+    return "XCTAssertEqual([\(actual.map(\.description).joined(separator: ", "))], \(accessor).\(name)!)\n"
 }
 
 private func uint32Assert(value: Any?, accessor: String, name: String, hexString: Bool = false) -> String {
-    let actual = value! as! UInt32
-    if hexString {
-        return "XCTAssertEqual(\(actual.hexString), \(accessor).\(name)!)\n"
-    }
-
+    let actual = Int32(bitPattern: value! as! UInt32)
     return "XCTAssertEqual(\(actual), \(accessor).\(name)!)\n"
 }
 
 private func multipleUInt32Assert(value: Any?, accessor: String, name: String) -> String {
-    let actual = value! as! [UInt32]
-    return "XCTAssertEqual([\(actual.map { $0.hexString }.joined(separator: ", "))], \(accessor).\(name)!)\n"
+    let actual = (value! as! [UInt32]).map(Int32.init(bitPattern:))
+    return "XCTAssertEqual([\(actual.map(\.description).joined(separator: ", "))], \(accessor).\(name)!)\n"
 }
 
 private func int32Assert(value: Any?, accessor: String, name: String) -> String {
@@ -143,11 +164,7 @@ private func int32Assert(value: Any?, accessor: String, name: String) -> String 
 }
 
 private func int64Assert(value: Any?, accessor: String, name: String, hexString: Bool = false) -> String {
-    let actual = value! as! UInt64
-    if hexString {
-        return "XCTAssertEqual(\(actual.hexString), \(accessor).\(name)!)\n"
-    }
-
+    let actual = Int64(bitPattern: value! as! UInt64)
     return "XCTAssertEqual(\(actual), \(accessor).\(name)!)\n"
 }
 
@@ -208,23 +225,8 @@ private func xidAssert(value: Any?, accessor: String, name: String) -> String {
 }
 
 private func enumAssert<T>(value: Any?, accessor: String, name: String, type: T.Type) -> String where T: RawRepresentable, T: EnumCaseRepresentable, T.RawValue: FixedWidthInteger, T.Element: RawRepresentable, T.Element.RawValue == T.RawValue {
-    let rawValue: T.RawValue
-    if let value = value as? UInt32, T.RawValue.self == Int32.self {
-        rawValue = Int32(bitPattern: value) as! T.RawValue
-    } else if let value = value as? T.RawValue {
-        rawValue = value
-    } else if let value = value as? UInt32 {
-        // A PtypInteger32 property holding a 16-bit enumeration, such as PidLidCalendarType.
-        guard let narrowed = T.RawValue(exactly: value) else {
-            return "XCTAssertNil(\(accessor).\(name))\n"
-        }
-
-        rawValue = narrowed
-    } else {
-        rawValue = value as! T.RawValue
-    }
-
-    guard let actual = T(rawValue: rawValue) else {
+    // A PtypInteger32 property can hold a 16-bit enumeration, such as PidLidCalendarType.
+    guard let rawValue = rawBits(value, as: T.RawValue.self), let actual = T(rawValue: rawValue) else {
         return "XCTAssertNil(\(accessor).\(name))\n"
     }
 
@@ -232,12 +234,12 @@ private func enumAssert<T>(value: Any?, accessor: String, name: String, type: T.
 }
 
 private func multipleEnumAssert<T>(value: Any?, accessor: String, name: String, type: T.Type) -> String where T: RawRepresentable, T: EnumCaseRepresentable, T.RawValue: FixedWidthInteger, T.Element: RawRepresentable, T.Element.RawValue == T.RawValue {
-    let actual = value as! [T.RawValue]
+    let actual = (value as! [Any]).map { rawBits($0, as: T.RawValue.self)! }
     return "XCTAssertEqual([\(actual.compactMap(T.init).map { $0.stringRepresentation }.joined(separator: ","))], \(accessor).\(name)!)\n"
 }
 
 private func optionSetAssert<T>(value: Any?, accessor: String, name: String, type: T.Type) -> String where T: OptionSet, T: EnumCaseRepresentable, T.RawValue: FixedWidthInteger {
-    let actual = T(rawValue: value as! T.RawValue)!
+    let actual = T(rawValue: rawBits(value, as: T.RawValue.self)!)!
     let caseNames = actual.stringRepresentation
     return "XCTAssertEqual(\(caseNames), \(accessor).\(name))\n"
 }
@@ -1008,7 +1010,9 @@ private func propertyValueAssert(value: Any?, accessor: String) -> String {
     var s = ""
 
     if let value = value {
-        if type(of: value) == UInt32.self {
+        if type(of: value) == Int32.self {
+            s += "XCTAssertEqual(\(value as! Int32), (\(accessor) as! Int32))\n"
+        } else if type(of: value) == UInt32.self {
             s += "XCTAssertEqual(\((value as! UInt32).hexString), (\(accessor) as! UInt32))\n"
         } else if type(of: value) == Data.self {
             s += "XCTAssertEqual(\((value as! Data).hexString), [UInt8](\(accessor) as! Data))\n"
@@ -1454,11 +1458,11 @@ private func unknownAssert(value: Any?, accessor: String, fullName: String) -> S
     } else if type(of: value) == Bool.self {
         return boolAssert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Bool?)")
     } else if type(of: value) == UInt16.self {
-        return int16Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as UInt16?)")
+        return int16Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Int16?)")
     } else if type(of: value) == UInt32.self {
-        return uint32Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as UInt32?)")
+        return uint32Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Int32?)")
     } else if type(of: value) == UInt64.self {
-        return int64Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as UInt64?)")
+        return int64Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Int64?)")
     } else if type(of: value) == Data.self {
         return dataAssert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Data?)")
     } else if type(of: value) == Date.self {
@@ -1470,11 +1474,11 @@ private func unknownAssert(value: Any?, accessor: String, fullName: String) -> S
     } else if type(of: value) == [String].self {
         return multipleStringAssert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [String]?)")
     } else if type(of: value) == [UInt32].self {
-        return multipleUInt32Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [UInt32]?)")
+        return multipleUInt32Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [Int32]?)")
     } else if type(of: value) == [UInt16].self {
-        return multipleInt16Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [UInt16]?)")
+        return multipleInt16Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [Int16]?)")
     } else if type(of: value) == UInt64.self {
-        return int64Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as UInt64?)")
+        return int64Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Int64?)")
     } else if type(of: value) == Double.self {
         return doubleAssert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Double?)")
     }
@@ -1562,6 +1566,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
     var failures: [String] = []
 
     for prop in properties {
+        let prop = (key: prop.key, value: unsignedBits(prop.value))
         // A zero-length binary value exists but has nothing to parse, so assert the raw value
         // rather than handing it to a structure's parser.
         if let data = prop.value as? Data, data.isEmpty {

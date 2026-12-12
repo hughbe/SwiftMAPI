@@ -31,7 +31,7 @@ public extension MessageStorage {
     /// the months that fall in the publishing range. If there are no tentative events in the publishing range,
     /// this property and the PidTagScheduleInfoFreeBusyTentative property (section 2.2.1.2.2) are not
     /// set or, if they already exist, are deleted.
-    var scheduleInfoMonthsTentative: [UInt32]? {
+    var scheduleInfoMonthsTentative: [Int32]? {
         return getProperty(id: .tagScheduleInfoMonthsTentativeOrTagWlinkGroupName)
     }
     
@@ -64,7 +64,7 @@ public extension MessageStorage {
     /// for which the free/busy status is busy. The format, computation, and constraints of this property are
     /// the same as those for the PidTagScheduleInfoMonthsTentative property (section 2.2.1.2.1) but
     /// refer to appointments that are marked as busy on the associated Calendar object.
-    var scheduleInfoMonthsBusy: [UInt32]? {
+    var scheduleInfoMonthsBusy: [Int32]? {
         return getProperty(id: .tagScheduleInfoMonthsBusyOrTagWlinkCalendarColor)
     }
     
@@ -84,7 +84,7 @@ public extension MessageStorage {
     /// months for which free/busy status is OOF. The format, computation, and constraints of this property
     /// are the same as those for the PidTagScheduleInfoMonthsTentative property (section 2.2.1.2.1)
     /// but refer to appointments that are marked as OOF on the associated Calendar object.
-    var scheduleInfoMonthsAway: [UInt32]? {
+    var scheduleInfoMonthsAway: [Int32]? {
         return getProperty(id: .tagScheduleInfoMonthsAway)
     }
     
@@ -105,7 +105,7 @@ public extension MessageStorage {
     /// property are the same as those for the PidTagScheduleInfoMonthsTentative property (section
     /// 2.2.1.2.1) but refer to appointments that are marked as either busy or OOF on the associated
     /// Calendar object.
-    var scheduleInfoMonthsMerged: [UInt32]? {
+    var scheduleInfoMonthsMerged: [Int32]? {
         return getProperty(id: .tagScheduleInfoMonthsMergedOrTagWlinkFolderType)
     }
     
@@ -126,7 +126,7 @@ public extension MessageStorage {
     /// of the publishing range. This property is set to 12:00 A.M. UTC on the first day of the month or the
     /// first day of the week, whichever occurs earlier at the time of publishing. This value is expressed as the
     /// number of minutes since midnight, January 1, 1601, in UTC.
-    var freeBusyPublishStart: UInt32? {
+    var freeBusyPublishStart: Int32? {
         return getProperty(id: .tagFreeBusyPublishStartOrTagSearchFolderTagOrTagWlinkSaveStamp)
     }
     
@@ -137,7 +137,7 @@ public extension MessageStorage {
     /// PidTagFreeBusyCountMonths property ([MS-OXOCAL] section 2.2.12.1) to the value of the
     /// PidTagFreeBusyPublishStart property (section 2.2.1.2.9). This value is expressed as the number of
     /// minutes since midnight, January 1, 1601 in UTC.
-    var freeBusyPublishEnd: UInt32? {
+    var freeBusyPublishEnd: Int32? {
         return getProperty(id: .tagFreeBusyPublishEndOrTagSearchFolderEfpFlags)
     }
     
@@ -169,7 +169,7 @@ public extension MessageStorage {
     /// [MS-OXOPFFB] 2.2.1.4.2 PidTagScheduleInfoResourceType Property
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagScheduleInfoResourceType property ([MS-OXPROPS] section 2.976) is set to 0 when sending and ignored on receipt.<3>
-    var scheduleInfoResourceType: UInt32? {
+    var scheduleInfoResourceType: Int32? {
         return getProperty(id: .tagScheduleInfoResourceTypeOrTagSearchFolderTemplateId)
     }
     

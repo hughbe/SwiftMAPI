@@ -10,7 +10,7 @@
 /// The PidLidAppointmentColor property ([MS-OXPROPS] section 2.9) specifies the color to be used when displaying a Calendar object.
 /// The client SHOULD set this property for backward compatibility with older clients. The valid values for this property are listed in
 /// the following table.
-public enum AppointmentColor: UInt32 {
+public enum AppointmentColor: Int32 {
     case none = 0x00000000
     case red = 0x00000001
     case blue = 0x00000002

@@ -13,7 +13,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidConferencingType ([MS-OXPROPS] section 2.67) property specifies the type of the meeting.
 /// The value of this property MUST be set to one of the values listed in the following table
-public enum ConferencingType: UInt32 {
+public enum ConferencingType: Int32 {
     case windowsNetmeeting = 0x00000000
     case windowsMediaServices = 0x00000001
     case exchangeConferencing = 0x00000002

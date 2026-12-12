@@ -10,9 +10,9 @@
 /// The PidLidServerProcessingActions property ([MS-OXPROPS] section 2.234) indicates what processing actions have been taken on the
 /// Meeting Request object or Meeting Update object. The following flags can be set.
 public struct ServerProcessingActions: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

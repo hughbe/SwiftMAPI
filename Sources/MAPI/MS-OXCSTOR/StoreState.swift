@@ -11,9 +11,9 @@
 /// The value 0x00000000 indicates that the mailbox does not have active search folders. The value 0x01000000 indicates that
 /// one or more active search folders have been created.
 public struct StoreState: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
     
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
     

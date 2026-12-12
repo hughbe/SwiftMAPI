@@ -6,7 +6,7 @@ Swift definitions for structures, enumerations and functions defined in [MS-OXPR
 
 Add the following line to your project's SwiftPM dependencies:
 ```swift
-.package(name: "MAPI", url: "https://github.com/hughbe/SwiftMAPI", from: "2.0.0")
+.package(name: "MAPI", url: "https://github.com/hughbe/SwiftMAPI", from: "2.1.0")
 ```
 
 ```swift
@@ -14,6 +14,17 @@ import MAPI
 ```
 
 `MAPITestSupport` is a separate library for tests. It generates XCTest assertions from parsed values; don't link it into apps.
+
+## Upgrading to 2.1
+
+2.1.0 makes integer properties signed, as [MS-OXCDATA](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcdata/0c77892e-288e-435a-9c49-be1c20c7afdb) 2.11.1 defines PtypInteger16, PtypInteger32 and PtypInteger64.
+
+- Raw values are `Int16`, `Int32` and `Int64`, and their lists `[Int16]`, `[Int32]` and `[Int64]`. A `MessageStorage` implementation must return these types for its integer properties, or the accessors return nil. PtypErrorCode values stay `UInt32`.
+- Accessors that return a number return the signed type, such as `messageSize: Int32?` and `replChangenum: Int64?`.
+- The enumerations and flag sets that integer properties hold are backed by the property's type: `Int32` (such as `MessageFlags`, `RecipientType` and `BusyStatus`) or `Int16` (`Gender`, `OldRecurrenceType`). Their `rawValue` is the property's value, and `MessagePriority.notUrgent` and `JunkThreshold.noSpamFiltering` are -1, as the specs define them. A flag in the top bit is `Int32(bitPattern: 0x80000000)`.
+- Descriptions print integers in decimal, so negative values show as negative numbers.
+- `MAPITestSupport` writes signed literals.
+- Property 0x1000 and other IDs below 0x8000 that MS-PST also uses for its named-property map are named by their MS-OXPROPS names (`tagBody`, not `tagNameidBucketBase`).
 
 ## Upgrading from 1.x
 

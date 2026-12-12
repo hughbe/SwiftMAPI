@@ -10,7 +10,7 @@
 /// The PidTagObjectType property ([MS-OXPROPS] section 2.807) indicates the type of Server
 /// object. This property does not apply to Folder objects and Logon objects. The value of this
 /// property MUST be one of the values in the following table. This property is read-only for the client.
-public enum ObjectType: UInt32 {
+public enum ObjectType: Int32 {
     case storeObject = 0x00000001
     case addressBookObject = 0x00000002
     case folder = 0x00000003

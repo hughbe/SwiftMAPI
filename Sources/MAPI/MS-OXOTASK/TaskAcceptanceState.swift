@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidTaskAcceptanceState property ([MS-OXPROPS] section 2.305) indicates the acceptance
 /// state of the task. The value is one of the following.
-public enum TaskAcceptanceState: UInt32 {
+public enum TaskAcceptanceState: Int32 {
     /// The Task object is not assigned.
     case notAssigned = 0x00000000
     

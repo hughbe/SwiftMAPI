@@ -10,9 +10,9 @@
 /// The PidTagMemberRights property ([MS-OXPROPS] section 2.778) specifies the folder permissions that are granted to the specified user.
 /// The flags that are used to specify permissions are listed in the following table. The client and server MUST NOT set any other flags.
 public struct MessageRights: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

@@ -69,7 +69,7 @@ public extension MessageStorage {
     /// The PidTagSearchFolderTemplateId property ([MS-OXPROPS] section 2.990) specifies the ID of the template that is being used for
     /// the search. For more details about search templates, see section 2.2.3.
     var searchFolderTemplateId: SearchFolderTemplateId? {
-        guard let rawValue: UInt32 = getProperty(id: .tagScheduleInfoResourceTypeOrTagSearchFolderTemplateId) else {
+        guard let rawValue: Int32 = getProperty(id: .tagScheduleInfoResourceTypeOrTagSearchFolderTemplateId) else {
             return nil
         }
         
@@ -85,7 +85,7 @@ public extension MessageStorage {
     /// The tag of the search folder definition message MUST match the tag of the corresponding search
     /// folder container. For details about the relationship between the search folder definition message and
     /// the search folder container, see section 2.2.4.
-    var searchFolderTag: UInt32? {
+    var searchFolderTag: Int32? {
         return getProperty(id: .tagFreeBusyPublishStartOrTagSearchFolderTagOrTagWlinkSaveStamp)
     }
 
@@ -95,7 +95,7 @@ public extension MessageStorage {
     /// It is formatted as the number of minutes since midnight (Coordinated Universal Time (UTC)) January 1, 1601. This property is set to
     /// the current time when the search folder definition message is created.
     var searchFolderLastUsed: Date? {
-        guard let rawValue: UInt32 = getProperty(id: .tagSearchFolderLastUsed) else {
+        guard let rawValue = (getProperty(id: .tagSearchFolderLastUsed) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -107,7 +107,7 @@ public extension MessageStorage {
     /// The PidTagSearchFolderExpiration property ([MS-OXPROPS] section 2.984) specifies the time at which the search folder container
     /// will be stale and has to be updated or re-created. It is formatted as the number of minutes since midnight (UTC) January 1, 1601.
     var searchFolderExpiration: Date? {
-        guard let rawValue: UInt32 = getProperty(id: .tagSearchFolderExpiration) else {
+        guard let rawValue = (getProperty(id: .tagSearchFolderExpiration) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -123,7 +123,7 @@ public extension MessageStorage {
     /// The flags are stored as a 4-byte integer. The following table shows the flags in big-endian order.
     /// (The flags are in network byte order within the PidTagSearchFolderDefinition property.)
     var searchFolderStorageType: SearchFolderStorageType? {
-        guard let rawValue: UInt32 = getProperty(id: .tagGatewayNeedsToRefreshOrTagSearchFolderStorageType) else {
+        guard let rawValue = (getProperty(id: .tagGatewayNeedsToRefreshOrTagSearchFolderStorageType) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -135,7 +135,7 @@ public extension MessageStorage {
     /// The PidTagSearchFolderEfpFlags property ([MS-OXPROPS] section 2.983) contains flags that
     /// control how a folder is displayed. The flag settings MAY match the two bits of the b field of the
     /// ExtendedFlags subproperty of the search folder container, as specified in section 2.2.2.1.2.
-    var searchFolderEfpFlags: UInt32? {
+    var searchFolderEfpFlags: Int32? {
         return getProperty(id: .tagFreeBusyPublishEndOrTagSearchFolderEfpFlags)
     }
     

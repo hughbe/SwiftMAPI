@@ -11,9 +11,9 @@
 /// client for the object. The value is a bitwise OR of zero or more values from the following table. This
 /// property is read-only for the client.
 public struct MessageAccess: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

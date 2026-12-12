@@ -203,7 +203,7 @@ public extension MessageStorage {
     /// 0xFFFFFFFF The value of the PidLidFileUnder property is a user-provided string. In this case, the value of
     /// the PidLidFileUnder property is not changed when the value of another Contact Name
     /// property changes.
-    var fileUnderId: UInt32? {
+    var fileUnderId: Int32? {
         return getProperty(name: .lidFileUnderId)
     }
     
@@ -214,7 +214,7 @@ public extension MessageStorage {
     /// MUST be one of the allowed values for the PidLidFileUnderId property. The PidLidFileUnderList
     /// property is set by the client, but it is never used by either the client or the server. This property is
     /// optional.
-    var fileUnderList: [UInt32]? {
+    var fileUnderList: [Int32]? {
         return getProperty(name: .lidFileUnderList)
     }
     
@@ -620,7 +620,7 @@ public extension MessageStorage {
     /// 0x00000000, then the PidLidAddressBookProviderArrayType property would have the bit
     /// 0x00000001 set.
     var addressBookProviderEmailList: [AddressBookProviderEmailList]? {
-        guard let rawValues: [UInt32] = getProperty(name: .lidAddressBookProviderEmailList) else {
+        guard let rawValues: [Int32] = getProperty(name: .lidAddressBookProviderEmailList) else {
             return nil
         }
         
@@ -638,7 +638,7 @@ public extension MessageStorage {
     /// For example, if this property has the bit 0x00000001 set, then one of the values of the
     /// PidLidAddressBookProviderEmailList property would be 0x00000000.
     var addressBookProviderArrayType: AddressBookProviderArrayType? {
-        guard let rawValue: UInt32 = getProperty(name: .lidAddressBookProviderArrayType) else {
+        guard let rawValue: Int32 = getProperty(name: .lidAddressBookProviderArrayType) else {
             return nil
         }
         
@@ -925,7 +925,7 @@ public extension MessageStorage {
     /// specified in the following table. If not set, the client SHOULD assume that the value is 0x00000000.
     /// This property is optional.
     var postalAddressId: PostalAddressId? {
-        guard let rawValue: UInt32 = getProperty(name: .lidPostalAddressId) else {
+        guard let rawValue: Int32 = getProperty(name: .lidPostalAddressId) else {
             return nil
         }
         
@@ -1215,7 +1215,7 @@ public extension MessageStorage {
     /// specifies the state of the linking between the GAL contact and the duplicate contact.<8>
     /// The valid values for this property are specified in the following table.
     var contactLinkGlobalAddressListLinkState: ContactLinkGlobalAddressListLinkState? {
-        guard let rawValue: UInt32 = getProperty(name: .lidContactLinkGlobalAddressListLinkState) else {
+        guard let rawValue: Int32 = getProperty(name: .lidContactLinkGlobalAddressListLinkState) else {
             return nil
         }
         
@@ -1452,7 +1452,7 @@ public extension MessageStorage {
     /// this property as not being set. For U.S. English, the client sets the value of the
     /// PidLidContactCharacterSet property to 0x00000100, denoting a Western character set. This
     /// property is optional.
-    var contactCharacterSet: UInt32? {
+    var contactCharacterSet: Int32? {
         return getProperty(name: .lidContactCharacterSet)
     }
 
@@ -1469,7 +1469,7 @@ public extension MessageStorage {
     /// The PidTagGender property ([MS-OXPROPS] section 2.708) specifies the gender of the contact. If
     /// present, the property MUST be one of the following values. This property is optional.
     var gender: Gender? {
-        guard let rawValue: UInt16 = getProperty(id: .tagGender) else {
+        guard let rawValue: Int16 = getProperty(id: .tagGender) else {
             return nil
         }
         
@@ -1500,7 +1500,7 @@ public extension MessageStorage {
     /// 0x000080A0 The client SHOULD display Email3. 2
     /// Property ID of any of the Telephone properties specified in section 2.2.1.4 or of any of the fax numbers specified in section 2.2.1.2.6.
     /// The client SHOULD display the corresponding property. 3, 4, 5, 6
-    var contactItemData: [UInt32]? {
+    var contactItemData: [Int32]? {
         return getProperty(name: .lidContactItemData)
     }
     
@@ -1571,7 +1571,7 @@ public extension MessageStorage {
     /// the CRC on the existing value of the PidLidDistributionListMembers property and comparing it with
     /// the value of the PidLidDistributionListChecksum property). The server does not set or update this
     /// property.
-    var distributionListChecksum: UInt32? {
+    var distributionListChecksum: Int32? {
         return getProperty(name: .lidDistributionListChecksum)
     }
     

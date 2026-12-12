@@ -15,7 +15,7 @@
 /// For example, if one of the values in the PidLidAddressBookProviderEmailList property is
 /// 0x00000000, then the PidLidAddressBookProviderArrayType property would have the bit
 /// 0x00000001 set.
-public enum AddressBookProviderEmailList: UInt32 {
+public enum AddressBookProviderEmailList: Int32 {
     /// 0x00000000 Email1 is defined for the contact.
     case email1Defined = 0x00000000
     

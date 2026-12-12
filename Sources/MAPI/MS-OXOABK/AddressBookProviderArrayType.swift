@@ -14,9 +14,9 @@
 /// in sync with each other. For example, if this property has the bit 0x00000001 set, then one of the values of the
 /// PidLidAddressBookProviderEmailList property would be 0x00000000.
 public struct AddressBookProviderArrayType: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 
