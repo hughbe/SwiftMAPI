@@ -25,6 +25,19 @@ private let propertyNames: [UInt16: String] = {
     return names
 }()
 
+/// The types property values usually have. Comparing a value's exact type with these is much
+/// cheaper than a chain of failing `as?` casts, especially casts to array types.
+private let dataTypeID = ObjectIdentifier(Data.self)
+private let dataArrayTypeID = ObjectIdentifier([Data].self)
+private let uint32TypeID = ObjectIdentifier(UInt32.self)
+private let stringTypeID = ObjectIdentifier(String.self)
+private let knownTypeIDs: Set<ObjectIdentifier> = [
+    dataTypeID, dataArrayTypeID, uint32TypeID, stringTypeID,
+    ObjectIdentifier(Bool.self), ObjectIdentifier(Date.self), ObjectIdentifier(UInt16.self),
+    ObjectIdentifier(UInt64.self), ObjectIdentifier(Double.self), ObjectIdentifier(Float.self),
+    ObjectIdentifier(GUID.self), ObjectIdentifier([String].self), ObjectIdentifier([UInt32].self)
+]
+
 /// Every property as `- name: value` lines, sorted by property ID so the output is the same on
 /// every run.
 public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt16: NamedProperty]?) -> String {
@@ -41,8 +54,15 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
         guard let value = value else {
             return "nil"
         }
-        
-        if let binary = value as? Data {
+
+        // For a known type, only the matching branch below casts; other types try each cast.
+        let typeID = ObjectIdentifier(type(of: value))
+        let isKnownType = knownTypeIDs.contains(typeID)
+        if typeID == stringTypeID {
+            return "\"\(value as! String)\""
+        }
+
+        if let binary = typeID == dataTypeID ? (value as! Data) : isKnownType ? nil : value as? Data {
             var dataStream = DataStream(binary)
             if key == PropertyId.tagPredecessorChangeList.rawValue {
                 if let changeList = try? PredecessorChangeList(dataStream: &dataStream) {
@@ -78,7 +98,7 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
             }
              
             return binary.hexString
-        } else if let multipleBinary = value as? [Data] ?? (value as? [[UInt8]])?.map({ Data($0) }) {
+        } else if let multipleBinary = typeID == dataArrayTypeID ? (value as! [Data]) : isKnownType ? nil : value as? [Data] ?? (value as? [[UInt8]])?.map({ Data($0) }) {
             var s = "[\n"
             for entry in multipleBinary.enumerated() {
                 s += "\t - [\(entry.offset)] \(valueString(key: key, value: entry.element))\n"
@@ -86,7 +106,7 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
             
             s += "]"
             return s
-        } else if let valueAsUInt32 = value as? UInt32 {
+        } else if let valueAsUInt32 = typeID == uint32TypeID ? (value as! UInt32) : isKnownType ? nil : value as? UInt32 {
             if key == PropertyId.tagImportance.rawValue, let importance = MessageImportance(rawValue: valueAsUInt32) {
                 return importance.stringRepresentation
             } else if key == PropertyId.tagSensitivity.rawValue, let sensitivity = MessageSensitivity(rawValue: valueAsUInt32) {
