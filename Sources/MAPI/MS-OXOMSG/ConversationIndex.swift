@@ -69,13 +69,17 @@ public struct ConversationIndex {
             let l1: UInt8 = try dataStream.read()
             let l2: UInt8 = try dataStream.read()
             
-            // Every client and server named in footnote <2> (Exchange 2007 and later, Outlook 2007 and
-            // later) stores bits 55-16 of the FILETIME: the low 24 bits of the high part, then the high
-            // 16 bits of the low part. The dropped top byte is 0x01 for any date from 1829 to 2057, the
-            // same value as Reserved, so put it back to recover the time.
-            let filetime = FILETIME(
-                dwLowDateTime: UInt32(l1) << 24 | UInt32(l2) << 16,
-                dwHighDateTime: UInt32(self.reserved) << 24 | UInt32(h1) << 16 | UInt32(h2) << 8 | UInt32(h3))
+            // The five bytes are written in one of two layouts, and real mail has both:
+            // - The section's own text: bits 63-24 of the FILETIME. Newer Outlook and Exchange Online
+            //   write this; their first byte is the FILETIME's top byte, 0x01 for any date from 1829
+            //   to 2057.
+            // - Footnote <2> (Exchange 2007-2019, Outlook 2007-2019): bits 55-16. The dropped top byte
+            //   is that same 0x01, the value of Reserved, so put it back. The first byte is then bits
+            //   55-48, which are 0x01 only for dates around 1830.
+            // So a first byte of 0x01 means the first layout.
+            let bytes = UInt64(h1) << 32 | UInt64(h2) << 24 | UInt64(h3) << 16 | UInt64(l1) << 8 | UInt64(l2)
+            let value = h1 == 0x01 ? bytes << 24 : UInt64(self.reserved) << 56 | bytes << 16
+            let filetime = FILETIME(dwLowDateTime: UInt32(truncatingIfNeeded: value), dwHighDateTime: UInt32(value >> 32))
             self.currentFileTime = filetime.date
             
             /// GUID (16 bytes): A PtypGuid type ([MS-OXCDATA] section 2.11.1) that is generated for each new conversation thread.

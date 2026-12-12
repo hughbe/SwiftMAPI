@@ -94,6 +94,34 @@ final class MessageSpecTests: XCTestCase {
         XCTAssertEqual(0, dataStream.remainingCount)
     }
 
+    /// Written in 2020 with the section's own layout, bits 63-24 of the FILETIME, from an OST in
+    /// PstReader's tests. The message was submitted at 16:50:57 UTC on 16 September 2020.
+    func testConversationIndexWithTopBitsLayout() throws {
+        let bytes = hexBytes("01 01 D6 8C 49 8C EA ED EE F7 80 F0 74 40 A4 55 E1 6F 5E 84 EE 2A")
+        var dataStream = DataStream(bytes)
+        let index = try ConversationIndex(dataStream: &dataStream, size: bytes.count)
+        XCTAssertEqual(0x01, index.header.reserved)
+        XCTAssertEqual(FILETIME(dwLowDateTime: 0x8C00_0000, dwHighDateTime: 0x01D6_8C49).date, index.header.currentFileTime)
+        XCTAssertEqual(1_600_275_056.331_980, index.header.currentFileTime.timeIntervalSince1970, accuracy: 1e-6)
+        XCTAssertEqual(GUID(0xEAEDEEF7, 0x80F0, 0x7440, 0xA455, 0xE16F5E84EE2A), index.header.guid)
+        XCTAssertEqual(0, dataStream.remainingCount)
+    }
+
+    /// The two layouts are told apart by the first time byte, which is 0x01 in the top-bits layout
+    /// for any date from 1829 to 2057 and is never 0x01 in the footnote layout for a date after 1831.
+    func testConversationIndexLayoutsAgreeOnTheSameTime() throws {
+        for filetime: UInt64 in [0x01C8_740B_0F00_0000, 0x01D6_8C49_8C00_0000, 0x01FF_FFFF_FF00_0000, 0x0102_0000_0000_0000] {
+            let top = withUnsafeBytes(of: (filetime >> 24).bigEndian) { Array($0.suffix(5)) }
+            let footnote = withUnsafeBytes(of: (filetime >> 16).bigEndian) { Array($0.suffix(5)) }
+            let guid = [UInt8](repeating: 0, count: 16)
+            var topStream = DataStream([0x01] + top + guid)
+            var footnoteStream = DataStream([0x01] + footnote + guid)
+            let expected = FILETIME(dwLowDateTime: UInt32(truncatingIfNeeded: filetime), dwHighDateTime: UInt32(filetime >> 32)).date
+            XCTAssertEqual(expected, try ConversationIndex(dataStream: &topStream, size: 22).header.currentFileTime)
+            XCTAssertEqual(expected, try ConversationIndex(dataStream: &footnoteStream, size: 22).header.currentFileTime)
+        }
+    }
+
     func testConversationIndexResponseLevels() throws {
         let bytes = hexBytes("01 c8 74 0b 0f 9c 35 2c", "02 17 93 af 43 a9 8b b4", "c1 bb ef 97 7d 4f")
             + hexBytes("80 00 12 34 AB")
@@ -789,6 +817,8 @@ final class MessageSpecTests: XCTestCase {
     static var allTests = [
         ("testConversationIndexSpecExample", testConversationIndexSpecExample),
         ("testConversationIndexFromOutlook", testConversationIndexFromOutlook),
+        ("testConversationIndexWithTopBitsLayout", testConversationIndexWithTopBitsLayout),
+        ("testConversationIndexLayoutsAgreeOnTheSameTime", testConversationIndexLayoutsAgreeOnTheSameTime),
         ("testConversationIndexResponseLevels", testConversationIndexResponseLevels),
         ("testConversationIndexRejectsBadSizes", testConversationIndexRejectsBadSizes),
         ("testReportTagSpecExample", testReportTagSpecExample),
