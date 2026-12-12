@@ -22,7 +22,7 @@ public extension MessageStorage {
     /// It MUST NOT exist on a meeting-related object, and it SHOULD NOT<1> exist on a Task object. When acting on
     /// other Message objects, this property is set to one of the following values.
     var flagStatus: FlagStatus? {
-        guard let rawValue: UInt32 = getProperty(id: .tagFlagStatus) else {
+        guard let rawValue = (getProperty(id: .tagFlagStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -38,7 +38,7 @@ public extension MessageStorage {
     /// This property can be set to any of these values for a color flag, but it MUST be set to 0x00000006 for
     /// a time flag and a recipient flag.
     var followupIcon: FollowupIcon? {
-        guard let rawValue: UInt32 = getProperty(id: .tagFollowupIcon) else {
+        guard let rawValue = (getProperty(id: .tagFollowupIcon) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -63,7 +63,7 @@ public extension MessageStorage {
     /// is set on a Message object.<6> The possible bit values are as follows. All bits not specified in the
     /// table are reserved. They MUST be ignored but SHOULD be preserved if they are set.
     var toDoItemFlags: ToDoItemFlags? {
-        guard let rawValue: UInt32 = getProperty(id: .tagToDoItemFlags) else {
+        guard let rawValue = (getProperty(id: .tagToDoItemFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -153,7 +153,7 @@ public extension MessageStorage {
     /// 0x00000008 "Reply"
     /// 0x00000009 "Reply to All"
     /// 0x0000000A "Review"
-    var flagString: UInt32? {
+    var flagString: Int32? {
         return getProperty(name: .lidFlagString)
     }
     

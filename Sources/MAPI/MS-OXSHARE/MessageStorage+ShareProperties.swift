@@ -47,7 +47,7 @@ public extension MessageStorage {
     /// The PidLidSharingCapabilities property ([MS-OXPROPS] section 2.237) MUST be set to one of the
     /// following values.
     var sharingCapabilities: SharingCapabilities? {
-        guard let rawValue: UInt32 = getProperty(name: .lidSharingCapabilities) else {
+        guard let rawValue = (getProperty(name: .lidSharingCapabilities) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -88,7 +88,7 @@ public extension MessageStorage {
     /// The PidLidSharingFlavor property ([MS-OXPROPS] section 2.245) specifies the type of Sharing
     /// Message object. This property MUST be set to one of the following values.
     var sharingFlavor: SharingFlavor? {
-        guard let rawValue: UInt32 = getProperty(name: .lidSharingFlavor) else {
+        guard let rawValue = (getProperty(name: .lidSharingFlavor) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -315,7 +315,7 @@ public extension MessageStorage {
     /// sharing response with which the recipient of the sharing request responded. This property MUST
     /// be set to one of the following values.
     var sharingResponseType: SharingResponseType? {
-        guard let rawValue: UInt32 = getProperty(name: .lidSharingResponseType) else {
+        guard let rawValue = (getProperty(name: .lidSharingResponseType) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -325,7 +325,7 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingAnonymity ([MS-OXPROPS] section 2.234)
-    var sharingAnonymity: UInt32? {
+    var sharingAnonymity: Int32? {
         return getProperty(name: .lidSharingAnonymity)
     }
     
@@ -372,7 +372,7 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingDetail ([MS-OXPROPS] section 2.241)
-    var sharingDetail: UInt32? {
+    var sharingDetail: Int32? {
         return getProperty(name: .lidSharingDetail)
     }
 
@@ -400,7 +400,7 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingFlags ([MS-OXPROPS] section 2.244)
-    var sharingFlags: UInt32? {
+    var sharingFlags: Int32? {
         return getProperty(name: .lidSharingFlags)
     }
     
@@ -537,7 +537,7 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingPermissions ([MS-OXPROPS] section 2.264)
-    var sharingPermissions: UInt32? {
+    var sharingPermissions: Int32? {
         return getProperty(name: .lidSharingPermissions)
     }
     
@@ -551,28 +551,28 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingRangeEnd ([MS-OXPROPS] section 2.269)
-    var sharingRangeEnd: UInt32? {
+    var sharingRangeEnd: Int32? {
         return getProperty(name: .lidSharingRangeEnd)
     }
     
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingRangeStart ([MS-OXPROPS] section 2.270)
-    var sharingRangeStart: UInt32? {
+    var sharingRangeStart: Int32? {
         return getProperty(name: .lidSharingRangeStart)
     }
     
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingReciprocation ([MS-OXPROPS] section 2.271)
-    var sharingReciprocation: UInt32? {
+    var sharingReciprocation: Int32? {
         return getProperty(name: .lidSharingReciprocation)
     }
     
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingRemoteByteSize ([MS-OXPROPS] section 2.272)
-    var sharingRemoteByteSize: UInt32? {
+    var sharingRemoteByteSize: Int32? {
         return getProperty(name: .lidSharingRemoteByteSize)
     }
     
@@ -586,7 +586,7 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingRemoteCrc ([MS-OXPROPS] section 2.274)
-    var sharingRemoteCrc: UInt32? {
+    var sharingRemoteCrc: Int32? {
         return getProperty(name: .lidSharingRemoteCrc)
     }
     
@@ -600,7 +600,7 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingRemoteMessageCount ([MS-OXPROPS] section 2.276)
-    var sharingRemoteMessageCount: UInt32? {
+    var sharingRemoteMessageCount: Int32? {
         return getProperty(name: .lidSharingRemoteMessageCount)
     }
     
@@ -642,7 +642,7 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingRoamLog ([MS-OXPROPS] section 2.287)
-    var sharingRoamLog: UInt32? {
+    var sharingRoamLog: Int32? {
         return getProperty(name: .lidSharingRoamLog)
     }
     
@@ -656,7 +656,7 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingStatus ([MS-OXPROPS] section 2.289)
-    var sharingStatus: UInt32? {
+    var sharingStatus: Int32? {
         return getProperty(name: .lidSharingStatus)
     }
     
@@ -670,35 +670,35 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingSyncFlags ([MS-OXPROPS] section 2.291)
-    var sharingSyncFlags: UInt32? {
+    var sharingSyncFlags: Int32? {
         return getProperty(name: .lidSharingSyncFlags)
     }
     
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingSyncInterval ([MS-OXPROPS] section 2.292)
-    var sharingSyncInterval: UInt32? {
+    var sharingSyncInterval: Int32? {
         return getProperty(name: .lidSharingSyncInterval)
     }
     
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingTimeToLive ([MS-OXPROPS] section 2.293)
-    var sharingTimeToLive: UInt32? {
+    var sharingTimeToLive: Int32? {
         return getProperty(name: .lidSharingTimeToLive)
     }
     
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingTimeToLiveAuto ([MS-OXPROPS] section 2.294)
-    var sharingTimeToLiveAuto: UInt32? {
+    var sharingTimeToLiveAuto: Int32? {
         return getProperty(name: .lidSharingTimeToLiveAuto)
     }
     
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingWorkingHoursDays ([MS-OXPROPS] section 2.295)
-    var sharingWorkingHoursDays: UInt32? {
+    var sharingWorkingHoursDays: Int32? {
         return getProperty(name: .lidSharingWorkingHoursDays)
     }
     

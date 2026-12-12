@@ -84,7 +84,7 @@ public extension MessageStorage {
     /// The bitmask is a bitwise OR of the following bits. Other bits MUST NOT be set and MUST be ignored if
     /// set.
     var roamingDatatypes: RoamingDatatypes? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRoamingDatatypes) else {
+        guard let rawValue = (getProperty(id: .tagRoamingDatatypes) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -116,7 +116,7 @@ public extension MessageStorage {
     }
     
     /// [MS-OXOCFG] 2.2.6 View Definitions
-    var viewDescriptorVersion: UInt32? {
+    var viewDescriptorVersion: Int32? {
         return getProperty(id: .tagViewDescriptorVersion)
     }
 
@@ -209,7 +209,7 @@ public extension MessageStorage {
     /// The PidLidConversationActionVersion property ([MS-OXPROPS] section 2.86) SHOULD<24> be set
     /// to the version of the conversation action FAI message, as specified in section 2.2.8. The format of the
     /// value of this property MUST be as follows.
-    var conversationActionVersion: UInt32? {
+    var conversationActionVersion: Int32? {
         return getProperty(name: .lidConversationActionVersion)
     }
 
@@ -217,7 +217,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidLidConversationProcessed property ([MS-OXPROPS] section 2.87) specifies a sequential
     /// number to be used in the processing of a conversation action, as specified in section 3.1.5.1.
-    var conversationProcessed: UInt32? {
+    var conversationProcessed: Int32? {
         return getProperty(name: .lidConversationProcessed)
     }
     
@@ -241,7 +241,7 @@ public extension MessageStorage {
     /// allows a client to identify with a high probability whether the navigation shortcut, as specified in
     /// section 2.2.9, was saved by the current client session. When writing a navigation shortcut, the client
     /// writes the Session ID, as specified in section 3.1.3.1, as the value for this property.
-    var wlinkSaveStamp: UInt32? {
+    var wlinkSaveStamp: Int32? {
         return getProperty(id: .tagFreeBusyPublishStartOrTagSearchFolderTagOrTagWlinkSaveStamp)
     }
     
@@ -250,7 +250,7 @@ public extension MessageStorage {
     /// The PidTagWlinkType property ([MS-OXPROPS] section 2.1073) specifies the type of navigation
     /// shortcut, as specified in section 2.2.9. The valid values of this property are as follows.
     var wlinkType: WlinkType? {
-        guard let rawValue: UInt32 = getProperty(id: .tagFreeBusyMessageEmailAddressOrTagWlinkType) else {
+        guard let rawValue = (getProperty(id: .tagFreeBusyMessageEmailAddressOrTagWlinkType) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -262,7 +262,7 @@ public extension MessageStorage {
     /// The PidTagWlinkType property ([MS-OXPROPS] section 2.1073) specifies the type of navigation
     /// shortcut, as specified in section 2.2.9. The valid values of this property are as follows.
     var wlinkFlags: WlinkFlags? {
-        guard let rawValue: UInt32 = getProperty(id: .tagScheduleInfoDelegateNamesWOrTagWlinkFlags) else {
+        guard let rawValue = (getProperty(id: .tagScheduleInfoDelegateNamesWOrTagWlinkFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -360,7 +360,7 @@ public extension MessageStorage {
     /// The PidTagWlinkSection property ([MS-OXPROPS] section 2.1071) specifies the section where the
     /// shortcut can be grouped. The possible values are listed in the following table.
     var wlinkSection: WlinkSection? {
-        guard let rawValue: UInt32 = getProperty(id: .tagScheduleInfoFreeBusyTentativeOrTagWlinkSection) else {
+        guard let rawValue = (getProperty(id: .tagScheduleInfoFreeBusyTentativeOrTagWlinkSection) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -389,11 +389,7 @@ public extension MessageStorage {
     /// 13 255, 223, 134
     /// 14 150, 169, 209
     var wlinkCalendarColor: Int32? {
-        guard let rawValue: UInt32 = getProperty(id: .tagScheduleInfoMonthsBusyOrTagWlinkCalendarColor) else {
-            return nil
-        }
-        
-        return Int32(bitPattern: rawValue)
+        return getProperty(id: .tagScheduleInfoMonthsBusyOrTagWlinkCalendarColor)
     }
     
     /// [MS-OXOCFG] 2.2.9.16 PidTagWlinkAddressBookEID Property
@@ -443,10 +439,10 @@ public extension MessageStorage {
     /// The PidTagWlinkROGroupType property ([MS-OXPROPS] section 2.1069) specifies the type of group header.
     /// If the property does not exist, the client SHOULD<33> assume a value of -1. The possible values are listed in the following table.
     var wlinkROGroupType: WlinkGroupType? {
-        guard let rawValue: UInt32 = getProperty(id: .tagWlinkROGroupType) else {
+        guard let rawValue: Int32 = getProperty(id: .tagWlinkROGroupType) else {
             return nil
         }
         
-        return WlinkGroupType(rawValue: Int32(bitPattern: rawValue))
+        return WlinkGroupType(rawValue: rawValue)
     }
 }

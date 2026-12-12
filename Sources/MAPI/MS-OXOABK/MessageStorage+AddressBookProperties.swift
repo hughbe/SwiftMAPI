@@ -137,7 +137,7 @@ public extension MessageStorage {
     /// The flags listed in the following table are defined for the bitmask of the PidTagContainerFlags
     /// property. The PidTagContainerFlags property MUST NOT contain any other flags.
     var containerFlags: ContainerFlags? {
-        guard let rawValue: UInt32 = getProperty(id: .tagContainerFlags) else {
+        guard let rawValue = (getProperty(id: .tagContainerFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -158,7 +158,7 @@ public extension MessageStorage {
     /// Because this property applies to a container in the hierarchy table, it is not present on objects in an
     /// offline address book (OAB). An OAB has its own structure for maintaining the hierarchy, using the
     /// OAB Public Folder Retrieval Protocol, as specified in [MS-OXPFOAB].
-    var addressBookContainerId: UInt32? {
+    var addressBookContainerId: Int32? {
         return getProperty(id: .tagAddressBookContainerId)
     }
     
@@ -254,7 +254,7 @@ public extension MessageStorage {
     /// contain the following property columns.
     /// 0x3900 PtypInteger32 PidTagDisplayType Display type. 
     var displayType: DisplayType? {
-        guard let rawValue: UInt32 = getProperty(id: .tagDisplayType) else {
+        guard let rawValue = (getProperty(id: .tagDisplayType) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -295,7 +295,7 @@ public extension MessageStorage {
     /// specified Address Book object to reserve the equipment.
     /// DT_SEC_DISTLIST 0x09 A distribution list used as a security group on the server.
     var displayTypeEx: DisplayTypeEx? {
-        guard let rawValue: UInt32 = getProperty(id: .tagDisplayTypeEx) else {
+        guard let rawValue = (getProperty(id: .tagDisplayTypeEx) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -411,7 +411,7 @@ public extension MessageStorage {
     /// Multipurpose Internet Mail Extensions (MIME) to the E-mail Object Conversion Protocol, as
     /// specified in [MS-OXCMAIL], the PidTagSendInternetEncoding property specifies the format of the
     /// MIME body, as specified in [MS-OXCMAIL].
-    var sendInternetEncoding: UInt32? {
+    var sendInternetEncoding: Int32? {
         return getProperty(id: .tagSendInternetEncoding)
     }
     
@@ -455,7 +455,7 @@ public extension MessageStorage {
     /// or departmental groups that represent child departments of another parent department in a hierarchy
     /// of departments and that are referenced by the parent's Department object or departmental group, in
     /// descending order.
-    var addressBookSeniorityIndex: UInt32? {
+    var addressBookSeniorityIndex: Int32? {
         return getProperty(id: .tagAddressBookSeniorityIndex)
     }
     
@@ -484,7 +484,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagAddressBookDeliveryContentLength property<18> ([MS-OXPROPS] section 2.507)
     /// specifies the maximum size of a message that a recipient can receive.
-    var addressBookDeliveryContentLength: UInt32? {
+    var addressBookDeliveryContentLength: Int32? {
         return getProperty(id: .tagAddressBookDeliveryContentLength)
     }
     
@@ -504,7 +504,7 @@ public extension MessageStorage {
     /// 2.511) contains the total number of recipients in a specified distribution list. This value includes
     /// the members of all the distribution lists that are members of the specified distribution list.
     /// This property is calculated during OAB generation and is not available on the NSPI server.
-    var addressBookDistributionListMemberCount: UInt32? {
+    var addressBookDistributionListMemberCount: Int32? {
         return getProperty(id: .tagAddressBookDistributionListMemberCount)
     }
     
@@ -513,7 +513,7 @@ public extension MessageStorage {
     /// The PidTagAddressBookDistributionListExternalMemberCount property<21> ([MS-OXPROPS]
     /// section 2.510) contains the number of external recipients in a specified distribution list.
     /// This property is calculated during OAB generation and is not available on the NSPI server.
-    var addressBookDistributionListExternalMemberCount: UInt32? {
+    var addressBookDistributionListExternalMemberCount: Int32? {
         return getProperty(id: .tagAddressBookDistributionListExternalMemberCount)
     }
     
@@ -533,7 +533,7 @@ public extension MessageStorage {
     /// The PidTagInitialDetailsPane property ([MS-OXPROPS] section 2.734) indicates which page of a
     /// display template to display first. This value MUST be present on all Address Book objects on an
     /// NSPI server, and it MUST have the value 0 (zero).
-    var initialDetailsPane: UInt32? {
+    var initialDetailsPane: Int32? {
         return getProperty(id: .tagInitialDetailsPane)
     }
     
@@ -660,7 +660,7 @@ public extension MessageStorage {
     /// The PidTagAddressBookDisplayTypeExtended property ([MS-OXPROPS] section 2.509) is limited
     /// to Recipient objects. The PidTagAddressBookDisplayTypeExtended property SHOULD be
     /// present on objects on an NSPI server or an offline address book (OAB).<22>
-    var addressBookDisplayTypeExtended: UInt32? {
+    var addressBookDisplayTypeExtended: Int32? {
         return getProperty(id: .tagAddressBookDisplayTypeExtended)
     }
     
@@ -1348,7 +1348,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagAddressBookRoomCapacity property ([MS-OXPROPS] section 2.562) contains the
     /// maximum occupancy of a specified room.
-    var addressBookRoomCapacity: UInt32? {
+    var addressBookRoomCapacity: Int32? {
         return getProperty(id: .tagAddressBookRoomCapacity)
     }
     

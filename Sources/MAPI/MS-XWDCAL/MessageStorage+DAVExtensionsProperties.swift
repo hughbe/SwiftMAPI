@@ -122,7 +122,7 @@ public extension MessageStorage {
     /// This property is not validated or enforced by the server. It is the responsibility of the client to keep
     /// this property synchronized.
     var calendarAttendeeRole: CalendarAttendeeRole? {
-        guard let rawValue: UInt32 = getProperty(name: .nameCalendarAttendeeRole) else {
+        guard let rawValue = (getProperty(name: .nameCalendarAttendeeRole) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -195,7 +195,7 @@ public extension MessageStorage {
     /// duration, in seconds, of an appointment or meeting.
     /// This property corresponds to the DURATION property, as specified in [MS-OXCICAL] section
     /// 2.1.3.1.1.20.12.
-    var calendarDuration: UInt32? {
+    var calendarDuration: Int32? {
         return getProperty(name: .nameCalendarDuration)
     }
     
@@ -277,7 +277,7 @@ public extension MessageStorage {
     /// PidNameCalendarInstanceType property is single instance ("2") or exception ("3"), the value does
     /// not change.
     var calendarInstanceType: CalendarInstanceType? {
-        guard let rawValue: UInt32 = getProperty(name: .nameCalendarInstanceType) else {
+        guard let rawValue = (getProperty(name: .nameCalendarInstanceType) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -381,7 +381,7 @@ public extension MessageStorage {
     /// VALARM calendar component of the appointment. The VALARM component is specified in [MSOXCICAL] section 2.1.3.1.1.20.62.
     /// This property corresponds to the TRIGGER property, as specified in [MS-OXCICAL] section
     /// 2.1.3.1.1.20.62.1.
-    var calendarReminderOffset: UInt32? {
+    var calendarReminderOffset: Int32? {
         return getProperty(name: .nameCalendarReminderOffset)
     }
 
@@ -424,7 +424,7 @@ public extension MessageStorage {
     ///  The PidNameCalendarExceptionDate property ([MS-OXPROPS] section 2.381)
     ///  The PidNameCalendarExceptionRule property ([MS-OXPROPS] section 2.382)
     /// Clients SHOULD NOT change this value.
-    var calendarSequence: UInt32? {
+    var calendarSequence: Int32? {
         return getProperty(name: .nameCalendarSequence)
     }
     
@@ -452,7 +452,7 @@ public extension MessageStorage {
     /// section 2.397) is specified.
     /// The following table lists the valid values of the PidNameCalendarTimeZoneId property.
     var calendarTimeZoneId: CalendarTimeZoneId? {
-        guard let rawValue: UInt32 = getProperty(name: .nameCalendarTimeZoneId) else {
+        guard let rawValue = (getProperty(name: .nameCalendarTimeZoneId) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -754,7 +754,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger16 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidDayInterval property ([MS-OXPROPS] section 2.90) gets or sets the calculated day
     /// interval for the recurrence pattern.<2>
-    var dayInterval: UInt16? {
+    var dayInterval: Int16? {
         return getProperty(name: .lidDayInterval)
     }
     
@@ -763,7 +763,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidDayOfMonth property ([MS-OXPROPS] section 2.91) gets or sets the day of the month for
     /// the appointment or meeting.
-    var dayOfMonth: UInt32? {
+    var dayOfMonth: Int32? {
         return getProperty(name: .lidDayOfMonth)
     }
     
@@ -782,7 +782,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidEndRecurrenceDate property ([MS-OXPROPS] section 2.115) gets or sets the calculated
     /// end date of the recurrence range.
-    var endRecurrenceDate: UInt32? {
+    var endRecurrenceDate: Int32? {
         return getProperty(name: .lidEndRecurrenceDate)
     }
     
@@ -791,7 +791,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidEndRecurrenceTime property ([MS-OXPROPS] section 2.116) gets or sets the end time of
     /// the recurrence range.
-    var endRecurrenceTime: UInt32? {
+    var endRecurrenceTime: Int32? {
         return getProperty(name: .lidEndRecurrenceTime)
     }
     
@@ -812,7 +812,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidICalendarDayOfWeekMask property ([MS-OXPROPS] section 2.147) identifies the day of
     /// the week for the appointment or meeting.
-    var iCalendarDayOfWeekMask: UInt32? {
+    var iCalendarDayOfWeekMask: Int32? {
         return getProperty(name: .lidICalendarDayOfWeekMask)
     }
     
@@ -821,7 +821,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger16 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidMonthInterval property ([MS-OXPROPS] section 2.172) gets or sets a calculated value
     /// that indicates the monthly interval of the appointment or meeting.<3>
-    var monthInterval: UInt16? {
+    var monthInterval: Int16? {
         return getProperty(name: .lidMonthInterval)
     }
     
@@ -830,7 +830,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidMonthOfYear property ([MS-OXPROPS] section 2.173) gets or sets the month of the year
     /// that the appointment or meeting occurs.
-    var monthOfYear: UInt32? {
+    var monthOfYear: Int32? {
         return getProperty(name: .lidMonthOfYear)
     }
     
@@ -839,7 +839,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidMonthOfYearMask property ([MS-OXPROPS] section 2.174) gets or sets the calculated
     /// month of the year that the appointment or meeting occurs.
-    var monthOfYearMask: UInt32? {
+    var monthOfYearMask: Int32? {
         return getProperty(name: .lidMonthOfYearMask)
     }
     
@@ -863,7 +863,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidOccurrences property ([MS-OXPROPS] section 2.188) gets or sets the number of
     /// occurrences in the recurring appointment or meeting.
-    var occurrences: UInt32? {
+    var occurrences: Int32? {
         return getProperty(name: .lidOccurrences)
     }
     
@@ -874,7 +874,7 @@ public extension MessageStorage {
     /// recurrence pattern for the appointment or meeting.
     /// The following table lists the valid values.
     var oldRecurrenceType: OldRecurrenceType? {
-        guard let rawValue: UInt16 = getProperty(name: .lidOldRecurrenceType) else {
+        guard let rawValue = (getProperty(name: .lidOldRecurrenceType) as Int16?).map(UInt16.init(bitPattern:)) else {
             return nil
         }
         
@@ -903,7 +903,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidRecurrenceDuration property ([MS-OXPROPS] section 2.213) gets or sets the length, in
     /// minutes, of the appointment or meeting.
-    var recurrenceDuration: UInt32? {
+    var recurrenceDuration: Int32? {
         return getProperty(name: .lidRecurrenceDuration)
     }
     
@@ -932,7 +932,7 @@ public extension MessageStorage {
     /// the remote status of the calendar item.
     /// The following table lists the valid values for this property
     var remoteStatus: RemoteStatus? {
-        guard let rawValue: UInt32 = getProperty(name: .lidRemoteStatus) else {
+        guard let rawValue = (getProperty(name: .lidRemoteStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -965,7 +965,7 @@ public extension MessageStorage {
     ///  Bits 0-4 represent the day
     ///  Bits 5-8 represent the month
     ///  Bits 9-31 represent the year
-    var startRecurrenceDate: UInt32? {
+    var startRecurrenceDate: Int32? {
         return getProperty(name: .lidStartRecurrenceDate)
     }
     
@@ -977,7 +977,7 @@ public extension MessageStorage {
     ///  Bits 0-5 represent the seconds
     ///  Bits 6-11 represent the minutes
     ///  Bits 12-16 represent the hours
-    var startRecurrenceTime: UInt32? {
+    var startRecurrenceTime: Int32? {
         return getProperty(name: .lidStartRecurrenceTime)
     }
     
@@ -986,7 +986,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger16 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidWeekInterval property ([MS-OXPROPS] section 2.352) gets or sets the calculated number
     /// of weeks that occur between each meeting.<9>
-    var weekInterval: UInt16? {
+    var weekInterval: Int16? {
         return getProperty(name: .lidWeekInterval)
     }
     
@@ -995,7 +995,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger16 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidYearInterval property ([MS-OXPROPS] section 2.362) gets or sets the calculated yearly
     /// interval of the appointment or meeting.<10>
-    var yearInterval: UInt16? {
+    var yearInterval: Int16? {
         return getProperty(name: .lidYearInterval)
     }
     
@@ -1052,7 +1052,7 @@ public extension MessageStorage {
     ///Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     ///The PidNameExchangeReminderInterval property ([MS-OXPROPS] section 2.424) gets or sets the
     ///time, in seconds, between reminders.
-    var exchangeReminderInterval: UInt32? {
+    var exchangeReminderInterval: Int32? {
         return getProperty(name: .nameExchangeReminderInterval)
     }
     

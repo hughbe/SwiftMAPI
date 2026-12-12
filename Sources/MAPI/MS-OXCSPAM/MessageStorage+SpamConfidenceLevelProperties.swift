@@ -42,7 +42,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameExchangeJunkEmailMoveStamp property ([MS-OXCSPAM] section 2.2.1.2) MUST be
     /// set on all RSS objects.
-    var exchangeJunkEmailMoveStamp: UInt32? {
+    var exchangeJunkEmailMoveStamp: Int32? {
         return getProperty(name: .nameExchangeJunkEmailMoveStamp)
     }
     
@@ -55,11 +55,7 @@ public extension MessageStorage {
     /// with 9 indicating the highest likelihood. This property SHOULD be set by the server's spam filter
     /// before the Junk Email rule is executed.
     var contentFilterSpamConfidenceLevel: Int32? {
-        guard let rawValue: UInt32 = getProperty(id: .tagContentFilterSpamConfidenceLevel) else {
-            return nil
-        }
-        
-        return Int32(bitPattern: rawValue)
+        return getProperty(id: .tagContentFilterSpamConfidenceLevel)
     }
     
     /// [MS-OXCSPAM] 2.2.2.1 PidTagJunkAddRecipientsToSafeSendersList Property
@@ -69,7 +65,7 @@ public extension MessageStorage {
     /// safe senders list. The value zero indicates that the mail recipients are not to be added to the safe
     /// senders list. The safe senders list is a collection of e-mail addresses that represent senders whose
     /// messages are never marked as spam.
-    var junkAddRecipientsToSafeSendersList: UInt32? {
+    var junkAddRecipientsToSafeSendersList: Int32? {
         return getProperty(id: .tagJunkAddRecipientsToSafeSendersList)
     }
     
@@ -82,7 +78,7 @@ public extension MessageStorage {
     /// specify conditions such that e-mail messages from contacts can be treated as junk. The conditions of
     /// the Junk Email rule are specified in the PidTagExtendedRuleMessageCondition property ([MSOXORULE] section 2.2.4.1.10). For details about creating the Junk Email rule, see section 3.1.4.1.
     var junkIncludeContacts: Bool? {
-        guard let rawValue: UInt32 = getProperty(id: .tagJunkIncludeContacts) else {
+        guard let rawValue = (getProperty(id: .tagJunkIncludeContacts) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -96,7 +92,7 @@ public extension MessageStorage {
     /// can be permanently deleted. If this property is set to 0 (zero), messages identified as spam cannot be
     /// permanently deleted.
     var junkPermanentlyDelete: Bool? {
-        guard let rawValue: UInt32 = getProperty(id: .tagJunkPermanentlyDelete) else {
+        guard let rawValue = (getProperty(id: .tagJunkPermanentlyDelete) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -122,7 +118,7 @@ public extension MessageStorage {
     /// messages from senders on the trusted senders list or sent to recipients on the trusted recipients list.
     /// The following table lists the valid values for this property.
     var junkThreshold: JunkThreshold? {
-        guard let rawValue: UInt32 = getProperty(id: .tagJunkThreshold) else {
+        guard let rawValue = (getProperty(id: .tagJunkThreshold) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -140,7 +136,7 @@ public extension MessageStorage {
     /// [MS-OXPROPS] 2.721 PidTagContentFilterPhishingConfidenceLevel
     /// Data type: PtypInteger32, 0x0003
     /// Removed from the protocol documentation; the property ID is still reserved.
-    var contentFilterPhishingConfidenceLevel: UInt32? {
+    var contentFilterPhishingConfidenceLevel: Int32? {
         return getProperty(id: .tagContentFilterPhishingConfidenceLevel)
     }
 

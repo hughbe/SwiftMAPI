@@ -91,7 +91,7 @@ public extension MessageStorage {
     /// one of the following values.
     /// This property MUST be set on the Delegate Information object.
     var delegateFlags: [DelegateFlags]? {
-        guard let rawValue: [UInt32] = getProperty(id: .tagDelegateFlags) else {
+        guard let rawValue = (getProperty(id: .tagDelegateFlags) as [Int32]?).map({ $0.map(UInt32.init(bitPattern:)) }) else {
             return nil
         }
 

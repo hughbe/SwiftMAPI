@@ -94,6 +94,27 @@ final class ValueAndRuleSpecTests: XCTestCase {
         }
     }
 
+    /// [MS-OXCDATA] 2.11.1: integer properties are signed, and the accessors return them so. Flags and
+    /// enumerations take the value's bits, so a flag in the top bit survives.
+    func testAccessorsReturnSignedIntegers() {
+        let storage = MockStorage(properties: [
+            PropertyId.tagMessageSize.rawValue: Int32(-5),
+            PropertyId.tagMessageFlags.rawValue: Int32(bitPattern: 0x80000009),
+            PropertyId.tagReplChangenum.rawValue: Int64(-1),
+            PropertyId.tagFormHostMap.rawValue: [Int32(1), Int32(-1)],
+            PropertyId.tagImportance.rawValue: Int32(2),
+        ])
+        XCTAssertEqual(-5, storage.messageSize)
+        XCTAssertEqual(MessageFlags(rawValue: 0x80000009), storage.messageFlags)
+        XCTAssertEqual(true, storage.messageFlags?.contains(.read))
+        XCTAssertEqual(-1, storage.replChangenum)
+        XCTAssertEqual([1, -1], storage.formHostMap)
+        XCTAssertEqual(.high, storage.importance)
+
+        // An unsigned value isn't a PtypInteger32 value, so the accessors don't take it.
+        XCTAssertNil(MockStorage(properties: [PropertyId.tagMessageSize.rawValue: UInt32(5)]).messageSize)
+    }
+
     // MARK: - [MS-OXCDATA] 2.6 Property Name Structures
 
     func testPropertyNameIdentifiedByLID() throws {
@@ -162,8 +183,8 @@ final class ValueAndRuleSpecTests: XCTestCase {
 
     func testFixedSizePropertyValues() throws {
         for standard in [true, false] {
-            XCTAssertEqual(0xFFFE, try value([0xFE, 0xFF], .integer16, standard: standard) as? UInt16)
-            XCTAssertEqual(0x12345678, try value(Self.le32(0x12345678), .integer32, standard: standard) as? UInt32)
+            XCTAssertEqual(-2, try value([0xFE, 0xFF], .integer16, standard: standard) as? Int16)
+            XCTAssertEqual(0x12345678, try value(Self.le32(0x12345678), .integer32, standard: standard) as? Int32)
             XCTAssertEqual(1.5, try value(Self.le32(Float(1.5).bitPattern), .floating32, standard: standard) as? Float)
             XCTAssertEqual(-2.25, try value(Self.le64(Double(-2.25).bitPattern), .floating64, standard: standard) as? Double)
             // PtypFloatingTime is 8 bytes. Date(floatingTime:) is not implemented yet and returns nil, so only the size is checked.
@@ -171,7 +192,10 @@ final class ValueAndRuleSpecTests: XCTestCase {
             XCTAssertEqual(0x80004005, try value(Self.le32(0x80004005), .errorCode, standard: standard) as? UInt32)
             XCTAssertEqual(true, try value([0x01], .boolean, standard: standard) as? Bool)
             XCTAssertEqual(false, try value([0x00], .boolean, standard: standard) as? Bool)
-            XCTAssertEqual(0x0102030405060708, try value(Self.le64(0x0102030405060708), .integer64, standard: standard) as? UInt64)
+            XCTAssertEqual(0x0102030405060708, try value(Self.le64(0x0102030405060708), .integer64, standard: standard) as? Int64)
+            // [MS-OXCDATA] 2.11.1: PtypInteger16, PtypInteger32 and PtypInteger64 are signed.
+            XCTAssertEqual(-2, try value(Self.le32(0xFFFFFFFE), .integer32, standard: standard) as? Int32)
+            XCTAssertEqual(Int64.min, try value(Self.le64(0x8000000000000000), .integer64, standard: standard) as? Int64)
             XCTAssertEqual("IPM.Note", try value(Self.ascii("IPM.Note"), .string8, standard: standard) as? String)
             XCTAssertEqual("Project X", try value(Self.unicode("Project X"), .string, standard: standard) as? String)
             XCTAssertEqual(FILETIME(dwLowDateTime: 0xD53E8000, dwHighDateTime: 0x01D9A1B2).date,
@@ -198,12 +222,12 @@ final class ValueAndRuleSpecTests: XCTestCase {
     /// PtypMultiple value counts are 32 bits wide in ROP buffers as well as in extended rules ([MS-OXCDATA] 2.11.1, 2.11.1.1).
     func testMultipleValueCountsAre32Bits() throws {
         for standard in [true, false] {
-            XCTAssertEqual([1, 0xFFFF], try value(Self.le32(2) + Self.le16(1) + Self.le16(0xFFFF), .multipleInteger16, standard: standard) as? [UInt16])
-            XCTAssertEqual([7, 8], try value(Self.le32(2) + Self.le32(7) + Self.le32(8), .multipleInteger32, standard: standard) as? [UInt32])
+            XCTAssertEqual([1, -1], try value(Self.le32(2) + Self.le16(1) + Self.le16(0xFFFF), .multipleInteger16, standard: standard) as? [Int16])
+            XCTAssertEqual([7, 8], try value(Self.le32(2) + Self.le32(7) + Self.le32(8), .multipleInteger32, standard: standard) as? [Int32])
             XCTAssertEqual([0.5], try value(Self.le32(1) + Self.le32(Float(0.5).bitPattern), .multipleFloating32, standard: standard) as? [Float])
             XCTAssertEqual([0.25, 4], try value(Self.le32(2) + Self.le64(Double(0.25).bitPattern) + Self.le64(Double(4).bitPattern), .multipleFloating64, standard: standard) as? [Double])
             _ = try value(Self.le32(2) + Self.le64(Double(2).bitPattern) + Self.le64(Double(3).bitPattern), .multipleFloatingTime, standard: standard)
-            XCTAssertEqual([9], try value(Self.le32(1) + Self.le64(9), .multipleInteger64, standard: standard) as? [UInt64])
+            XCTAssertEqual([9], try value(Self.le32(1) + Self.le64(9), .multipleInteger64, standard: standard) as? [Int64])
             XCTAssertEqual(["a", "bc"], try value(Self.le32(2) + Self.ascii("a") + Self.ascii("bc"), .multipleString8, standard: standard) as? [String])
             XCTAssertEqual(["é", ""], try value(Self.le32(2) + Self.unicode("é") + Self.unicode(""), .multipleString, standard: standard) as? [String])
             XCTAssertEqual([FILETIME(dwLowDateTime: 1, dwHighDateTime: 2).date], try value(Self.le32(1) + Self.le32(1) + Self.le32(2), .multipleTime, standard: standard) as? [Date])
@@ -279,7 +303,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
         let taggedValue = try TaggedPropertyValue(dataStream: &tagged, standard: true)
         XCTAssertEqual(.integer32, taggedValue.propertyTag.type)
         XCTAssertEqual(0x6676, taggedValue.propertyTag.id)
-        XCTAssertEqual(10, taggedValue.propertyValue.propertyValue as? UInt32)
+        XCTAssertEqual(10, taggedValue.propertyValue.propertyValue as? Int32)
         XCTAssertEqual(0, tagged.remainingCount)
     }
 
@@ -320,8 +344,8 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual([.string, .integer32, .integer32, .restriction, .ruleAction, .string, .integer32, .binary], properties.map { $0.propertyTag.type })
 
         XCTAssertEqual("Project X", properties[0].propertyValue.propertyValue as? String)
-        XCTAssertEqual(10, properties[1].propertyValue.propertyValue as? UInt32)
-        XCTAssertEqual(1, properties[2].propertyValue.propertyValue as? UInt32)
+        XCTAssertEqual(10, properties[1].propertyValue.propertyValue as? Int32)
+        XCTAssertEqual(1, properties[2].propertyValue.propertyValue as? Int32)
 
         // RES_CONTENT, FL_SUBSTRING | FL_IGNORECASE, PidTagSubject contains "Project X".
         let condition = try XCTUnwrap(properties[3].propertyValue.propertyValue as? Restriction)
@@ -357,7 +381,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(0, serverEid.instance)
 
         XCTAssertEqual("RuleOrganizer", properties[5].propertyValue.propertyValue as? String)
-        XCTAssertEqual(0, properties[6].propertyValue.propertyValue as? UInt32)
+        XCTAssertEqual(0, properties[6].propertyValue.propertyValue as? Int32)
         XCTAssertEqual(Data(Self.hex("01000000 01000000 55555555 d144e340")), properties[7].propertyValue.propertyValue as? Data)
     }
 
@@ -440,7 +464,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
             XCTAssertEqual(.integer32, property.propTag.type)
             XCTAssertEqual(0x0036, property.propTag.id)
             XCTAssertEqual(0x0036, property.taggedValue.propertyTag.id)
-            XCTAssertEqual(2, property.taggedValue.propertyValue.propertyValue as? UInt32)
+            XCTAssertEqual(2, property.taggedValue.propertyValue.propertyValue as? Int32)
 
             // A multivalue comparand: its value count is 32 bits wide whatever the context.
             let multi: [UInt8] = [0x04, 0x64] + Self.tag(0x101F, 0x8001) + Self.tag(0x101F, 0x8001) + Self.le32(1) + Self.unicode("a")
@@ -665,7 +689,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
             XCTAssertEqual(3, block.noOfProperties)
             XCTAssertEqual(Data([0x01, 0x02, 0x03]), block.propertyValues[0].propertyValue.propertyValue as? Data)
             XCTAssertEqual("delegate1", block.propertyValues[1].propertyValue.propertyValue as? String)
-            XCTAssertEqual(1, block.propertyValues[2].propertyValue.propertyValue as? UInt32)
+            XCTAssertEqual(1, block.propertyValues[2].propertyValue.propertyValue as? Int32)
 
             XCTAssertEqual(.delegate, action.actionBlocks[1].actionType)
             XCTAssertEqual(1, (action.actionBlocks[1].actionData as? ActionBlock.ForwardDelegateActionData)?.recipientCount)
@@ -771,7 +795,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(.privateFolder, (actions.ruleActionsBuffer.actionBlocks[0].actionData as? ActionBlock.MoveCopyActionDataExtended)?.folderEID?.folderType)
         let tag = try XCTUnwrap(actions.ruleActionsBuffer.actionBlocks[1].actionData as? TaggedPropertyValue)
         XCTAssertEqual(0x8001, tag.propertyTag.id)
-        XCTAssertEqual(0x00FF00FF, tag.propertyValue.propertyValue as? UInt32)
+        XCTAssertEqual(0x00FF00FF, tag.propertyValue.propertyValue as? Int32)
 
         let storage = MockStorage(properties: [PropertyId.tagExtendedRuleMessageActions.rawValue: Data(bytes)])
         XCTAssertEqual(2, storage.extendedRuleMessageActions?.ruleActionsBuffer.actionBlocks.count)
@@ -985,7 +1009,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
         let entry = addresses.addresses[0]
         XCTAssertEqual(9, entry.propertyCount)
         XCTAssertEqual(0xDEADBEEF, entry.pad)
-        XCTAssertEqual(6, entry.values[0].value as? UInt32)
+        XCTAssertEqual(6, entry.values[0].value as? Int32)
         XCTAssertEqual(0x8004010F, entry.values[1].value as? UInt32)
         XCTAssertEqual(true, entry.values[2].value as? Bool)
         XCTAssertEqual("Bob", entry.values[3].value as? String)
@@ -1005,7 +1029,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(1, commentPacket.annotationsCount)
         XCTAssertEqual(0x0E07, (commentPacket.subrestriction.restrictionData as? R.ExistRestriction)?.tag.id)
         XCTAssertEqual(0x6000, commentPacket.annotations[0].tag.id)
-        XCTAssertEqual(42, commentPacket.annotations[0].value as? UInt32)
+        XCTAssertEqual(42, commentPacket.annotations[0].value as? Int32)
         let countPacket = try XCTUnwrap(and.restrictions[1].restrictionData as? R.CountRestriction)
         let compare = try XCTUnwrap(countPacket.subrestriction.restrictionData as? R.CompareRestriction)
         XCTAssertEqual(0x04, compare.relOp)
@@ -1017,7 +1041,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
         let propertyPacket = try XCTUnwrap(notPacket.subrestriction.restrictionData as? R.PropertyRestriction)
         XCTAssertEqual(0x02, propertyPacket.relOp)
         XCTAssertEqual(0x0E08, propertyPacket.tag.id)
-        XCTAssertEqual(7, propertyPacket.value.value as? UInt32)
+        XCTAssertEqual(7, propertyPacket.value.value as? Int32)
 
         XCTAssertEqual(3, definition.advancedSearchLow)
         XCTAssertEqual(0, definition.advancedSearchHigh)

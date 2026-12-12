@@ -16,7 +16,7 @@ public extension MessageStorage {
     /// This property is set to 1 for all full OAB messages. For details, see [MS-OXPROPS] section 2.808.
     /// [MS-OXPFOAB] 2.2.3.1.1 PidTagOfflineAddressBookMessageClass
     /// This property MUST be set to 2 for all differential OAB messages. For details, see [MS-OXPROPS] section 2.808.
-    var offlineAddressBookMessageClass: UInt32? {
+    var offlineAddressBookMessageClass: Int32? {
         return getProperty(id: .tagOfflineAddressBookMessageClassOrTagVoiceMessageSenderName)
     }
 }

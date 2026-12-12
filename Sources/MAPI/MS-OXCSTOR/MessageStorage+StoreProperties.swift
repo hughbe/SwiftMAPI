@@ -36,7 +36,7 @@ public extension MessageStorage {
     /// The PidTagExtendedRuleSizeLimit property ([MS-OXPROPS] section 2.688) contains the Maximum
     /// size, in bytes, the user is allowed to accumulate for a single "extended" rule. For details of extended
     /// rules, see [MS-OXORULE] section 2.2.4.
-    var extendedRuleSizeLimit: UInt32? {
+    var extendedRuleSizeLimit: Int32? {
         return getProperty(id: .tagExtendedRuleSizeLimit)
     }
     
@@ -46,11 +46,7 @@ public extension MessageStorage {
     /// maximum size, in kilobytes, of a message a user is allowed to submit for transmission to another user.
     /// An unset value or a value of -1 indicates that there is no limit.
     var maximumSubmitMessageSize: Int32? {
-        guard let rawValue: UInt32 = getProperty(id: .tagMaximumSubmitMessageSize) else {
-            return nil
-        }
-        
-        return Int32(bitPattern: rawValue)
+        return getProperty(id: .tagMaximumSubmitMessageSize)
     }
     
     /// [MS-OXCSTOR] 2.2.2.1.1.3 PidTagProhibitReceiveQuota Property
@@ -59,11 +55,7 @@ public extension MessageStorage {
     /// size, in kilobytes, a user is allowed to accumulate in their mailbox, before no further mail will be
     /// delivered. An unset value or a value of -1 indicates that there is no limit.
     var prohibitReceiveQuota: Int32? {
-        guard let rawValue: UInt32 = getProperty(id: .tagProhibitReceiveQuota) else {
-            return nil
-        }
-        
-        return Int32(bitPattern: rawValue)
+        return getProperty(id: .tagProhibitReceiveQuota)
     }
     
     /// [MS-OXCSTOR] 2.2.2.1.1.4 PidTagProhibitSendQuota Property
@@ -72,11 +64,7 @@ public extension MessageStorage {
     /// in kilobytes, a user is allowed to accumulate in their mailbox, before the user can no longer submit
     /// any more mail. An unset value or a value of -1 indicates that there is no limit.
     var prohibitSendQuota: Int32? {
-        guard let rawValue: UInt32 = getProperty(id: .tagProhibitSendQuota) else {
-            return nil
-        }
-        
-        return Int32(bitPattern: rawValue)
+        return getProperty(id: .tagProhibitSendQuota)
     }
     
     /// [MS-OXCSTOR] 2.2.2.1.1.5 PidTagStoreState Property
@@ -85,7 +73,7 @@ public extension MessageStorage {
     /// The value 0x00000000 indicates that the mailbox does not have active search folders. The value 0x01000000 indicates that
     /// one or more active search folders have been created.
     var storeState: StoreState? {
-        guard let rawValue: UInt32 = getProperty(id: .tagStoreState) else {
+        guard let rawValue = (getProperty(id: .tagStoreState) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -133,7 +121,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagLocaleId property ([MS-OXPROPS] section 2.768) establishes the language locale for
     /// translating system-generated messages, such as delivery reports. For more details, see [MS-LCID].
-    var localeId: UInt32? {
+    var localeId: Int32? {
         return getProperty(id: .tagLocaleId)
     }
     
@@ -178,7 +166,7 @@ public extension MessageStorage {
     /// The value of this property is the locale identifier, as described in [MS-LCID], that is used in
     /// combination with the PidTagMessageCodepage property to sort RDN2_REC and ANR_REC in OAB
     /// version 2 files. For details, see [MS-OXPROPS] section 2.1011 and [MS-OXOAB].
-    var sortLocaleId: UInt32? {
+    var sortLocaleId: Int32? {
         return getProperty(id: .tagSortLocaleId)
     }
     
@@ -186,7 +174,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagCodePageId property ([MS-OXPROPS] section 2.630) establishes the client code page for
     /// Unicode to double-byte character set (DBCS) string conversion. For details, see [MS-UCODEREF].
-    var codePageId: UInt32? {
+    var codePageId: Int32? {
         return getProperty(id: .tagCodePageId)
     }
     
@@ -206,7 +194,7 @@ public extension MessageStorage {
     /// local replica. The property MUST have an error value of ecNotFound (0x8004010F) if there is no local
     /// site offline address book public folder, the server can't open the folder, the server can't access the
     /// message, or there is no local replica of the folder.
-    var addressBookMessageId: UInt64? {
+    var addressBookMessageId: Int64? {
         return getProperty(id: .tagAddressBookMessageId)
     }
 }

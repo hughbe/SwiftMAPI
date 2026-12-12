@@ -117,7 +117,7 @@ public extension MessageStorage {
     /// The PidLidAppointmentSequence property ([MS-OXOCAL] section 2.2.1.1) gets or sets the
     /// sequence number of a Meeting object.
     /// For more details about the PidLidAppointmentSequence property, see [MS-OXPROPS] section 2.25.
-    var appointmentSequence: UInt32? {
+    var appointmentSequence: Int32? {
         return getProperty(name: .lidAppointmentSequence)
     }
     
@@ -138,7 +138,7 @@ public extension MessageStorage {
     /// section 2.2.1.2.
     /// For more details about the PidLidBusyStatus property, see [MS-OXPROPS] section 2.47.
     var busyStatus: BusyStatus? {
-        guard let rawValue: UInt32 = getProperty(name: .lidBusyStatus) else {
+        guard let rawValue = (getProperty(name: .lidBusyStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -151,7 +151,7 @@ public extension MessageStorage {
     /// that describes the auxiliary state of the object. This property is not required. The individual flags that
     /// can be set are specified in the following diagram.
     var appointmentAuxiliaryFlags: AppointmentAuxiliaryFlags? {
-        guard let rawValue: UInt32 = getProperty(name: .lidAppointmentAuxiliaryFlags) else {
+        guard let rawValue = (getProperty(name: .lidAppointmentAuxiliaryFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -239,7 +239,7 @@ public extension MessageStorage {
     /// The PidLidAppointmentDuration property ([MS-OXOCAL] section 2.2.1.7) gets or sets the length of
     /// the event, in minutes.
     /// For more details about the PidLidAppointmentDuration property, see [MS-OXPROPS] section 2.11.
-    var appointmentDuration: UInt32? {
+    var appointmentDuration: Int32? {
         return getProperty(name: .lidAppointmentDuration)
     }
 
@@ -277,7 +277,7 @@ public extension MessageStorage {
     /// For more details about the PidLidAppointmentStateFlags property, see [MS-OXPROPS] section
     /// 2.30.
     var appointmentStateFlags: AppointmentStateFlags? {
-        guard let rawValue: UInt32 = getProperty(name: .lidAppointmentStateFlags) else {
+        guard let rawValue = (getProperty(name: .lidAppointmentStateFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -307,7 +307,7 @@ public extension MessageStorage {
     /// response status of the attendee.
     /// For more details about PidLidResponseStatus, see [MS-OXPROPS] section 2.231.
     var responseStatus: ResponseStatus? {
-        guard let rawValue: UInt32 = getProperty(name: .lidResponseStatus) else {
+        guard let rawValue = (getProperty(name: .lidResponseStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -476,7 +476,7 @@ public extension MessageStorage {
     /// PidLidNonSendableTo property ([MS-OXOCAL] section 2.2.1.19).
     /// For more details about the PidLidNonSendToTrackStatus property, see [MS-OXPROPS] section
     /// 2.182.
-    var nonSendToTrackStatus: [UInt32]? {
+    var nonSendToTrackStatus: [Int32]? {
         return getProperty(name: .lidNonSendToTrackStatus)
     }
     
@@ -495,7 +495,7 @@ public extension MessageStorage {
     /// from the response table for each attendee listed in the PidLidNonSendableCc property ([MSOXOCAL] section 2.2.1.20).
     /// For additional information about the PidLidNonSendCcTrackStatus property, see [MS-OXPROPS]
     /// section 2.181.
-    var nonSendCcTrackStatus: [UInt32]? {
+    var nonSendCcTrackStatus: [Int32]? {
         return getProperty(name: .lidNonSendCcTrackStatus)
     }
     
@@ -515,7 +515,7 @@ public extension MessageStorage {
     /// PidLidNonSendableBcc property ([MS-OXOCAL] section 2.2.1.21).
     /// For more details about the PidLidNonSendBccTrackStatus property, see [MS-OXPROPS] section
     /// 2.180.
-    var nonSendBccTrackStatus: [UInt32]? {
+    var nonSendBccTrackStatus: [Int32]? {
         return getProperty(name: .lidNonSendBccTrackStatus)
     }
     
@@ -582,7 +582,7 @@ public extension MessageStorage {
     /// calculated quasi-unique value among all Calendar objects in a user's mailbox.
     /// For more details about the PidTagOwnerAppointmentId property, see [MS-OXPROPS] section
     /// 2.847.
-    var ownerAppointmentId: UInt32? {
+    var ownerAppointmentId: Int32? {
         return getProperty(id: .tagOwnerAppointmentId)
     }
 
@@ -853,7 +853,7 @@ public extension MessageStorage {
     /// 2.2.1.45.
     /// For more details about the PidLidRecurrenceType property, see [MS-OXPROPS] section 2.215.
     var recurrenceType: RecurrenceType? {
-        guard let rawValue: UInt32 = getProperty(name: .lidRecurrenceType) else {
+        guard let rawValue = (getProperty(name: .lidRecurrenceType) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -906,7 +906,7 @@ public extension MessageStorage {
     /// when displaying a Calendar object. The client SHOULD set this property for backward compatibility
     /// with older clients. The valid values for this property are listed in the following table.
     var appointmentColor: AppointmentColor? {
-        guard let rawValue: UInt32 = getProperty(name: .lidAppointmentColor) else {
+        guard let rawValue = (getProperty(name: .lidAppointmentColor) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -1019,7 +1019,7 @@ public extension MessageStorage {
     /// The PidLidConferencingType ([MS-OXPROPS] section 2.67) property specifies the type of the
     /// meeting. The value of this property MUST be set to one of the values listed in the following table.
     var conferencingType: ConferencingType? {
-        guard let rawValue: UInt32 = getProperty(name: .lidConferencingType) else {
+        guard let rawValue = (getProperty(name: .lidConferencingType) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -1146,7 +1146,7 @@ public extension MessageStorage {
     /// The PidLidClientIntent property ([MS-OXPROPS] section 2.59) indicates what actions a user has
     /// taken on a Meeting object.
     var clientIntent: ClientIntent? {
-        guard let rawValue: UInt32 = getProperty(name: .lidClientIntent) else {
+        guard let rawValue = (getProperty(name: .lidClientIntent) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -1169,7 +1169,7 @@ public extension MessageStorage {
     /// to the organizer the last sequence number that was sent to any attendee. For details about when
     /// and how a client increments the sequence number, see section 3.1.5.4. This property has no meaning
     /// for an attendee.
-    var appointmentLastSequence: UInt32? {
+    var appointmentLastSequence: Int32? {
         return getProperty(name: .lidAppointmentLastSequence)
     }
     
@@ -1251,7 +1251,7 @@ public extension MessageStorage {
     /// The PidLidAppointmentProposalNumber property ([MS-OXPROPS] section 2.18) specifies the
     /// number of attendees who have sent counter proposals that have not been accepted or rejected by
     /// the organizer.
-    var appointmentProposalNumber: UInt32? {
+    var appointmentProposalNumber: Int32? {
         return getProperty(name: .lidAppointmentProposalNumber)
     }
     
@@ -1308,7 +1308,7 @@ public extension MessageStorage {
     /// describes the recipient (2) status. This property is not required. The following individual flags can be
     /// set.
     var recipientFlags: RecipientFlags? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRecipientFlags) else {
+        guard let rawValue = (getProperty(id: .tagRecipientFlags) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -1335,7 +1335,7 @@ public extension MessageStorage {
     ///  respDeclined (0x00000004)
     ///  respTentative (0x00000002)
     var recipientTrackStatus: ResponseStatus? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRecipientTrackStatus) else {
+        guard let rawValue = (getProperty(id: .tagRecipientTrackStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -1465,7 +1465,7 @@ public extension MessageStorage {
     /// processing actions have been taken on the Meeting Request object or Meeting Update object.
     /// The following flags can be set.
     var serverProcessingActions: ServerProcessingActions? {
-        guard let rawValue: UInt32 = getProperty(name: .lidServerProcessingActions) else {
+        guard let rawValue = (getProperty(name: .lidServerProcessingActions) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -1583,7 +1583,7 @@ public extension MessageStorage {
     /// The PidLidTimeZone property ([MS-OXOCAL] section 2.2.5.6) gets or sets information about the
     /// time zone of a recurring meeting.
     /// For more details about the PidLidTimeZone property, see [MS-OXPROPS] section 2.340.
-    var timeZone: UInt32? {
+    var timeZone: Int32? {
         return getProperty(name: .lidTimeZone)
     }
     
@@ -1607,7 +1607,7 @@ public extension MessageStorage {
     /// how the Meeting object has changed.<27> This property is not required. The individual flags that
     /// can be set are as follows.
     var changeHighlight: ChangeHighlight? {
-        guard let rawValue: UInt32 = getProperty(name: .lidChangeHighlight) else {
+        guard let rawValue = (getProperty(name: .lidChangeHighlight) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -1644,7 +1644,7 @@ public extension MessageStorage {
     /// sent. The allowable values of this property are the same as those for the PidLidBusyStatus property.
     /// For more details about the PidLidIntendedBusyStatus property, see [MS-OXPROPS] section 2.151.
     var intendedBusyStatus: BusyStatus? {
-        guard let rawValue: UInt32 = getProperty(name: .lidIntendedBusyStatus) else {
+        guard let rawValue = (getProperty(name: .lidIntendedBusyStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -1665,7 +1665,7 @@ public extension MessageStorage {
     /// mtgDelegatorCopy 0x00100000 This is set on the delegator's copy when a delegate will handle
     /// meeting-related objects. For more details, see section 3.1.4.7.2.1.
     var meetingType: MeetingType? {
-        guard let rawValue: UInt32 = getProperty(name: .lidMeetingType) else {
+        guard let rawValue = (getProperty(name: .lidMeetingType) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -1727,7 +1727,7 @@ public extension MessageStorage {
     /// the PidLidCalendarType property is computed as Gregorian (1).
     /// For more details about PidLidCalendarType, see [MS-OXPROPS] section 2.48.
     var calendarType: RecurrencePattern.CalendarType? {
-        guard let rawValue: UInt32 = getProperty(name: .lidCalendarType),
+        guard let rawValue = (getProperty(name: .lidCalendarType) as Int32?).map(UInt32.init(bitPattern:)),
               let value = UInt16(exactly: rawValue) else {
             return nil
         }
@@ -1764,7 +1764,7 @@ public extension MessageStorage {
     /// Type: PtypBoolean ([MS-OXCDATA] section 2.11.1)
     /// A value of TRUE for the PidLidAppointmentCounterProposal property ([MS-OXPROPS] section
     /// 2.10) indicates that the Meeting Response object is a counter proposal.
-    var appointmentProposedDuration: UInt32? {
+    var appointmentProposedDuration: Int32? {
         return getProperty(name: .lidAppointmentProposedDuration)
     }
     
@@ -1879,7 +1879,7 @@ public extension MessageStorage {
     /// start and end dates of the range of free/busy status data to be published to the public folders, as
     /// specified in [MS-OXOPFFB]. The value of this property MUST be greater than or equal to 0x00000000
     /// and less than or equal to 0x00000024. This property is not required.
-    var freeBusyCountMonths: UInt32? {
+    var freeBusyCountMonths: Int32? {
         return getProperty(id: .tagFreeBusyCountMonths)
     }
     

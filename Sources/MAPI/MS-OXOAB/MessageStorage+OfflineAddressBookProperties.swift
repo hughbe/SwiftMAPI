@@ -126,7 +126,7 @@ public extension MessageStorage {
     ///  PidTagMessageCodepage, as specified in section 2.2.1.2
     ///  PidTagParentEntryId, as specified in section 2.2.1.4.
     ///  PidTagEntryId, as specified in section 2.2.1.5. 
-    var offlineAddressBookSequence: UInt32? {
+    var offlineAddressBookSequence: Int32? {
         return getProperty(id: .tagOfflineAddressBookSequenceOrTagVoiceMessageDuration)
     }
 
@@ -134,7 +134,7 @@ public extension MessageStorage {
     /// Data type: PtypMultipleInteger32
     /// Shares property ID 0x6805 with PidTagVoiceMessageAttachmentOrder; this reading applies to OAB
     /// messages.
-    var offlineAddressBookTruncatedProperties: [UInt32]? {
+    var offlineAddressBookTruncatedProperties: [Int32]? {
         return getProperty(id: .tagOfflineAddressBookTruncatedPropertiesOrTagVoiceMessageAttachmentOrder)
     }
 }

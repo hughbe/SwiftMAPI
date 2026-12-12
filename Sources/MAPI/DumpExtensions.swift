@@ -35,13 +35,15 @@ private let propertyNames: [UInt16: String] = {
 /// cheaper than a chain of failing `as?` casts, especially casts to array types.
 private let dataTypeID = ObjectIdentifier(Data.self)
 private let dataArrayTypeID = ObjectIdentifier([Data].self)
+private let int32TypeID = ObjectIdentifier(Int32.self)
 private let uint32TypeID = ObjectIdentifier(UInt32.self)
 private let stringTypeID = ObjectIdentifier(String.self)
 private let knownTypeIDs: Set<ObjectIdentifier> = [
-    dataTypeID, dataArrayTypeID, uint32TypeID, stringTypeID,
-    ObjectIdentifier(Bool.self), ObjectIdentifier(Date.self), ObjectIdentifier(UInt16.self),
-    ObjectIdentifier(UInt64.self), ObjectIdentifier(Double.self), ObjectIdentifier(Float.self),
-    ObjectIdentifier(GUID.self), ObjectIdentifier([String].self), ObjectIdentifier([UInt32].self)
+    dataTypeID, dataArrayTypeID, int32TypeID, uint32TypeID, stringTypeID,
+    ObjectIdentifier(Bool.self), ObjectIdentifier(Date.self), ObjectIdentifier(Int16.self),
+    ObjectIdentifier(Int64.self), ObjectIdentifier(Double.self), ObjectIdentifier(Float.self),
+    ObjectIdentifier(GUID.self), ObjectIdentifier([String].self), ObjectIdentifier([Int32].self),
+    ObjectIdentifier([Int16].self), ObjectIdentifier([Int64].self)
 ]
 
 /// Every property as `- name: value` lines, sorted by property ID so the output is the same on
@@ -112,7 +114,8 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
             
             s += "]"
             return s
-        } else if let valueAsUInt32 = typeID == uint32TypeID ? (value as! UInt32) : isKnownType ? nil : value as? UInt32 {
+        } else if let valueAsUInt32 = typeID == int32TypeID ? UInt32(bitPattern: value as! Int32) : typeID == uint32TypeID ? (value as! UInt32) : isKnownType ? nil : (value as? Int32).map(UInt32.init(bitPattern:)) ?? value as? UInt32 {
+            // PtypInteger32 values are signed ([MS-OXCDATA] 2.11.1); flags and enumerations are their bits.
             if key == PropertyId.tagImportance.rawValue, let importance = MessageImportance(rawValue: valueAsUInt32) {
                 return importance.stringRepresentation
             } else if key == PropertyId.tagSensitivity.rawValue, let sensitivity = MessageSensitivity(rawValue: valueAsUInt32) {
@@ -165,6 +168,11 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
                 return flags.stringRepresentation
             }
             
+            if let signed = value as? Int32 {
+                return signed.description
+            }
+
+            // PtypErrorCode
             return "\(valueAsUInt32.hexString)"
         } else if let valueAsString = value as? String {
             return "\"\(valueAsString)\""
@@ -177,9 +185,9 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
             return value ? "true" : "false"
         case let value as Date:
             return value.description
-        case let value as UInt16:
+        case let value as Int16:
             return value.description
-        case let value as UInt64:
+        case let value as Int64:
             return value.description
         case let value as Double:
             return value.description
@@ -189,7 +197,11 @@ public func propertiesString(properties: [UInt16: Any?], namedProperties: [UInt1
             return value.description
         case let value as [String]:
             return value.description
-        case let value as [UInt32]:
+        case let value as [Int32]:
+            return value.description
+        case let value as [Int16]:
+            return value.description
+        case let value as [Int64]:
             return value.description
         default:
             return "\(value)"

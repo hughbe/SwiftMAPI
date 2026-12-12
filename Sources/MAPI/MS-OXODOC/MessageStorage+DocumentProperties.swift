@@ -120,7 +120,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNamePageCount property ([MS-OXPROPS] section 2.462) specifies the number of pages in
     /// the file attached to the Document object.
-    var pageCount: UInt32? {
+    var pageCount: Int32? {
         return getProperty(name: .namePageCount)
     }
     
@@ -128,7 +128,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameWordCount property ([MS-OXPROPS] section 2.476) specifies the number of words in
     /// the file attached to the Document object.
-    var wordCount: UInt32? {
+    var wordCount: Int32? {
         return getProperty(name: .nameWordCount)
     }
     
@@ -136,7 +136,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameCharacterCount property ([MS-OXPROPS] section 2.406) specifies the number of
     /// characters in the file attached to the Document object.
-    var characterCount: UInt32? {
+    var characterCount: Int32? {
         return getProperty(name: .nameCharacterCount)
     }
     
@@ -144,7 +144,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameSecurity property ([MS-OXPROPS] section 2.470) specifies the security level of the file
     /// attached to the Document object.
-    var security: UInt32? {
+    var security: Int32? {
         return getProperty(name: .nameSecurity)
     }
     
@@ -184,7 +184,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameByteCount property ([MS-OXPROPS] section 2.376) specifies the size, in bytes, of the
     /// file attached to the Document object.
-    var byteCount: UInt32? {
+    var byteCount: Int32? {
         return getProperty(name: .nameByteCount)
     }
     
@@ -192,7 +192,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameLineCount property ([MS-OXPROPS] section 2.451) specifies the number of lines in the
     /// file attached to the Document object.
-    var lineCount: UInt32? {
+    var lineCount: Int32? {
         return getProperty(name: .nameLineCount)
     }
     
@@ -200,7 +200,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameParagraphCount property ([MS-OXPROPS] section 2.463) specifies the number of
     /// paragraphs in the file attached to the Document object.
-    var paragraphCount: UInt32? {
+    var paragraphCount: Int32? {
         return getProperty(name: .nameParagraphCount)
     }
     
@@ -208,7 +208,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameSlideCount property ([MS-OXPROPS] section 2.471) specifies the number of slides in
     /// the file attached to the Document object.
-    var slideCount: UInt32? {
+    var slideCount: Int32? {
         return getProperty(name: .nameSlideCount)
     }
     
@@ -216,7 +216,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameNoteCount property ([MS-OXPROPS] section 2.456) specifies the number of notes in
     /// the file attached to the Document object.
-    var noteCount: UInt32? {
+    var noteCount: Int32? {
         return getProperty(name: .nameNoteCount)
     }
     
@@ -224,7 +224,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameHiddenCount property ([MS-OXPROPS] section 2.440) specifies the hidden value of the
     /// file attached to the Document object.
-    var hiddenCount: UInt32? {
+    var hiddenCount: Int32? {
         return getProperty(name: .nameHiddenCount)
     }
     
@@ -232,7 +232,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidNameMultimediaClipCount property ([MS-OXPROPS] section 2.455) specifies the number of
     /// multimedia clips in the file attached to the Document object.
-    var multimediaClipCount: UInt32? {
+    var multimediaClipCount: Int32? {
         return getProperty(name: .nameMultimediaClipCount)
     }
     
@@ -282,7 +282,7 @@ public extension MessageStorage {
     /// the Document object that is in the Document Libraries folder of the site mailbox.<1>
     /// The valid values for this property are shown in the following table.
     var pendingStateForSiteMailboxDocument: PendingStateForSiteMailboxDocument? {
-        guard let rawValue: UInt32 = getProperty(name: .lidPendingStateForSiteMailboxDocument) else {
+        guard let rawValue = (getProperty(name: .lidPendingStateForSiteMailboxDocument) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         

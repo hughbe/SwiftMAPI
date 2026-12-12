@@ -23,7 +23,7 @@ public extension MessageStorage {
     /// The PidLidNoteColor property ([MS-OXPROPS] section 2.183) specifies the suggested background
     /// color of the note. This property MUST be set to one of the values specified in the following table.<1>
     var noteColor: NoteColor? {
-        guard let rawValue: UInt32 = getProperty(name: .lidNoteColor) else {
+        guard let rawValue = (getProperty(name: .lidNoteColor) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -34,7 +34,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidLidNoteWidth property ([MS-OXPROPS] section 2.185) specifies the width of the note's
     /// visible window in pixels. The value of this property MUST be greater than zero.
-    var noteWidth: UInt32? {
+    var noteWidth: Int32? {
         return getProperty(name: .lidNoteWidth)
     }
 
@@ -42,7 +42,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidLidNoteHeight property ([MS-OXPROPS] section 2.184) specifies the height of the note's
     /// visible window in pixels. The value of this property MUST be greater than zero.
-    var noteHeight: UInt32? {
+    var noteHeight: Int32? {
         return getProperty(name: .lidNoteHeight)
     }
 
@@ -50,7 +50,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidLidNoteX property ([MS-OXPROPS] section 2.186) specifies the distance, in pixels, from the
     /// left edge of the screen that a user interface displays the note.
-    var noteX: UInt32? {
+    var noteX: Int32? {
         return getProperty(name: .lidNoteX)
     }
 
@@ -58,7 +58,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidLidNoteY property ([MS-OXPROPS] section 2.187) specifies the distance, in pixels, from the
     /// top edge of the screen that a user interface displays the note.
-    var noteY: UInt32? {
+    var noteY: Int32? {
         return getProperty(name: .lidNoteY)
     }
 }

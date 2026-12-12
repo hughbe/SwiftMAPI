@@ -59,7 +59,7 @@ public extension MessageStorage {
     /// MetaTagIdsetGiven property grow larger than the MetaTagCnset* properties. For more details
     /// about compression of IDSETs, see section 3.1.5.5.
     /// For more details about sending and receiving this property, see sections 3.2.5.2.1 and 3.3.5.13.
-    var idsetGiven: UInt32? {
+    var idsetGiven: Int32? {
         return getProperty(id: .tagIdsetGiven)
     }
     
@@ -114,7 +114,7 @@ public extension MessageStorage {
     /// The PidTagMid property ([MS-OXCFXICS] section 2.2.1.2.1) gets the message ID (MID), as specified
     /// in [MS-OXCDATA] section 2.2.1.2.
     /// For more details about the PidTagMid property, see [MS-OXPROPS] section 2.792.
-    var mid: UInt64? {
+    var mid: Int64? {
         return getProperty(id: .tagMid)
     }
     
@@ -125,7 +125,7 @@ public extension MessageStorage {
     /// being synchronized.
     /// For details about the presence of the PidTagChangeNumber property in message change headers,
     /// see the SynchronizationExtraFlags field in section 2.2.3.2.1.1.1.
-    var changeNumber: UInt64? {
+    var changeNumber: Int64? {
         return getProperty(id: .tagChangeNumber)
     }
     
@@ -135,7 +135,7 @@ public extension MessageStorage {
     /// structure ([MS-OXCDATA] section 2.2.1.1) that identifies the parent folder of the messaging object
     /// being synchronized.
     var parentFolderId: FolderID? {
-        guard let rawValue: UInt64 = getProperty(id: .tagParentFolderId) else {
+        guard let rawValue = (getProperty(id: .tagParentFolderId) as Int64?).map(UInt64.init(bitPattern:)) else {
             return nil
         }
         
@@ -286,7 +286,7 @@ public extension MessageStorage {
     /// conflicts with the message. This property is not required.
     /// The following table defines valid values for the PidTagResolveMethod property.
     var resolveMethod: ResolveMethod? {
-        guard let rawValue: UInt32 = getProperty(id: .tagResolveMethod) else {
+        guard let rawValue = (getProperty(id: .tagResolveMethod) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         

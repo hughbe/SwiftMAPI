@@ -35,7 +35,7 @@ public extension MessageStorage {
     /// the PidLidTaskOrdinal property of any Task object in the folder changes in a way that would violate
     /// the condition.
     /// This property provides an efficient way to identify Task objects as being in the same folder.
-    var ordinalMost: UInt32? {
+    var ordinalMost: Int32? {
         return getProperty(id: .tagOrdinalMost)
     }
 
@@ -50,7 +50,7 @@ public extension MessageStorage {
     /// Task object that is embedded in the task communication. The following table specifies the valid
     /// values for this property.
     var taskMode: TaskMode? {
-        guard let rawValue: UInt32 = getProperty(name: .lidTaskMode) else {
+        guard let rawValue = (getProperty(name: .lidTaskMode) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -74,7 +74,7 @@ public extension MessageStorage {
     ///  For other flags: the PidLidTaskStatus property is not present.
     /// The server does not set this property.
     var taskStatus: TaskStatus? {
-        guard let rawValue: UInt32 = getProperty(name: .lidTaskStatus) else {
+        guard let rawValue = (getProperty(name: .lidTaskStatus) as Int32?).map(UInt32.init(bitPattern:)) else {
                 return nil
         }
         
@@ -220,7 +220,7 @@ public extension MessageStorage {
     /// minutes that the user actually spent working on a task. The value MUST be greater than or equal to
     /// zero and less than 0x5AE980DF (1,525,252,319), where 480 minutes equal one day and 2400
     /// minutes equal one week (8 hours in a work day and 5 work days in a work week).
-    var taskActualEffort: UInt32? {
+    var taskActualEffort: Int32? {
         return getProperty(name: .lidTaskActualEffort)
     }
     
@@ -230,7 +230,7 @@ public extension MessageStorage {
     /// minutes that the user expects to work on a task. The value MUST be greater than or equal to zero and
     /// less than 0x5AE980DF (1,525,252,319), where 480 minutes equal one day and 2400 minutes equal
     /// one week (8 hours in a work day and 5 work days in a work week).
-    var taskEstimatedEffort: UInt32? {
+    var taskEstimatedEffort: Int32? {
         return getProperty(name: .lidTaskEstimatedEffort)
     }
     
@@ -243,7 +243,7 @@ public extension MessageStorage {
     /// The initial value of this property is 1. The value is incremented only when the Task object is owned by
     /// the user. The Task object is owned by the user when the PidLidTaskState property (section
     /// 2.2.2.2.14) is set to 0x00000001, 0x00000002, or 0x00000004.
-    var taskVersion: UInt32? {
+    var taskVersion: Int32? {
         return getProperty(name: .lidTaskVersion)
     }
     
@@ -252,7 +252,7 @@ public extension MessageStorage {
     /// The PidLidTaskState property ([MS-OXPROPS] section 2.334) indicates the current assignment state
     /// of the Task object. The value is one of the following.
     var taskState: TaskState? {
-        guard let rawValue: UInt32 = getProperty(name: .lidTaskState) else {
+        guard let rawValue = (getProperty(name: .lidTaskState) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -316,7 +316,7 @@ public extension MessageStorage {
     /// PidLidTaskLastUpdate property (section 2.2.2.2.10) MUST also be set to the current time.
     /// The value is one of the following (listed in order of decreasing priority).
     var taskHistory: TaskHistory? {
-        guard let rawValue: UInt32 = getProperty(name: .lidTaskHistory) else {
+        guard let rawValue = (getProperty(name: .lidTaskHistory) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -380,7 +380,7 @@ public extension MessageStorage {
     /// This property can be left unset; if set, it MUST be set to a bitwise OR of zero or more of the following
     /// flags. Any other settings MUST be ignored.
     var taskMultipleRecipients: TaskMultipleRecipients? {
-        guard let rawValue: UInt32 = getProperty(name: .lidTaskMultipleRecipients) else {
+        guard let rawValue = (getProperty(name: .lidTaskMultipleRecipients) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -420,7 +420,7 @@ public extension MessageStorage {
     /// Whenever the client sets this property to a number less than the negative of the current value of the
     /// PidTagOrdinalMost property (section 2.2.1.1) of the folder, the client MUST also update the
     /// PidTagOrdinalMost property on the folder.
-    var taskOrdinal: UInt32? {
+    var taskOrdinal: Int32? {
         return getProperty(name: .lidTaskOrdinal)
     }
     
@@ -448,7 +448,7 @@ public extension MessageStorage {
     /// The PidLidTaskOwnership property ([MS-OXPROPS] section 2.329) indicates the role of the current
     /// user relative to the Task object. The value is one of the following.
     var taskOwnership: TaskOwnership? {
-        guard let rawValue: UInt32 = getProperty(name: .lidTaskOwnership) else {
+        guard let rawValue = (getProperty(name: .lidTaskOwnership) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -460,7 +460,7 @@ public extension MessageStorage {
     /// The PidLidTaskAcceptanceState property ([MS-OXPROPS] section 2.305) indicates the acceptance
     /// state of the task. The value is one of the following.
     var taskAcceptanceState: TaskAcceptanceState? {
-        guard let rawValue: UInt32 = getProperty(name: .lidTaskAcceptanceState) else {
+        guard let rawValue = (getProperty(name: .lidTaskAcceptanceState) as Int32?).map(UInt32.init(bitPattern:)) else {
             return nil
         }
         
@@ -494,7 +494,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidLidTaskCustomFlags property ([MS-OXPROPS] section 2.311) is not used. The client can set
     /// this property, but it has no impact on the Task-Related Objects Protocol and is ignored by the server.
-    var taskCustomFlags: UInt32? {
+    var taskCustomFlags: Int32? {
         return getProperty(name: .lidTaskCustomFlags)
     }
     

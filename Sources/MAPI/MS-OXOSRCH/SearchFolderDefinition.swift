@@ -280,7 +280,7 @@ public struct SearchFolderDefinition {
             /// PropertyType field.
             switch self.tag.type {
             case .integer32:
-                self.value = try dataStream.read(endianess: .littleEndian) as UInt32
+                self.value = try dataStream.read(endianess: .littleEndian) as Int32
             case .errorCode:
                 self.value = try dataStream.read(endianess: .littleEndian) as UInt32
             case .boolean:
