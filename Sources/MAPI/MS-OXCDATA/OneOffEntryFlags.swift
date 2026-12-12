@@ -31,5 +31,24 @@ public struct OneOffEntryFlags: OptionSet {
     /// should use Unicode for the character strings in their messages.
     public static let unicode = OneOffEntryFlags(rawValue: 0x8000)
     
+    /// [MS-OXCDATA] 2.2.5.1 L (1 bit): If set, the server cannot look up this user's email address in the address book.
+    public static let noLookup = OneOffEntryFlags(rawValue: 0x1000)
+
     public static let all: OneOffEntryFlags = [.noRichInfo, .unicode]
+
+    /// [MS-OXCDATA] 2.2.5.1 MAE (2 bits): the encoding used for Macintosh-specific data attachments: 0 = BinHex,
+    /// 1 = UUENCODE, 2 = AppleSingle, 3 = AppleDouble (word values 0x0000, 0x0020, 0x0040 and 0x0060).
+    /// The spec's bit masks (0x0C00 for MAE, 0x1E00 for Format, 0x0080 for U, ...) describe the two bytes read in wire
+    /// order as a big-endian word; this type holds them read as a little-endian word, like the spec's "Word value" columns and
+    /// MAPI_ONE_OFF_UNICODE (0x8000). The spec's MAE mask 0x0C00 disagrees with its own word values; the word values are
+    /// used here.
+    public var macAttachmentEncoding: UInt16 {
+        return (rawValue & 0x0060) >> 5
+    }
+
+    /// [MS-OXCDATA] 2.2.5.1 Format (4 bits): the message format desired for this recipient: b'0011' (word value 0x0006)
+    /// TextOnly, b'0111' (0x000E) HtmlOnly, b'1011' (0x0016) TextAndHtml.
+    public var format: UInt16 {
+        return (rawValue & 0x001E) >> 1
+    }
 }

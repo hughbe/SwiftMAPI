@@ -21,6 +21,10 @@ public struct WrappedEntryId: EntryID {
     
     public init(dataStream: inout DataStream, size: Int) throws {
         let position = dataStream.position
+        /// Flags (4 bytes) + ProviderUID (16 bytes) + Type (1 byte) + EmbeddedEntryID (variable)
+        guard size >= 4 + 16 + 1 else {
+            throw MAPIError.corrupted
+        }
 
         /// Flags (4 bytes): Not used. This field MUST be set to 0x00000000.
         self.flags = try dataStream.read(endianess: .littleEndian)
@@ -69,21 +73,23 @@ public struct WrappedEntryId: EntryID {
         switch self.type & 0x0F {
         case 0:
             self.embeddedEntryID = try OneOffEntryID(dataStream: &dataStream, size: remainingCount)
-        case 3:
-            if remainingCount == 46 {
-                self.embeddedEntryID = try FolderEntryID(dataStream: &dataStream, size: remainingCount)
-            } else if remainingCount == 70 {
+        case 3, 4:
+            /// 3 is a Contact object and 4 a Personal Distribution List object; both MUST be a Message EntryID. An object in a
+            /// PST is instead identified by the PST's 24-byte ENTRYID ([MS-PST] section 2.4.3.2), so read any other length generically.
+            if remainingCount == 70 {
                 self.embeddedEntryID = try MessageEntryID(dataStream: &dataStream, size: remainingCount)
             } else {
                 self.embeddedEntryID = try getEntryID(dataStream: &dataStream, size: remainingCount)
             }
-        case 4:
-            self.embeddedEntryID = try MessageEntryID(dataStream: &dataStream, size: remainingCount)
         case 5:
             self.embeddedEntryID = try AddressBookEntryID(dataStream: &dataStream, size: remainingCount)
         case 6:
             self.embeddedEntryID = try AddressBookEntryID(dataStream: &dataStream, size: remainingCount)
         default:
+            throw MAPIError.corrupted
+        }
+
+        guard dataStream.position - position == size else {
             throw MAPIError.corrupted
         }
     }
