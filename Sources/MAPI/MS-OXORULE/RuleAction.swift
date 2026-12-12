@@ -27,7 +27,7 @@ public struct RuleAction {
         /// ActionBlocks (variable): An array of ActionBlock structures, each of which specifies an action (2)
         /// of the rule (2), as specified in section 2.2.5.1.
         var actionBlocks: [ActionBlock] = []
-        actionBlocks.reserveCapacity(Int(self.noOfActions))
+        actionBlocks.reserveCapacity(min(Int(self.noOfActions), dataStream.remainingCount))
         for _ in 0..<self.noOfActions {
             let actionBlock = try ActionBlock(dataStream: &dataStream, standard: standard)
             actionBlocks.append(actionBlock)

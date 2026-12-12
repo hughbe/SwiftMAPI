@@ -131,7 +131,7 @@ public struct Restriction: RestrictionPacket {
             /// Restricts (variable): An array of restriction structures. This field MUST contain the number of
             /// structures indicated in the RestrictCount field.
             var restricts: [Restriction] = []
-            restricts.reserveCapacity(Int(self.restrictCount))
+            restricts.reserveCapacity(min(Int(self.restrictCount), dataStream.remainingCount))
             for _ in 0..<self.restrictCount {
                 let restrict = try Restriction(dataStream: &dataStream, standard: standard)
                 restricts.append(restrict)
@@ -165,7 +165,7 @@ public struct Restriction: RestrictionPacket {
             
             /// Restricts (variable): Encodes the Restricts field of the AndRestriction structure. For more details, see section 2.12.1.
             var restricts: [Restriction] = []
-            restricts.reserveCapacity(Int(self.restrictCount))
+            restricts.reserveCapacity(min(Int(self.restrictCount), dataStream.remainingCount))
             for _ in 0..<self.restrictCount {
                 let restrict = try Restriction(dataStream: &dataStream, standard: standard)
                 restricts.append(restrict)
@@ -199,7 +199,7 @@ public struct Restriction: RestrictionPacket {
             /// Restricts (variable): An array of restriction structures. This field MUST contain the number of structures indicated by the
             /// RestrictCount field.
             var restricts: [Restriction] = []
-            restricts.reserveCapacity(Int(self.restrictCount))
+            restricts.reserveCapacity(min(Int(self.restrictCount), dataStream.remainingCount))
             for _ in 0..<self.restrictCount {
                 let restrict = try Restriction(dataStream: &dataStream, standard: standard)
                 restricts.append(restrict)
@@ -234,7 +234,7 @@ public struct Restriction: RestrictionPacket {
             
             /// Restricts (variable): This value encodes the Restricts field of the OrRestriction structure. For more details, see section 2.12.1.
             var restricts: [Restriction] = []
-            restricts.reserveCapacity(Int(self.restrictCount))
+            restricts.reserveCapacity(min(Int(self.restrictCount), dataStream.remainingCount))
             for _ in 0..<self.restrictCount {
                 let restrict = try Restriction(dataStream: &dataStream, standard: standard)
                 restricts.append(restrict)
@@ -815,8 +815,9 @@ public struct Restriction: RestrictionPacket {
             /// PidTagMessageRecipients ([MS-OXCMSG] section 2.2.1.47)  | Apply the subrestriction to a message's recipient table.
             /// PidTagMessageAttachments ([MS-OXPROPS] section 2.776) | Apply the subrestriction to a message's attachments table.
             let subobject = try PropertyTag(dataStream: &dataStream)
-            if (subobject.id != PropertyId.tagMessageRecipients.rawValue && subobject.id == PropertyId.tagMessageAttachments.rawValue) ||
-                subobject.type != .objectOrEmbeddedTable {
+            /// Only PidTagMessageRecipients and PidTagMessageAttachments (both PtypObject) are allowed.
+            guard (subobject.id == PropertyId.tagMessageRecipients.rawValue || subobject.id == PropertyId.tagMessageAttachments.rawValue) &&
+                subobject.type == .objectOrEmbeddedTable else {
                 throw MAPIError.corrupted
             }
             
@@ -844,8 +845,9 @@ public struct Restriction: RestrictionPacket {
         public init(dataStream: inout DataStream, standard: Bool) throws {
             /// Subobject (4 bytes): This value encodes the Subobject field of the SubObjectRestriction structure, as specified in section 2.12.10.1.
             let subobject = try PropertyTag(dataStream: &dataStream)
-            if (subobject.id != PropertyId.tagMessageRecipients.rawValue && subobject.id == PropertyId.tagMessageAttachments.rawValue) ||
-                subobject.type != .objectOrEmbeddedTable {
+            /// Only PidTagMessageRecipients and PidTagMessageAttachments (both PtypObject) are allowed.
+            guard (subobject.id == PropertyId.tagMessageRecipients.rawValue || subobject.id == PropertyId.tagMessageAttachments.rawValue) &&
+                subobject.type == .objectOrEmbeddedTable else {
                 throw MAPIError.corrupted
             }
             
@@ -879,7 +881,7 @@ public struct Restriction: RestrictionPacket {
             /// contain the number of structures indicated by the value of the TaggedValuesCount field. The TaggedPropertyValue
             /// structures MUST NOT include any multivalue properties.
             var taggedValues: [TaggedPropertyValue] = []
-            taggedValues.reserveCapacity(Int(self.taggedValuesCount))
+            taggedValues.reserveCapacity(min(Int(self.taggedValuesCount), dataStream.remainingCount))
             for _ in 0..<self.taggedValuesCount {
                 let taggedValue = try TaggedPropertyValue(dataStream: &dataStream, standard: standard)
                 if taggedValue.propertyTag.type.isMultiValued {

@@ -23,7 +23,7 @@ public struct SearchFolderDefinition {
     public let textSearchExtendedLength: UInt16?
     public let textSearch: String?
     public let skipBlock1Count: UInt32
-    public let skipBlock1: [UInt32]
+    public let skipBlock1: [UInt8]
     public let deepSearch: UInt32
     public let folderList1Length: UInt8
     public let folderList1ExtendedLength: UInt16?
@@ -32,13 +32,13 @@ public struct SearchFolderDefinition {
     public let folderList2: EntryList?
     public let addresses: AddressList?
     public let skipBlock2Count: UInt32
-    public let skipBlock2: [UInt32]
+    public let skipBlock2: [UInt8]
     public let searchRestriction: Restriction?
     public let advancedSearchLow: UInt32?
     public let advancedSearchHigh: UInt32?
     public let advancedSearch: [UInt8]?
     public let skipBlock3Count: UInt32
-    public let skipBlock3: [UInt32]
+    public let skipBlock3: [UInt8]
     
     public init(dataStream: inout DataStream) throws {
         /// Version (4 bytes): A 4-byte value that specifies the version of the data. The value SHOULD be 0x04100000 (network byte order).
@@ -94,18 +94,9 @@ public struct SearchFolderDefinition {
         
         /// SkipBlock1 (variable): A skip block that specifies the number of bytes to skip ahead. This is for future versions to insert new data.
         /// If there is no data to skip, the value of this field MUST be zero
+        /// The skip block's first 4 bytes are the number of bytes of data that follow it, not a count of 4-byte values.
         self.skipBlock1Count = try dataStream.read(endianess: .littleEndian)
-        if self.skipBlock1Count > 0 {
-            var skipBlock1: [UInt32] = []
-            skipBlock1.reserveCapacity(Int(self.skipBlock1Count))
-            for _ in 0..<self.skipBlock1Count {
-                skipBlock1.append(try dataStream.read(endianess: .littleEndian))
-            }
-            
-            self.skipBlock1 = skipBlock1
-        } else {
-            self.skipBlock1 = []
-        }
+        self.skipBlock1 = try dataStream.readBytes(count: Int(self.skipBlock1Count))
         
         /// DeepSearch (4 bytes): A Boolean value that specifies whether the search includes subfolders. If the search includes subfolders,
         /// this field is set to TRUE (0x00000001); otherwise, this field is set to FALSE (0x00000000).
@@ -170,18 +161,9 @@ public struct SearchFolderDefinition {
         /// SkipBlock2 (variable): A skip block that specifies the number of bytes to skip ahead. This is for future versions to insert new data.
         /// If there is no data to skip, the value of this field MUST be zero (0), and its size is 4 bytes. If there is data to skip, the size of this field
         /// MUST be 4 bytes plus the size of the data to be skipped.
+        /// The skip block's first 4 bytes are the number of bytes of data that follow it, not a count of 4-byte values.
         self.skipBlock2Count = try dataStream.read(endianess: .littleEndian)
-        if self.skipBlock2Count > 0 {
-            var skipBlock2: [UInt32] = []
-            skipBlock2.reserveCapacity(Int(self.skipBlock2Count))
-            for _ in 0..<self.skipBlock2Count {
-                skipBlock2.append(try dataStream.read(endianess: .littleEndian))
-            }
-            
-            self.skipBlock2 = skipBlock2
-        } else {
-            self.skipBlock2 = []
-        }
+        self.skipBlock2 = try dataStream.readBytes(count: Int(self.skipBlock2Count))
         
         /// SearchRestriction (variable): A Restriction structure, as specified in section 2.2.1.2.8.2, that explicitly defines the search criteria.
         /// If the E field is set to zero (0), this field MUST NOT be present.
@@ -199,6 +181,10 @@ public struct SearchFolderDefinition {
             self.advancedSearchHigh = try dataStream.read(endianess: .littleEndian)
             
             let count = UInt64(advancedSearchHigh!) << 32 | UInt64(advancedSearchLow!)
+            guard count <= UInt64(dataStream.remainingCount) else {
+                throw MAPIError.corrupted
+            }
+
             self.advancedSearch = try dataStream.readBytes(count: Int(count))
         } else {
             self.advancedSearchLow = nil
@@ -209,18 +195,9 @@ public struct SearchFolderDefinition {
         /// SkipBlock3 (variable): A skip block that specifies the number of bytes to skip ahead. This is for future versions to insert new data.
         /// If there is no data to skip, the value of this field MUST be zero (0), and its size will be 4 bytes. If there is data to skip, the size of this
         /// field MUST be 4 bytes plus the size of the data to be skipped.
+        /// The skip block's first 4 bytes are the number of bytes of data that follow it, not a count of 4-byte values.
         self.skipBlock3Count = try dataStream.read(endianess: .littleEndian)
-        if self.skipBlock3Count > 0 {
-            var skipBlock3: [UInt32] = []
-            skipBlock3.reserveCapacity(Int(self.skipBlock3Count))
-            for _ in 0..<self.skipBlock3Count {
-                skipBlock3.append(try dataStream.read(endianess: .littleEndian))
-            }
-            
-            self.skipBlock3 = skipBlock3
-        } else {
-            self.skipBlock3 = []
-        }
+        self.skipBlock3 = try dataStream.readBytes(count: Int(self.skipBlock3Count))
     }
     
     /// [MS-OXOSRCH] 2.2.1.2.8.1 AddressList
@@ -235,7 +212,7 @@ public struct SearchFolderDefinition {
             
             /// Addresses (variable): An array of AddressEntry structures, as specified in section 2.2.1.2.8.1.1.
             var addresses: [AddressEntry] = []
-            addresses.reserveCapacity(Int(self.addressCount))
+            addresses.reserveCapacity(min(Int(self.addressCount), dataStream.remainingCount))
             for _ in 0..<self.addressCount {
                 let address = try AddressEntry(dataStream: &dataStream)
                 addresses.append(address)
@@ -269,7 +246,7 @@ public struct SearchFolderDefinition {
                 ///  PidTagEmailAddress ([MS-OXOABK] section 2.2.3.14)
                 ///  PidTagRecipientType ([MS-OXOMSG] section 2.2.3.1)
                 var values: [PropertyValue] = []
-                values.reserveCapacity(Int(self.propertyCount))
+                values.reserveCapacity(min(Int(self.propertyCount), dataStream.remainingCount))
                 for _ in 0..<self.propertyCount {
                     let value = try PropertyValue(dataStream: &dataStream)
                     values.append(value)
@@ -336,7 +313,9 @@ public struct SearchFolderDefinition {
                 var results: [Data] = []
                 results.reserveCapacity(Int(count))
                 for _ in 0..<count {
-                    let count: UInt8 = try dataStream.read(endianess: .littleEndian)
+                    /// Each value is a PtypBinary: a COUNT field, as wide as the single PtypBinary count (2 bytes) since
+                    /// a buffer never mixes widths ([MS-OXCDATA] 2.11.1.1), then that many bytes.
+                    let count: UInt16 = try dataStream.read(endianess: .littleEndian)
                     let result = Data(try dataStream.readBytes(count: Int(count)))
                     results.append(result)
                 }
@@ -405,7 +384,7 @@ public struct SearchFolderDefinition {
                 self.count = try dataStream.read(endianess: .littleEndian)
                 
                 var restrictions: [Restriction] = []
-                restrictions.reserveCapacity(Int(self.count))
+                restrictions.reserveCapacity(min(Int(self.count), dataStream.remainingCount))
                 for _ in 0..<self.count {
                     let restriction = try Restriction(dataStream: &dataStream)
                     restrictions.append(restriction)
@@ -427,7 +406,7 @@ public struct SearchFolderDefinition {
                 self.count = try dataStream.read(endianess: .littleEndian)
                 
                 var restrictions: [Restriction] = []
-                restrictions.reserveCapacity(Int(self.count))
+                restrictions.reserveCapacity(min(Int(self.count), dataStream.remainingCount))
                 for _ in 0..<Int(self.count) {
                     let restriction = try Restriction(dataStream: &dataStream)
                     restrictions.append(restriction)
@@ -543,7 +522,7 @@ public struct SearchFolderDefinition {
                 self.subrestriction = try Restriction(dataStream: &dataStream)
                 
                 var annotations: [PropertyValue] = []
-                annotations.reserveCapacity(Int(self.annotationsCount))
+                annotations.reserveCapacity(min(Int(self.annotationsCount), dataStream.remainingCount))
                 for _ in 0..<annotationsCount {
                     let annotation = try PropertyValue(dataStream: &dataStream)
                     annotations.append(annotation)

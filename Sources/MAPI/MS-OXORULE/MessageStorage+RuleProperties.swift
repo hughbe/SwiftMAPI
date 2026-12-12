@@ -210,32 +210,20 @@ public extension MessageStorage {
     /// specified in [MS-OXORULE] section 2.2.5.1.2.7.
     /// Sections 3.1.4.3.2.1 and 3.1.4.3.5 specify when these actions are specified in the delegate rule. For
     /// more details about rule actions, see [MS-OXORULE] section 2.2.5.
-    var ruleActions: [RuleAction]? {
-        if let actions: [RuleAction] = getProperty(id: .tagRuleActions) {
+    var ruleActions: RuleAction? {
+        if let actions: RuleAction = getProperty(id: .tagRuleActions) {
             return actions
         }
 
-        // Stores that keep PtypRuleAction values as their serialized bytes: a 16-bit count of
-        // actions, then the actions ([MS-OXCDATA] 2.11.1, [MS-OXORULE] 2.2.5).
+        // Stores that keep PtypRuleAction values as their serialized bytes: one RuleAction structure, whose
+        // 16-bit NoOfActions field is the count of the ActionBlocks that follow ([MS-OXCDATA] 2.11.1,
+        // [MS-OXORULE] 2.2.5, 4.1.1).
         guard let data: Data = getProperty(id: .tagRuleActions) else {
             return nil
         }
 
         var dataStream = DataStream(data)
-        guard let count: UInt16 = try? dataStream.read(endianess: .littleEndian) else {
-            return nil
-        }
-
-        var actions: [RuleAction] = []
-        for _ in 0..<count {
-            guard let action = try? RuleAction(dataStream: &dataStream, standard: true) else {
-                return nil
-            }
-
-            actions.append(action)
-        }
-
-        return actions
+        return try? RuleAction(dataStream: &dataStream, standard: true)
     }
     
     /// [MS-OXORULE] 2.2.4.1.1 PidTagRuleMessageName Property
