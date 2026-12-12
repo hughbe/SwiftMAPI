@@ -237,8 +237,9 @@ internal func byteHexString(_ data: Data) -> String {
 
     // "[" and "]", "0xHH" for each byte, and ", " between them.
     let length = data.count * 6
-    return data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
-        String(unsafeUninitializedCapacity: length) { buffer in
+    // Written into an array, then decoded, since String(unsafeUninitializedCapacity:) needs macOS 11.
+    let utf8 = data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
+        [UInt8](unsafeUninitializedCapacity: length) { buffer, count in
             hexDigits.withUnsafeBufferPointer { digits in
                 var index = 0
                 buffer[index] = UInt8(ascii: "[")
@@ -256,10 +257,11 @@ internal func byteHexString(_ data: Data) -> String {
                     index += 4
                 }
                 buffer[index] = UInt8(ascii: "]")
-                return index + 1
+                count = index + 1
             }
         }
     }
+    return String(decoding: utf8, as: UTF8.self)
 }
 
 /// `Date.description`, `2006-01-02 03:04:05 +0000`, worked out directly for a whole second from 1601 to 9999, the
@@ -299,7 +301,7 @@ internal func dateDescription(_ date: Date) -> String {
     }
 
     // "yyyy-MM-dd HH:mm:ss +0000"
-    return String(unsafeUninitializedCapacity: 25) { buffer in
+    let utf8 = [UInt8](unsafeUninitializedCapacity: 25) { buffer, count in
         digits(year, 4, into: buffer, at: 0)
         buffer[4] = UInt8(ascii: "-")
         digits(month, 2, into: buffer, at: 5)
@@ -314,6 +316,7 @@ internal func dateDescription(_ date: Date) -> String {
         for (offset, character) in " +0000".utf8.enumerated() {
             buffer[19 + offset] = character
         }
-        return 25
+        count = 25
     }
+    return String(decoding: utf8, as: UTF8.self)
 }
