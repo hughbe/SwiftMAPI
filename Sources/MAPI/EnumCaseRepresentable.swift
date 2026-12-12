@@ -581,7 +581,7 @@ extension FieldInfo.TextFormat: EnumCaseRepresentable {
         (.underline, ".underline"),
         (.italic, ".italic"),
         (.bold, ".bold"),
-        (.underline, ".underline")
+        (.multiline, ".multiline")
     ]
 }
 
@@ -756,6 +756,7 @@ extension PatternTypeSpecificMonthNth.RecurrenceDays: EnumCaseRepresentable {
         (.first, ".first"),
         (.second, ".second"),
         (.third, ".third"),
+        (.fourth, ".fourth"),
         (.last, ".last")
     ]
 }
@@ -915,7 +916,8 @@ extension ActionBlock.Flavor: EnumCaseRepresentable {
         (.pr, ".pr"),
         (.nc, ".nc"),
         (.at, ".at"),
-        (.tm, ".ns"),
+        (.tm, ".tm"),
+        (.ns, ".ns"),
         (.st, ".st")
     ]
 }
@@ -947,6 +949,7 @@ extension PropertyType: EnumCaseRepresentable {
         (.floating64, ".floating64"),
         (.currency, ".currency"),
         (.floatingTime, ".floatingTime"),
+        (.time, ".time"),
         (.errorCode, ".errorCode"),
         (.boolean, ".boolean"),
         (.objectOrEmbeddedTable, ".objectOrEmbeddedTable"),
