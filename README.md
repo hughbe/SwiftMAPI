@@ -28,6 +28,7 @@ import MAPI
 - Conversation index dates were wrong, and `ResponseLevel.random` is now the full byte.
 - `FieldInfo.TextFormat`, `FieldInfo.LabelFormat`, `ActionBlock.Flavor` and `DistributionListStream.Flags` had the wrong bit values.
 - Property descriptions are sorted by property ID.
+- Times keep their fractions of a second (WindowsDataTypes 1.1.0's `FILETIME.date` fix).
 
 **Type changes**
 - Accessors that always returned nil because they asked for the wrong type, such as `hasNamedProperties` (now `Bool`), `oldWhenStartWhole` and `oldWhenEndWhole` (now `Date`), `lastPrinted` (now `Date`) and `appointmentLastSequence` (now `UInt32`).

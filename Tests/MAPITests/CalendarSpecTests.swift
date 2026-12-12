@@ -673,7 +673,8 @@ final class CalendarSpecTests: XCTestCase {
         XCTAssertEqual(2008, id.year)
         XCTAssertEqual(3, id.m)
         XCTAssertEqual(25, id.d)
-        XCTAssertEqual(utc(2008, 2, 20, 17, 16, 51), id.creationTime)
+        // The FILETIME is 128480014111090000: 51.109 seconds.
+        XCTAssertEqual(utc(2008, 2, 20, 17, 16, 51).addingTimeInterval(0.109).timeIntervalSinceReferenceDate, id.creationTime.timeIntervalSinceReferenceDate, accuracy: 1e-6)
         XCTAssertEqual(0, id.x)
         XCTAssertEqual(16, id.size)
         XCTAssertEqual(globalObjectIdData, id.data)
@@ -693,7 +694,8 @@ final class CalendarSpecTests: XCTestCase {
         XCTAssertEqual(0, id.year)
         XCTAssertEqual(0, id.m)
         XCTAssertEqual(0, id.d)
-        XCTAssertEqual(utc(2008, 2, 20, 17, 16, 51), id.creationTime)
+        // The FILETIME is 128480014111090000: 51.109 seconds.
+        XCTAssertEqual(utc(2008, 2, 20, 17, 16, 51).addingTimeInterval(0.109).timeIntervalSinceReferenceDate, id.creationTime.timeIntervalSinceReferenceDate, accuracy: 1e-6)
         XCTAssertEqual(0, id.x)
         XCTAssertEqual(16, id.size)
         XCTAssertEqual(globalObjectIdData, id.data)
@@ -820,7 +822,7 @@ final class CalendarSpecTests: XCTestCase {
         XCTAssertEqual(2008, record.globalObjectId.year)
         XCTAssertEqual(3, record.globalObjectId.m)
         XCTAssertEqual(25, record.globalObjectId.d)
-        XCTAssertEqual(utc(2008, 2, 20, 17, 16, 51), record.globalObjectId.creationTime)
+        XCTAssertEqual(utc(2008, 2, 20, 17, 16, 51).addingTimeInterval(0.109).timeIntervalSinceReferenceDate, record.globalObjectId.creationTime.timeIntervalSinceReferenceDate, accuracy: 1e-6)
         XCTAssertEqual(0, record.globalObjectId.x)
         XCTAssertEqual(16, record.globalObjectId.size)
         XCTAssertEqual(globalObjectIdData, record.globalObjectId.data)
@@ -846,7 +848,8 @@ final class CalendarSpecTests: XCTestCase {
         let startDateEtc = try StartDateEtc(dataStream: &dataStream)
         XCTAssertEqual(0, dataStream.remainingCount)
         XCTAssertEqual(30, startDateEtc.defaultRetentionPeriod)
-        XCTAssertEqual(utc(2020, 10, 17, 18, 31, 46), startDateEtc.startDate)
+        // The FILETIME is 132474331062474198: 46.2474198 seconds.
+        XCTAssertEqual(utc(2020, 10, 17, 18, 31, 46).addingTimeInterval(0.2474198).timeIntervalSinceReferenceDate, startDateEtc.startDate.timeIntervalSinceReferenceDate, accuracy: 1e-6)
     }
 
     static var allTests = [
