@@ -14,7 +14,7 @@ public extension MessageStorage {
     /// Contains the identifier of the mode for message acknowledgment.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagacknowledgementmode-canonical-property
     var acknowledgementMode: AcknowledgementMode? {
-        guard let rawValue: UInt32 = getProperty(id: .tagTemplateDataOrTagAcknowledgementMode) else {
+        guard let rawValue: Int32 = getProperty(id: .tagTemplateDataOrTagAcknowledgementMode) else {
             return nil
         }
         
@@ -55,7 +55,7 @@ public extension MessageStorage {
     /// Contains a message length, in bytes, passed to a client application or service provider to determine if a message of that length
     /// can be delivered.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagcontentlength-canonical-property
-    var contentLength: UInt32? {
+    var contentLength: Int32? {
         return getProperty(id: .tagContentLength)
     }
     
@@ -106,7 +106,7 @@ public extension MessageStorage {
     /// Contains a reason why a message transfer agent (MTA) has discarded a message.
     /// The reason contained in this property is used in a nondelivery report for the message.
     /// https://docs.microsoft.com/en-ie/office/client-developer/outlook/mapi/pidtagdiscardreason-canonical-property
-    var discardReason: UInt32? {
+    var discardReason: Int32? {
         return getProperty(id: .tagDiscardReason)
     }
 
@@ -252,7 +252,7 @@ public extension MessageStorage {
     /// PidTagNonReceiptReason Canonical Property
     /// Contains reasons why a message was not received that forms part of a non-delivery report.
     /// https://docs.microsoft.com/en-nz/office/client-developer/outlook/mapi/pidtagnonreceiptreason-canonical-property
-    var nonReceiptReason: UInt32? {
+    var nonReceiptReason: Int32? {
         return getProperty(id: .tagNonReceiptReason)
     }
     
@@ -350,7 +350,7 @@ public extension MessageStorage {
     /// This property is a Rich Text Format (RTF) auxiliary property. These properties are used by the RTFSync function and are not
     /// intended to be used directly by client applications.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrtfsyncbodycrc-canonical-property
-    var rtfSyncBodyCrc: UInt32? {
+    var rtfSyncBodyCrc: Int32? {
         return getProperty(id: .tagRtfSyncBodyCrc)
     }
 
@@ -360,7 +360,7 @@ public extension MessageStorage {
     /// This property is a Rich Text Format (RTF) auxiliary property. These properties are used by the RTFSync function and are not intended
     /// to be used directly by client applications.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrtfsyncbodycount-canonical-property
-    var rtfSyncBodyCount: UInt32? {
+    var rtfSyncBodyCount: Int32? {
         return getProperty(id: .tagRtfSyncBodyCount)
     }
 
@@ -381,7 +381,7 @@ public extension MessageStorage {
     /// This property is a Rich Text Format (RTF) auxiliary property. RTF auxiliary properties are used by the RTFSync function and are not
     /// intended to be used directly by client applications.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrtfsyncprefixcount-canonical-property
-    var rtfSyncPrefixCount: UInt32? {
+    var rtfSyncPrefixCount: Int32? {
         return getProperty(id: .tagRtfSyncPrefixCount)
     }
 
@@ -390,7 +390,7 @@ public extension MessageStorage {
     /// This property is a Rich Text Format (RFT) auxiliary property. These properties are used by the RTFSync function and are not
     /// intended to be used directly by client applications.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrtfsynctrailingcount-canonical-property
-    var rtfSyncTrailingCount: UInt32? {
+    var rtfSyncTrailingCount: Int32? {
         return getProperty(id: .tagRtfSyncTrailingCount)
     }
 
@@ -422,7 +422,7 @@ public extension MessageStorage {
     /// PidTagExplicitConversion Canonical Property
     /// Indicates that a message sender has requested a message content conversion for a particular recipient.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagexplicitconversion-canonical-property
-    var explicitConversion: UInt32? {
+    var explicitConversion: Int32? {
         return getProperty(id: .tagExplicitConversion)
     }
 
@@ -439,7 +439,7 @@ public extension MessageStorage {
     /// The default value is MAPI_MH_DP_PRIVATE_UA, that is, a MAPI client.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagdeliverypoint-canonical-property
     var deliveryPoint: DeliveryPoint? {
-        guard let rawValue: UInt32 = getProperty(id: .tagDeliveryPoint) else {
+        guard let rawValue: Int32 = getProperty(id: .tagDeliveryPoint) else {
             return nil
         }
         
@@ -493,7 +493,7 @@ public extension MessageStorage {
     /// PidTagRegisteredMailType Canonical Property
     /// This property contains the type of registration used for physical delivery of a message.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagregisteredmailtype-canonical-property
-    var registeredMailType: UInt32? {
+    var registeredMailType: Int32? {
         return getProperty(id: .tagRegisteredMailType)
     }
 
@@ -501,14 +501,14 @@ public extension MessageStorage {
     /// This property contains a binary array of delivery methods (service providers), in the order of a message sender's preference.
     /// The array contained in the this property consists of ASN.1 identifiers for each of the service providers.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrequesteddeliverymethod-canonical-property
-    var requestedDeliveryMethod: UInt32? {
+    var requestedDeliveryMethod: Int32? {
         return getProperty(id: .tagRequestedDeliveryMethod)
     }
     
     /// PidTagTypeOfX400User Canonical Property
     /// This property contains the type of a message recipient for use in a report.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagtypeofx400user-canonical-property
-    var typeOfX400User: UInt32? {
+    var typeOfX400User: Int32? {
         return getProperty(id: .tagTypeOfX400User)
     }
     
@@ -570,7 +570,7 @@ public extension MessageStorage {
     /// Message store providers should support this property on messages, recipient tables, and the outgoing queue table. Clients and
     /// providers should be able to set columns on the outgoing queue table and restrict based on this property.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagspoolerstatus-canonical-property
-    var spoolerStatus: UInt32? {
+    var spoolerStatus: Int32? {
         return getProperty(id: .tagSpoolerStatus)
     }
     
@@ -578,7 +578,7 @@ public extension MessageStorage {
     /// Contains a bitmask of flags indicating details about a message submission.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagsubmitflags-canonical-property
     var submitFlags: SubmitFlags? {
-        guard let rawValue: UInt32 = getProperty(id: .tagSubmitFlags) else {
+        guard let rawValue: Int32 = getProperty(id: .tagSubmitFlags) else {
             return nil
         }
         
@@ -589,7 +589,7 @@ public extension MessageStorage {
     /// Contains a value that is used by the MAPI spooler in assigning delivery responsibility among transport providers.
     /// Do not use this property. It is reserved for use by MAPI.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrecipientstatus-canonical-property
-    var recipientStatus: UInt32? {
+    var recipientStatus: Int32? {
         return getProperty(id: .tagRecipientStatus)
     }
 
@@ -597,7 +597,7 @@ public extension MessageStorage {
     /// Contains a value used by the MAPI spooler to track the progress of an outbound message through the outgoing transport providers.
     /// Do not use this property. It is reserved for use by MAPI.
     /// https://docs.microsoft.com/en-ca/office/client-developer/outlook/mapi/pidtagtransportkey-canonical-property
-    var transportKey: UInt32? {
+    var transportKey: Int32? {
         return getProperty(id: .tagTransportKey)
     }
     
@@ -610,7 +610,7 @@ public extension MessageStorage {
     /// download time, for example if it does not know the link speed, it should furnish a PT_ERROR value such as MAPI_E_NO_SUPPORT
     /// for this column in the header folder contents table.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagmessagedownloadtime-canonical-property
-    var messageDownloadTime: UInt32? {
+    var messageDownloadTime: Int32? {
         return getProperty(id: .tagMessageDownloadTime)
     }
 
@@ -624,7 +624,7 @@ public extension MessageStorage {
     /// performance gains by using PR_BODY_CRC instead of obtaining PR_BODY from the message store and comparing it with a local
     /// version.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagbodycrc-canonical-property
-    var bodyCrc: UInt32? {
+    var bodyCrc: Int32? {
         return getProperty(id: .tagBodyCrc)
     }
     
@@ -640,7 +640,7 @@ public extension MessageStorage {
     /// A number associated with an item in a message store.
     /// In IMAPI message stores, this property corresponds to the IMAPI UID.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtaginternetarticlenumber-canonical-property
-    var internetArticleNumber: UInt32? {
+    var internetArticleNumber: Int32? {
         return getProperty(id: .tagInternetArticleNumber)
     }
 
@@ -704,7 +704,7 @@ public extension MessageStorage {
     /// For a service provider, one or more of the following flags can be set in PR_RESOURCE_FLAGS:
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagresourceflags-canonical-property
     var resourceFlags: ResourceFlags? {
-        guard let rawValue: UInt32 = getProperty(id: .tagResourceFlags) else {
+        guard let rawValue: Int32 = getProperty(id: .tagResourceFlags) else {
             return nil
         }
         
@@ -744,7 +744,7 @@ public extension MessageStorage {
     /// This property is computed by MAPI.
     /// Obtain the provider table by calling the IMsgServiceAdmin::GetProviderTable method. Sort the provider table on this property to
     /// display the transport order.
-    var providerOrdinal: UInt32? {
+    var providerOrdinal: Int32? {
         return getProperty(id: .tagProviderOrdinal)
     }
 
@@ -795,7 +795,7 @@ public extension MessageStorage {
     /// A client application should update this property, along with the PR_DISPLAY_NAME (PidTagDisplayName) property, when changing
     /// the underlying structure in the IMAPIFormProp interface.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagformhostmap-canonical-property
-    var formHostMap: [UInt32]? {
+    var formHostMap: [Int32]? {
         return getProperty(id: .tagFormHostMap)
     }
     
@@ -829,7 +829,7 @@ public extension MessageStorage {
     /// Contains TRUE if a message should be composed in the current folder.
     /// A value of FALSE indicates that the message should be composed as any other interpersonal message, that is, in the Outbox folder.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagformmessagebehavior-canonical-property
-    var formMessageBehavior: UInt32? {
+    var formMessageBehavior: Int32? {
         return getProperty(id: .tagFormMessageBehavior)
     }
 
@@ -853,7 +853,7 @@ public extension MessageStorage {
     /// it is actually compressed or not.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagstoreunicodemask-canonical-property
     var storeUnicodeMask: StoreSupportMask? {
-        guard let rawValue: UInt32 = getProperty(id: .tagStoreUnicodeMask) else {
+        guard let rawValue: Int32 = getProperty(id: .tagStoreUnicodeMask) else {
             return nil
         }
         
@@ -896,7 +896,7 @@ public extension MessageStorage {
     /// One or more of the following flags can be set for the bitmask:
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagvalidfoldermask-canonical-property
     var validFolderMask: ValidFolderMask? {
-        guard let rawValue: UInt32 = getProperty(id: .tagValidFolderMask) else {
+        guard let rawValue: Int32 = getProperty(id: .tagValidFolderMask) else {
             return nil
         }
         
@@ -1075,7 +1075,7 @@ public extension MessageStorage {
     /// bits are reserved for use by MAPI; those not defined in the preceding list should be initially set to zero and not altered. 
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagstatus-canonical-property
     var status: FolderStatus? {
-        guard let rawValue: UInt32 = getProperty(id: .tagStatus) else {
+        guard let rawValue: Int32 = getProperty(id: .tagStatus) else {
             return nil
         }
         
@@ -1155,7 +1155,7 @@ public extension MessageStorage {
     /// Contains the count of items in the associated contents table of the folder.
     /// This property contains the number of entries in the contents table of the folder.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagassociatedcontentcount-canonical-property
-    var associatedContentCount: UInt32? {
+    var associatedContentCount: Int32? {
         return getProperty(id: .tagAssociatedContentCount)
     }
     
@@ -1526,7 +1526,7 @@ public extension MessageStorage {
     /// One or more of the following flags can be set in PR_RESOURCE_METHODS:
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagresourcemethods-canonical-property
     var resourceMethods: ResourceMethods? {
-        guard let rawValue: UInt32 = getProperty(id: .tagResourceMethods) else {
+        guard let rawValue: Int32 = getProperty(id: .tagResourceMethods) else {
             return nil
         }
         
@@ -1538,7 +1538,7 @@ public extension MessageStorage {
     /// This property can have exactly one of the following values:
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagresourcetype-canonical-property
     var resourceType: ResourceType? {
-        guard let rawValue: UInt32 = getProperty(id: .tagResourceType) else {
+        guard let rawValue: Int32 = getProperty(id: .tagResourceType) else {
             return nil
         }
         
@@ -1554,7 +1554,7 @@ public extension MessageStorage {
     /// Transport providers can also set their status objects' PR_STATUS_CODE properties to the following values:
     /// https://www.google.com/search?q=0x3E04+mapi&oq=0x3E04+mapi&aqs=chrome..69i57j33.704j0j1&sourceid=chrome&ie=UTF-8
     var statusCode: StatusCode? {
-        guard let rawValue: UInt32 = getProperty(id: .tagStatusCode) else {
+        guard let rawValue: Int32 = getProperty(id: .tagStatusCode) else {
             return nil
         }
         
@@ -1621,7 +1621,7 @@ public extension MessageStorage {
     /// The text associated with the numeric status code appears in the PR_REMOTE_PROGRESS_TEXT (PidTagRemoteProgressText)
     /// property.
     /// https://docs.microsoft.com/en-ie/office/client-developer/outlook/mapi/pidtagremoteprogress-canonical-property
-    var remoteProgress: UInt32? {
+    var remoteProgress: Int32? {
         return getProperty(id: .tagRemoteProgress)
     }
 
@@ -1653,7 +1653,7 @@ public extension MessageStorage {
     /// a remote procedure call (RPC) over Hypertext Transfer Protocol (HTTP).
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrpcoverhttpflags-canonical-property
     var rpcOverHttpFlags: RpcOverHttpFlags? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRpcOverHttpFlags) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRpcOverHttpFlags) else {
             return nil
         }
         
@@ -1663,7 +1663,7 @@ public extension MessageStorage {
     /// PidTagItemTemporaryflags Canonical Property
     /// Contains a flag that indicates that a message has been read, but not marked as read.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagitemtemporaryflags-canonical-property
-    var itemTemporaryflags: UInt32? {
+    var itemTemporaryflags: Int32? {
         return getProperty(id: .tagItemTemporaryflags)
     }
     
@@ -1678,7 +1678,7 @@ public extension MessageStorage {
     /// Contains a bitmask of flags governing the behavior of a control used in a dialog box built from a display table.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagcontrolflags-canonical-property
     var controlFlags: DisplayTableControlFlags? {
-        guard let rawValue: UInt32 = getProperty(id: .tagControlFlags) else {
+        guard let rawValue: Int32 = getProperty(id: .tagControlFlags) else {
             return nil
         }
         
@@ -1709,7 +1709,7 @@ public extension MessageStorage {
     /// Contains a value indicating a control type for a control used in a dialog box.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagcontroltype-canonical-property
     var controlType: DisplayTableControlType? {
-        guard let rawValue: UInt32 = getProperty(id: .tagControlType) else {
+        guard let rawValue: Int32 = getProperty(id: .tagControlType) else {
             return nil
         }
         
@@ -1721,7 +1721,7 @@ public extension MessageStorage {
     /// The PR_XPOS (PidTagXCoordinate), PR_YPOS (PidTagYCoordinate), PR_DELTAY (PidTagDeltaY) properties ,and this property control
     /// the position and size the dialog box control.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagdeltax-canonical-property
-    var deltaX: UInt32? {
+    var deltaX: Int32? {
         return getProperty(id: .tagDeltaX)
     }
     
@@ -1730,7 +1730,7 @@ public extension MessageStorage {
     /// The PR_XPOS (PidTagXCoordinate), PR_YPOS (PidTagYCoordinate), PR_DELTAX (PidTagDeltaX), and this property control the
     /// position and size the dialog box control.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagdeltay-canonical-property
-    var deltaY: UInt32? {
+    var deltaY: Int32? {
         return getProperty(id: .tagDeltaY)
     }
     
@@ -1739,7 +1739,7 @@ public extension MessageStorage {
     /// The PR_XPOS (PidTagXCoordinate), PR_YPOS (PidTagYCoordinate), PR_DELTAX (PidTagDeltaX), and this property control the
     /// position and size the dialog box control.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagxcoordinate-canonical-property
-    var xCoordinate: UInt32? {
+    var xCoordinate: Int32? {
         return getProperty(id: .tagXCoordinate)
     }
     
@@ -1748,7 +1748,7 @@ public extension MessageStorage {
     /// The PR_XPOS (PidTagXCoordinate), PR_YPOS (PidTagYCoordinate), PR_DELTAX (PidTagDeltaX), and this property control the
     /// position and size the dialog box control.
     /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagycoordinate-canonical-property
-    var yCoordinate: UInt32? {
+    var yCoordinate: Int32? {
         return getProperty(id: .tagYCoordinate)
     }
 
@@ -1772,7 +1772,7 @@ public extension MessageStorage {
     /// References: [MS-OXCFXICS], [MS-OXCMSG], [MS-OXOMSG]
     /// Alternate names: PR_RECIPIENT_RESOURCESTATE
     /// Not documented in specification - removed
-    var recipientResourceState: UInt32? {
+    var recipientResourceState: Int32? {
         return getProperty(id: .tagRecipientResourceState)
     }
 
@@ -1801,7 +1801,7 @@ public extension MessageStorage {
     /// References: [MS-OXCFXICS], [MS-OXTNEF]
     /// Alternate names: ptagSenderFlags
     /// Not documented in specification - removed
-    var senderFlags: UInt32? {
+    var senderFlags: Int32? {
         return getProperty(id: .tagSenderFlags)
     }
 
@@ -1814,7 +1814,7 @@ public extension MessageStorage {
     /// Defining reference:
     /// Consuming references: [MS-OXCFXICS], [MS-OXTNEF]
     /// Alternate names: ptagSentRepresentingFlags
-    var sentRepresentingFlags: UInt32? {
+    var sentRepresentingFlags: Int32? {
         return getProperty(id: .tagSentRepresentingFlags)
     }
 
@@ -1826,7 +1826,7 @@ public extension MessageStorage {
     /// References: [MS-OXCFXICS], [MS-OXTNEF]
     /// Alternate names: ptagRcvdByFlags
     /// Not documented in specification - removed
-    var receivedByFlags: UInt32? {
+    var receivedByFlags: Int32? {
         return getProperty(id: .tagReceivedByFlags)
     }
 
@@ -1838,7 +1838,7 @@ public extension MessageStorage {
     /// References: [MS-OXCFXICS], [MS-OXTNEF]
     /// Alternate names: ptagRcvdRepresentingFlags
     /// Not documented in specification - removed
-    var receivedRepresentingFlags: UInt32? {
+    var receivedRepresentingFlags: Int32? {
         return getProperty(id: .tagReceivedRepresentingFlags)
     }
     
@@ -2023,17 +2023,17 @@ public extension MessageStorage {
     }
     
     /// Source: Mapitag.h
-    var creatorFlag: UInt32? {
+    var creatorFlag: Int32? {
         return getProperty(id: .PR_CREATOR_FLAG)
     }
     
     /// Source: Mapitag.h
-    var modifierFlag: UInt32? {
+    var modifierFlag: Int32? {
         return getProperty(id: .PR_MODIFIER_FLAG)
     }
     
     /// Source: Mapitag.h
-    var folderChildCount: UInt32? {
+    var folderChildCount: Int32? {
         return getProperty(id: .tagSerializedReplidGuidMapOrPR_FOLDER_CHILD_COUNT)
     }
     
@@ -2090,7 +2090,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32, 0x0003
     /// Defining reference: [MS-OXMSG] section 2.1.1.1
     var storeSupportMask: StoreSupportMask? {
-        guard let rawValue: UInt32 = getProperty(id: .tagStoreSupportMask) else {
+        guard let rawValue: Int32 = getProperty(id: .tagStoreSupportMask) else {
             return nil
         }
 
@@ -2100,7 +2100,7 @@ public extension MessageStorage {
     /// [MS-OXPROPS] 2.871 PidTagSecureSubmitFlags
     /// Data type: PtypInteger32, 0x0003
     /// References: [MS-OXCFXICS]
-    var secureSubmitFlags: UInt32? {
+    var secureSubmitFlags: Int32? {
         return getProperty(id: .tagSecureSubmitFlags)
     }
 
@@ -2133,7 +2133,7 @@ public extension MessageStorage {
     /// PidTagRecipientNumber Canonical Property (0x6662, PT_LONG)
     /// The recipient number of a recipient on the message. Not in [MS-OXPROPS].
     /// https://learn.microsoft.com/office/client-developer/outlook/mapi/pidtagrecipientnumber-canonical-property
-    var recipientNumber: UInt32? {
+    var recipientNumber: Int32? {
         return getProperty(id: .tagRecipientNumber)
     }
 }

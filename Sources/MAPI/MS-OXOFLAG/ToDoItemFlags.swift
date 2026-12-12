@@ -11,9 +11,9 @@
 /// is set on a Message object.<6> The possible bit values are as follows. All bits not specified in the
 /// table are reserved. They MUST be ignored but SHOULD be preserved if they are set.
 public struct ToDoItemFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

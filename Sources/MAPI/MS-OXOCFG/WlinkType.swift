@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagWlinkType property ([MS-OXPROPS] section 2.1073) specifies the type of navigation
 /// shortcut, as specified in section 2.2.9. The valid values of this property are as follows.
-public enum WlinkType: UInt32 {
+public enum WlinkType: Int32 {
     /// The shortcut points to a folder other than a search folder, group header
     /// shortcut, or a folder owned by a different user.
     case normalFolder = 0x00000000

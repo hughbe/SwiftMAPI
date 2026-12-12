@@ -56,7 +56,7 @@ public extension MessageStorage {
     /// The PidLidLogDuration property ([MS-OXPROPS] section 2.164) specifies the duration, in minutes,
     /// of the activity. The value of this property is the difference between the values of the PidLidLogEnd
     /// (section 2.2.1.4) and PidLidLogStart (section 2.2.1.3) properties.
-    var logDuration: UInt32? {
+    var logDuration: Int32? {
         return getProperty(name: .lidLogDuration)
     }
     
@@ -66,7 +66,7 @@ public extension MessageStorage {
     /// Journal object has a journal-associated attachment. This property MUST be set to one of the values
     /// in the following table.
     var logFlags: LogFlags? {
-        guard let rawValue: UInt32 = getProperty(name: .lidLogFlags) else {
+        guard let rawValue: Int32 = getProperty(name: .lidLogFlags) else {
             return nil
         }
         

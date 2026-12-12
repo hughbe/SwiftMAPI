@@ -10,9 +10,9 @@
 /// Transport providers can also set their status objects' PR_STATUS_CODE properties to the following values:
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagsubmitflags-canonical-property
 public struct StatusCode: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
     
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
     

@@ -10,9 +10,9 @@
 /// The PidTagRuleState property ([MS-OXPROPS] section 2.959) contains a value interpreted as a Bitmask combination of flags that
 /// specify the state of the rule (2). The value of the PidTagRuleState property is defined as follows.
 public struct RuleState: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

@@ -16,7 +16,7 @@ public extension MessageStorage {
     /// The PidNamePhishingStamp property ([MS-OXPROPS] section 2.464) indicates whether a message
     /// is likely to be a phishing message.
     /// The value of this named property is a 32-bit field. The structure is specified as follows.
-    var phishingStamp: UInt32? {
+    var phishingStamp: Int32? {
         return getProperty(name: .namePhishingStamp)
     }
 }

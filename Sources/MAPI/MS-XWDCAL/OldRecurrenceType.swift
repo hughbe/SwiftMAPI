@@ -10,7 +10,7 @@
 /// Data type: PtypInteger16 ([MS-OXCDATA] section 2.11.1.6)
 /// The PidLidOldRecurrenceType property ([MS-OXPROPS] section 2.190) gets or sets the recurrence pattern for the appointment or meeting.
 /// The following table lists the valid values.
-public enum OldRecurrenceType: UInt16 {
+public enum OldRecurrenceType: Int16 {
     /// The appointment occurs only once. Not set
     
     /// The appointment recurs daily.

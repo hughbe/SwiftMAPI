@@ -13,7 +13,7 @@ public extension MessageStorage {
     /// This file format specification defines the property tags described in the following table. The
     /// PropertyTag structure is specified in [MS-OXCDATA] section 2.9.
     /// PidTagNameidBucketCount 0x0001 PtypInteger32
-    var nameidBucketCount: UInt32? {
+    var nameidBucketCount: Int32? {
         return getProperty(id: PstPropertyId.tagNameidBucketCount.rawValue)
     }
     
@@ -62,7 +62,7 @@ public extension MessageStorage {
     /// This file format specification defines the property tags described in the following table. The
     /// PropertyTag structure is specified in [MS-OXCDATA] section 2.9.
     /// PidTagPstBestBodyProptag 0x661D PtypInteger32
-    var pstBestBodyProptag: UInt32? {
+    var pstBestBodyProptag: Int32? {
         return getProperty(id: PstPropertyId.tagPstBestBodyProptag.rawValue)
     }
      
@@ -93,7 +93,7 @@ public extension MessageStorage {
     /// The right-most column indicates whether the property is copied from the child Folder object PC into
     /// the hierarchy TC row when a new child Folder object is created.
     /// 0x6636 PtypInteger32 PidTagPstHiddenUnread Unread hidden items in sub-Folder object. Y
-    var pstHiddenCount: UInt32? {
+    var pstHiddenCount: Int32? {
         return getProperty(id: PstPropertyId.tagPstHiddenCount.rawValue)
     }
      
@@ -115,7 +115,7 @@ public extension MessageStorage {
     /// The right-most column indicates whether the property is copied from the child Folder object PC into
     /// the hierarchy TC row when a new child Folder object is created.
     /// 0x6636 PtypInteger32 PidTagPstHiddenUnread Unread hidden items in sub-Folder object. Y
-    var pstHiddenUnread: UInt32? {
+    var pstHiddenUnread: Int32? {
         return getProperty(id: PstPropertyId.tagPstHiddenUnread.rawValue)
     }
     
@@ -132,7 +132,7 @@ public extension MessageStorage {
     /// This file format specification defines the property tags described in the following table. The
     /// PropertyTag structure is specified in [MS-OXCDATA] section 2.9
     /// PidTagLatestPstEnsure 0x66FA PtypInteger32
-    var latestPstEnsure: UInt32? {
+    var latestPstEnsure: Int32? {
         return getProperty(id: PstPropertyId.tagLatestPstEnsure.rawValue)
     }
      
@@ -140,7 +140,7 @@ public extension MessageStorage {
     /// This file format specification defines the property tags described in the following table. The
     /// PropertyTag structure is specified in [MS-OXCDATA] section 2.9.
     /// PidTagPstSubTreeContainer 0x6772 PtypInteger32
-    var pstSubTreeContainer: UInt32? {
+    var pstSubTreeContainer: Int32? {
         return getProperty(id: PstPropertyId.tagPstSubTreeContainer.rawValue)
     }
      
@@ -157,7 +157,7 @@ public extension MessageStorage {
     /// of NID_SEARCH_CONTENTS_TABLE_TEMPLATE (0x610). The search contents table template MUST
     /// have no data rows, and MUST contain the following property columns.
     /// 0x67F1 PtypInteger32 PidTagLtpParentNid LTP Parent NID
-    var ltpParentNid: UInt32? {
+    var ltpParentNid: Int32? {
         return getProperty(id: PstPropertyId.tagLtpParentNid.rawValue)
     }
     
@@ -231,7 +231,7 @@ public extension MessageStorage {
     /// of NID_SEARCH_CONTENTS_TABLE_TEMPLATE (0x610). The search contents table template MUST
     /// have no data rows, and MUST contain the following property columns.
     /// 0x67F2 PtypInteger32 PidTagLtpRowId LTP Row ID
-    var ltpRowId: UInt32? {
+    var ltpRowId: Int32? {
         return getProperty(id: PstPropertyId.tagLtpRowId.rawValue)
     }
 
@@ -305,7 +305,7 @@ public extension MessageStorage {
     /// of NID_SEARCH_CONTENTS_TABLE_TEMPLATE (0x610). The search contents table template MUST
     /// have no data rows, and MUST contain the following property columns.
     /// 0x67F3 PtypInteger32 PidTagLtpRowVer LTP Row Version
-    var ltpRowVer: UInt32? {
+    var ltpRowVer: Int32? {
         return getProperty(id: PstPropertyId.tagLtpRowVer.rawValue)
     }
     
@@ -313,7 +313,7 @@ public extension MessageStorage {
     /// This file format specification defines the property tags described in the following table. The
     /// PropertyTag structure is specified in [MS-OXCDATA] section 2.9.
     /// PidTagPstPassword 0x67FF PtypInteger32
-    var pstPassword: UInt32? {
+    var pstPassword: Int32? {
         return getProperty(id: PstPropertyId.tagPstPassword.rawValue)
     }
     
@@ -393,7 +393,7 @@ public extension MessageStorage {
     /// The right-most column indicates whether the property is copied from the Message object PC into the
     /// Contents TC row when a new Message object is created.
     /// 0x0E33 PtypInteger64 PidTagReplChangenum Replication change number Y
-    var replChangenum: UInt64? {
+    var replChangenum: Int64? {
         return getProperty(id: .tagReplChangenum)
     }
     
@@ -451,7 +451,7 @@ public extension MessageStorage {
     /// The right-most column indicates whether the property is copied from the Message object PC into the
     /// Contents TC row when a new Message object is created.
     /// 0x0E38 PtypInteger32 PidTagReplFlags Replication flags Y
-    var replFlags: UInt32? {
+    var replFlags: Int32? {
         return getProperty(id: .tagReplFlags)
     }
     
@@ -462,7 +462,7 @@ public extension MessageStorage {
     /// Each PST MUST have one FAI contents table template, which is identified with an NID value of NID_ASSOC_CONTENTS_TABLE_TEMPLATE (0x60F).
     /// The FAI contents table template MUST have no data rows, and MUST contain the following property columns.
     /// 0x7003 PtypInteger32 PidTagViewDescriptorFlags View descriptor flags. Y
-    var viewDescriptorFlags: UInt32? {
+    var viewDescriptorFlags: Int32? {
         return getProperty(id: .tagViewDescriptorFlags)
     }
     

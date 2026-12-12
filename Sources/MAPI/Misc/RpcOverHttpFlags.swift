@@ -11,9 +11,9 @@ import Foundation
 /// profile. The value of PR_ROH_FLAGS is a bitmask that is made up of one or more of the following flags.
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrpcoverhttpflags-canonical-property
 public struct RpcOverHttpFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
     
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
     

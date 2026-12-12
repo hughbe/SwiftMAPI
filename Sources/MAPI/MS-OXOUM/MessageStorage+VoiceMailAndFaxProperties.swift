@@ -42,7 +42,7 @@ public extension MessageStorage {
     /// the attached voice message, in seconds.
     /// The relationship between this property and the X-VoiceMessageDuration MIME header is specified
     /// in [MS-OXCMAIL] section 2.1.3.2.3 and [MS-OXCMAIL] section 2.2.3.2.23.
-    var voiceMessageDuration: UInt32? {
+    var voiceMessageDuration: Int32? {
         return getProperty(id: .tagOfflineAddressBookSequenceOrTagVoiceMessageDuration)
     }
 
@@ -52,7 +52,7 @@ public extension MessageStorage {
     /// of the attached voice message, in seconds.
     /// The relationship between this property and the X-VoiceMessageDuration MIME header is specified
     /// in [MS-OXCMAIL] section 2.1.3.2.3 and [MS-OXCMAIL] section 2.2.3.2.23.
-    var xVoiceMessageDuration: UInt16? {
+    var xVoiceMessageDuration: Int16? {
         return getProperty(name: .nameXVoiceMessageDuration)
     }
     
@@ -84,7 +84,7 @@ public extension MessageStorage {
     /// discrete pages are contained within an attachment representing a facsimile message.
     /// The relationship between this property and the X-FaxNumberOfPages MIME header is specified in
     /// [MS-OXCMAIL] section 2.1.3.2.3 and [MS-OXCMAIL] section 2.2.3.2.23.
-    var faxNumberOfPages: UInt32? {
+    var faxNumberOfPages: Int32? {
         return getProperty(id: .tagFaxNumberOfPagesOrTagOfflineAddressBookDistinguishedName)
     }
 
@@ -94,7 +94,7 @@ public extension MessageStorage {
     /// discrete pages are contained within an attachment representing a facsimile message.
     /// The relationship between this property and the X-FaxNumberOfPages MIME header is specified in
     /// [MS-OXCMAIL] section 2.1.3.2.3 and [MS-OXCMAIL] section 2.2.3.2.23.
-    var xFaxNumberOfPages: UInt16? {
+    var xFaxNumberOfPages: Int16? {
         return getProperty(name: .nameXFaxNumberOfPages)
     }
     

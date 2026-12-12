@@ -11,7 +11,7 @@
 /// The flag will appear with the specified color in the UI. This property SHOULD NOT<2> exist on a Task object. When acting on other
 /// Message objects, this property is set to one of the following values. If this property is not present on a flagged object, the flag has no color.
 /// This property can be set to any of these values for a color flag, but it MUST be set to 0x00000006 for a time flag and a recipient flag.
-public enum FollowupIcon: UInt32 {
+public enum FollowupIcon: Int32 {
     /// Purple flag
     case purple = 0x00000001
     

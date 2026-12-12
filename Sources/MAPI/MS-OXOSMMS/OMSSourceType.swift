@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidNameOMSSourceType property ([MS-OXPROPS] section 2.458) indicates the source of the
 /// SMS or MMS message. The value of this property MUST be one of the values in the following table.
-public enum OMSSourceType: UInt32 {
+public enum OMSSourceType: Int32 {
     /// (as described in [MSDN-MobileServicePart1]
     case xmsInspector = 0x00000000
     

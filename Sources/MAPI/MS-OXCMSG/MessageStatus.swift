@@ -9,9 +9,9 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// Specifies the status of a message in a contents table. Contains a bitwise OR of zero or more of the following values.
 public struct MessageStatus: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

@@ -23,7 +23,7 @@
 /// that are associated with this appointment or meeting are deleted and the appointment or meeting is saved, the server updates the
 /// instance type to single instance ("2"). If the original value of the PidNameCalendarInstanceType property is single instance ("2") or
 /// exception ("3"), the value does not change.
-public enum CalendarInstanceType: UInt32 {
+public enum CalendarInstanceType: Int32 {
     /// A single appointment or meeting.
     case singleInstance = 0
     

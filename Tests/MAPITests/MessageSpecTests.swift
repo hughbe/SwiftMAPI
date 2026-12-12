@@ -569,7 +569,7 @@ final class MessageSpecTests: XCTestCase {
         XCTAssertEqual(8 + 7 * 36, dataStream.position)
         XCTAssertEqual(0x104, dataStream.position)
 
-        typealias Expected = (x: UInt32, dx: UInt32, y: UInt32, dy: UInt32, type: DisplayTableControlType, flags: UInt32,
+        typealias Expected = (x: UInt32, dx: UInt32, y: UInt32, dy: UInt32, type: DisplayTableControlType, flags: Int32,
                               dwType: UInt32, ulSize: UInt32, ulString: UInt32, string: String)
         let expected: [Expected] = [
             (0x00, 0x00, 0x00, 0x00, .page, 0x0D70, 0x0000_0000, 0x000, 0x104, "General"),

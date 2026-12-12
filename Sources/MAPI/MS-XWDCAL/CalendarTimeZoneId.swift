@@ -11,7 +11,7 @@
 /// The PidNameCalendarTimeZoneId property ([MS-OXPROPS] section 2.398) gets or sets the time zone identifier of an appointment or meeting.
 /// This property SHOULD be ignored if the PidNameCalendarTimeZone property ([MS-OXPROPS] section 2.397) is specified.
 /// The following table lists the valid values of the PidNameCalendarTimeZoneId property.
-public enum CalendarTimeZoneId: UInt32 {
+public enum CalendarTimeZoneId: Int32 {
     /// Coordinated Universal Time (UTC)
     case utc = 0
     

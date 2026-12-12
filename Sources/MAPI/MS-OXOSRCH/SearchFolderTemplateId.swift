@@ -22,7 +22,7 @@ import Foundation
 /// The flags set in the PidTagSearchFolderStorageType property and in the PidTagSearchFolderDefinition property (section 2.2.1.2.8) vary according
 /// to template. The fields required in the binary data of PidTagSearchFolderDefinition also vary according to template. The following subsections
 /// define the templates, including their requirements for PidTagSearchFolderStorageType flags and PidTagSearchFolderDefinition fields.<1><2>
-public enum SearchFolderTemplateId: UInt32 {
+public enum SearchFolderTemplateId: Int32 {
     /// [MS-OXOSRCH] 2.2.3.1 Unread Messages
     /// The template for a search that finds unread messages has the following characteristics and settings:
     ///  Template ID: 2

@@ -10,6 +10,35 @@ import MAPI
 import Foundation
 import WindowsDataTypes
 
+/// PtypInteger16, PtypInteger32 and PtypInteger64 values are signed ([MS-OXCDATA] 2.11.1). The generator works on
+/// their bits, as flags, enumerations and dates need, and writes signed literals for the accessors that return them.
+private func unsignedBits(_ value: Any?) -> Any? {
+    switch value {
+    case let value as Int16: return UInt16(bitPattern: value)
+    case let value as Int32: return UInt32(bitPattern: value)
+    case let value as Int64: return UInt64(bitPattern: value)
+    case let value as [Int16]: return value.map(UInt16.init(bitPattern:))
+    case let value as [Int32]: return value.map(UInt32.init(bitPattern:))
+    case let value as [Int64]: return value.map(UInt64.init(bitPattern:))
+    default: return value
+    }
+}
+
+/// The generator holds integer values as their unsigned bits (see `unsignedBits`); this gives them back as an
+/// enumeration's or flag set's raw type. A 32-bit value only becomes a 16-bit raw value if it fits.
+private func rawBits<R: FixedWidthInteger>(_ value: Any?, as type: R.Type) -> R? {
+    switch value {
+    case let value as R:
+        return value
+    case let value as UInt32:
+        return R.bitWidth == 32 ? R(truncatingIfNeeded: value) : R(exactly: Int32(bitPattern: value))
+    case let value as UInt16:
+        return R.bitWidth == 16 ? R(truncatingIfNeeded: value) : R(exactly: Int16(bitPattern: value))
+    default:
+        return nil
+    }
+}
+
 private func boolAssert(value: Any?, accessor: String, name: String) -> String {
     let actual: Bool
     if let value = value as? UInt32 {
@@ -110,31 +139,23 @@ private func multipleGuidAssert(value: Any?, accessor: String, name: String) -> 
 }
 
 private func int16Assert(value: Any?, accessor: String, name: String, hexString: Bool = false) -> String {
-    let actual = value! as! UInt16
-    if hexString {
-        return "XCTAssertEqual(\(actual.hexString), \(accessor).\(name)!)\n"
-    }
-
+    let actual = Int16(bitPattern: value! as! UInt16)
     return "XCTAssertEqual(\(actual), \(accessor).\(name)!)\n"
 }
 
 private func multipleInt16Assert(value: Any?, accessor: String, name: String) -> String {
-    let actual = value! as! [UInt16]
-    return "XCTAssertEqual([\(actual.map { $0.hexString }.joined(separator: ", "))], \(accessor).\(name)!)\n"
+    let actual = (value! as! [UInt16]).map(Int16.init(bitPattern:))
+    return "XCTAssertEqual([\(actual.map(\.description).joined(separator: ", "))], \(accessor).\(name)!)\n"
 }
 
 private func uint32Assert(value: Any?, accessor: String, name: String, hexString: Bool = false) -> String {
-    let actual = value! as! UInt32
-    if hexString {
-        return "XCTAssertEqual(\(actual.hexString), \(accessor).\(name)!)\n"
-    }
-
+    let actual = Int32(bitPattern: value! as! UInt32)
     return "XCTAssertEqual(\(actual), \(accessor).\(name)!)\n"
 }
 
 private func multipleUInt32Assert(value: Any?, accessor: String, name: String) -> String {
-    let actual = value! as! [UInt32]
-    return "XCTAssertEqual([\(actual.map { $0.hexString }.joined(separator: ", "))], \(accessor).\(name)!)\n"
+    let actual = (value! as! [UInt32]).map(Int32.init(bitPattern:))
+    return "XCTAssertEqual([\(actual.map(\.description).joined(separator: ", "))], \(accessor).\(name)!)\n"
 }
 
 private func int32Assert(value: Any?, accessor: String, name: String) -> String {
@@ -143,11 +164,7 @@ private func int32Assert(value: Any?, accessor: String, name: String) -> String 
 }
 
 private func int64Assert(value: Any?, accessor: String, name: String, hexString: Bool = false) -> String {
-    let actual = value! as! UInt64
-    if hexString {
-        return "XCTAssertEqual(\(actual.hexString), \(accessor).\(name)!)\n"
-    }
-
+    let actual = Int64(bitPattern: value! as! UInt64)
     return "XCTAssertEqual(\(actual), \(accessor).\(name)!)\n"
 }
 
@@ -208,23 +225,8 @@ private func xidAssert(value: Any?, accessor: String, name: String) -> String {
 }
 
 private func enumAssert<T>(value: Any?, accessor: String, name: String, type: T.Type) -> String where T: RawRepresentable, T: EnumCaseRepresentable, T.RawValue: FixedWidthInteger, T.Element: RawRepresentable, T.Element.RawValue == T.RawValue {
-    let rawValue: T.RawValue
-    if let value = value as? UInt32, T.RawValue.self == Int32.self {
-        rawValue = Int32(bitPattern: value) as! T.RawValue
-    } else if let value = value as? T.RawValue {
-        rawValue = value
-    } else if let value = value as? UInt32 {
-        // A PtypInteger32 property holding a 16-bit enumeration, such as PidLidCalendarType.
-        guard let narrowed = T.RawValue(exactly: value) else {
-            return "XCTAssertNil(\(accessor).\(name))\n"
-        }
-
-        rawValue = narrowed
-    } else {
-        rawValue = value as! T.RawValue
-    }
-
-    guard let actual = T(rawValue: rawValue) else {
+    // A PtypInteger32 property can hold a 16-bit enumeration, such as PidLidCalendarType.
+    guard let rawValue = rawBits(value, as: T.RawValue.self), let actual = T(rawValue: rawValue) else {
         return "XCTAssertNil(\(accessor).\(name))\n"
     }
 
@@ -232,12 +234,12 @@ private func enumAssert<T>(value: Any?, accessor: String, name: String, type: T.
 }
 
 private func multipleEnumAssert<T>(value: Any?, accessor: String, name: String, type: T.Type) -> String where T: RawRepresentable, T: EnumCaseRepresentable, T.RawValue: FixedWidthInteger, T.Element: RawRepresentable, T.Element.RawValue == T.RawValue {
-    let actual = value as! [T.RawValue]
+    let actual = (value as! [Any]).map { rawBits($0, as: T.RawValue.self)! }
     return "XCTAssertEqual([\(actual.compactMap(T.init).map { $0.stringRepresentation }.joined(separator: ","))], \(accessor).\(name)!)\n"
 }
 
 private func optionSetAssert<T>(value: Any?, accessor: String, name: String, type: T.Type) -> String where T: OptionSet, T: EnumCaseRepresentable, T.RawValue: FixedWidthInteger {
-    let actual = T(rawValue: value as! T.RawValue)!
+    let actual = T(rawValue: rawBits(value, as: T.RawValue.self)!)!
     let caseNames = actual.stringRepresentation
     return "XCTAssertEqual(\(caseNames), \(accessor).\(name))\n"
 }
@@ -1008,7 +1010,9 @@ private func propertyValueAssert(value: Any?, accessor: String) -> String {
     var s = ""
 
     if let value = value {
-        if type(of: value) == UInt32.self {
+        if type(of: value) == Int32.self {
+            s += "XCTAssertEqual(\(value as! Int32), (\(accessor) as! Int32))\n"
+        } else if type(of: value) == UInt32.self {
             s += "XCTAssertEqual(\((value as! UInt32).hexString), (\(accessor) as! UInt32))\n"
         } else if type(of: value) == Data.self {
             s += "XCTAssertEqual(\((value as! Data).hexString), [UInt8](\(accessor) as! Data))\n"
@@ -1454,11 +1458,11 @@ private func unknownAssert(value: Any?, accessor: String, fullName: String) -> S
     } else if type(of: value) == Bool.self {
         return boolAssert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Bool?)")
     } else if type(of: value) == UInt16.self {
-        return int16Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as UInt16?)")
+        return int16Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Int16?)")
     } else if type(of: value) == UInt32.self {
-        return uint32Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as UInt32?)")
+        return uint32Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Int32?)")
     } else if type(of: value) == UInt64.self {
-        return int64Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as UInt64?)")
+        return int64Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Int64?)")
     } else if type(of: value) == Data.self {
         return dataAssert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Data?)")
     } else if type(of: value) == Date.self {
@@ -1470,11 +1474,11 @@ private func unknownAssert(value: Any?, accessor: String, fullName: String) -> S
     } else if type(of: value) == [String].self {
         return multipleStringAssert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [String]?)")
     } else if type(of: value) == [UInt32].self {
-        return multipleUInt32Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [UInt32]?)")
+        return multipleUInt32Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [Int32]?)")
     } else if type(of: value) == [UInt16].self {
-        return multipleInt16Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [UInt16]?)")
+        return multipleInt16Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as [Int16]?)")
     } else if type(of: value) == UInt64.self {
-        return int64Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as UInt64?)")
+        return int64Assert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Int64?)")
     } else if type(of: value) == Double.self {
         return doubleAssert(value: value, accessor: "(\(accessor)", name: "\(fullName) as Double?)")
     }
@@ -1562,6 +1566,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
     var failures: [String] = []
 
     for prop in properties {
+        let prop = (key: prop.key, value: unsignedBits(prop.value))
         // A zero-length binary value exists but has nothing to parse, so assert the raw value
         // rather than handing it to a structure's parser.
         if let data = prop.value as? Data, data.isEmpty {
@@ -2483,916 +2488,905 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             continue
         }
         
-        switch prop.key {
-        case PropertyId.tagDisplayName.rawValue:
+        // Matching the enum is a jump table; matching PropertyId.x.rawValue values tested every case in turn.
+        switch PropertyId(rawValue: prop.key) {
+        case .tagDisplayName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "displayName")
-        case PropertyId.tagSubfolders.rawValue:
+        case .tagSubfolders?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "subfolders")
-        case PropertyId.tagContentCount.rawValue:
+        case .tagContentCount?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "contentCount")
-        case PropertyId.tagContentUnreadCount.rawValue:
+        case .tagContentUnreadCount?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "contentUnreadCount")
-        case PropertyId.tagSearchKey.rawValue:
+        case .tagSearchKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "searchKey")
-        case PropertyId.unknown0x7CF9.rawValue:
+        case .unknown0x7CF9?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7CF9")
-        case PropertyId.tagAttributeReadOnly.rawValue:
+        case .tagAttributeReadOnly?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "attributeReadOnly")
-        case PropertyId.PR_NTSD_MODIFICATION_TIME.rawValue:
+        case .PR_NTSD_MODIFICATION_TIME?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_NTSD_MODIFICATION_TIME")
-        case PropertyId.unknown0x123A.rawValue:
+        case .unknown0x123A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x123A")
-        case PropertyId.tagLastModificationTime.rawValue:
+        case .tagLastModificationTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "lastModificationTime")
-        case PropertyId.tagAssociatedContentCount.rawValue:
+        case .tagAssociatedContentCount?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "associatedContentCount")
-        case PropertyId.tagChangeKey.rawValue:
+        case .tagChangeKey?:
             s += xidAssert(value: prop.value, accessor: accessor, name: "changeKey")
-        case PropertyId.tagCreationTime.rawValue:
+        case .tagCreationTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "creationTime")
-        case PropertyId.tagInternetArticleNumber.rawValue:
+        case .tagInternetArticleNumber?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagInternetArticleNumber")
-        case PropertyId.tagComment.rawValue:
+        case .tagComment?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "comment")
-        case PropertyId.tagHierRev.rawValue:
+        case .tagHierRev?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "hierRev")
-        case PropertyId.PR_SECURE_ORIGINATION.rawValue:
+        case .PR_SECURE_ORIGINATION?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "secureOrigination")
-        case PropertyId.unknown0x7C0E.rawValue:
+        case .unknown0x7C0E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7C0E")
-        case PropertyId.tagAttributeHidden.rawValue:
+        case .tagAttributeHidden?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "attributeHidden")
-        case PropertyId.unknown0x7C0F.rawValue:
+        case .unknown0x7C0F?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7C0F")
-        case PropertyId.tagMessageSize.rawValue:
+        case .tagMessageSize?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "messageSize", hexString: true)
-        case PropertyId.unknown0x7CF8.rawValue:
+        case .unknown0x7CF8?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7CF8")
-        case PropertyId.tagContainerClass.rawValue:
+        case .tagContainerClass?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "containerClass")
-        case PropertyId.tagDisplayType.rawValue:
+        case .tagDisplayType?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "displayType", type: DisplayType.self)
-        case PropertyId.tagPredecessorChangeList.rawValue:
+        case .tagPredecessorChangeList?:
             s += predecessorChangeListAssert(value: prop.value, accessor: accessor, name: "predecessorChangeList")
-        case PropertyId.tagRetentionFlags.rawValue:
+        case .tagRetentionFlags?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "retentionFlags", type: RetentionFlags.self)
-        case PropertyId.unknown0x68CB.rawValue:
+        case .unknown0x68CB?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x68CB")
-        case PropertyId.tagAttributeSystem.rawValue:
+        case .tagAttributeSystem?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagAttributeSystem")
-        case PropertyId.PR_DESIGN_IN_PROGRESS.rawValue:
+        case .PR_DESIGN_IN_PROGRESS?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "designInProgress")
-        case PropertyId.unknown0x7C0F.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7C0F")
-        case PropertyId.unknown0x36F6.rawValue:
+        case .unknown0x36F6?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36F6")
-        case PropertyId.unknown0x365D.rawValue:
+        case .unknown0x365D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x365D")
-        case PropertyId.PR_IPM_ARCHIVE_ENTRYID.rawValue:
+        case .PR_IPM_ARCHIVE_ENTRYID?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_IPM_ARCHIVE_ENTRYID")
-        case PropertyId.unknown0x35EE.rawValue:
+        case .unknown0x35EE?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x35EE")
-        case PstPropertyId.tagPstHiddenCount.rawValue:
-            s += uint32Assert(value: prop.value, accessor: accessor, name: "pstHiddenCount")
-        case PstPropertyId.tagPstHiddenUnread.rawValue:
-            s += uint32Assert(value: prop.value, accessor: accessor, name: "pstHiddenUnread")
-        case PropertyId.unknown0x35EF.rawValue:
+        case .unknown0x35EF?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x35EF")
-        case PropertyId.unknown0x35FD.rawValue:
+        case .unknown0x35FD?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x35FD")
-        case PropertyId.tagAdditionalRenEntryIdsEx.rawValue:
+        case .tagAdditionalRenEntryIdsEx?:
             s += additionalRenEntryIdsExAssert(value: prop.value, accessor: accessor, name: "additionalRenEntryIdsEx")
-        case PropertyId.unknown0x36F0.rawValue:
+        case .unknown0x36F0?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36F0")
-        case PropertyId.unknown0x35E9.rawValue:
+        case .unknown0x35E9?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x35E9")
-        case PropertyId.tagIpmDraftsEntryId.rawValue:
+        case .tagIpmDraftsEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "ipmDraftsEntryId")
-        case PropertyId.PR_FROM_I_HAVE.rawValue:
+        case .PR_FROM_I_HAVE?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_FROM_I_HAVE")
-        case PropertyId.tagAdditionalRenEntryIds.rawValue:
+        case .tagAdditionalRenEntryIds?:
             s += additionalRenEntryIdsAssert(value: prop.value, accessor: accessor, name: "additionalRenEntryIds")
-        case PropertyId.unknown0x3646.rawValue:
+        case .unknown0x3646?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3646")
-        case PropertyId.tagConversationId.rawValue:
+        case .tagConversationId?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "conversationId")
-        case PropertyId.tagClientSubmitTime.rawValue:
+        case .tagClientSubmitTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "clientSubmitTime")
-        case PropertyId.tagMessageToMe.rawValue:
+        case .tagMessageToMe?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "messageToMe")
-        case PropertyId.tagConversationTopic.rawValue:
+        case .tagConversationTopic?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "conversationTopic")
-        case PropertyId.tagMessageStatus.rawValue:
+        case .tagMessageStatus?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "messageStatus", type: MessageStatus.self)
-        case PropertyId.tagSensitivity.rawValue:
+        case .tagSensitivity?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "sensitivity", type: MessageSensitivity.self)
-        case PropertyId.tagImportance.rawValue:
+        case .tagImportance?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "importance", type: MessageImportance.self)
-        case PropertyId.tagLtpRowId.rawValue:
+        case .tagLtpRowId?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ltpRowId", hexString: true)
-        case PropertyId.tagMessageClass.rawValue:
+        case .tagMessageClass?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "messageClass")
-        case PropertyId.tagSubject.rawValue:
+        case .tagSubject?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "subject")
-        case PropertyId.tagMessageCcMe.rawValue:
+        case .tagMessageCcMe?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "messageCcMe")
-        case PropertyId.tagDisplayTo.rawValue:
+        case .tagDisplayTo?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "displayTo")
-        case PropertyId.tagDisplayCc.rawValue:
+        case .tagDisplayCc?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "displayCc")
-        case PropertyId.tagDisplayBcc.rawValue:
+        case .tagDisplayBcc?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "displayBcc")
-        case PropertyId.tagConversationIndex.rawValue:
+        case .tagConversationIndex?:
             s += conversationIndexAssert(value: prop.value, accessor: accessor, name: "conversationIndex")
-        case PropertyId.tagLtpRowVer.rawValue:
+        case .tagLtpRowVer?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ltpRowVer")
-        case PropertyId.tagSentRepresentingName.rawValue:
+        case .tagSentRepresentingName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "sentRepresentingName")
-        case PropertyId.tagMessageFlags.rawValue:
+        case .tagMessageFlags?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "messageFlags", type: MessageFlags.self)
-        case PropertyId.tagMessageDeliveryTime.rawValue:
+        case .tagMessageDeliveryTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "messageDeliveryTime")
-        case PropertyId.tagParentSourceKey.rawValue:
+        case .tagParentSourceKey?:
             s += xidAssert(value: prop.value, accessor: accessor, name: "parentSourceKey")
-        case PropertyId.unknown0x36DE.rawValue:
+        case .unknown0x36DE?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36DE")
-        case PropertyId.tagSourceKey.rawValue:
+        case .tagSourceKey?:
             s += xidAssert(value: prop.value, accessor: accessor, name: "sourceKey")
-        case PropertyId.PR_FREEBUSY_NT_SECURITY_DESCRIPTOR.rawValue:
+        case .PR_FREEBUSY_NT_SECURITY_DESCRIPTOR?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_FREEBUSY_NT_SECURITY_DESCRIPTOR")
-        case PropertyId.tagSecurityDescriptor.rawValue:
+        case .tagSecurityDescriptor?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "securityDescriptor")
-        case PropertyId.tagResolveMethod.rawValue:
+        case .tagResolveMethod?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "resolveMethod", type: ResolveMethod.self)
-        case PropertyId.unknown0x3668.rawValue:
+        case .unknown0x3668?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3668")
-        case PropertyId.tagReceivedRepresentingAddressType.rawValue:
+        case .tagReceivedRepresentingAddressType?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "receivedRepresentingAddressType")
-        case PropertyId.tagMessageRecipientMe.rawValue:
+        case .tagMessageRecipientMe?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "messageRecipientMe")
-        case PropertyId.unknown0x1213.rawValue:
+        case .unknown0x1213?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x1213")
-        case PropertyId.tagMessageLocaleId.rawValue:
+        case .tagMessageLocaleId?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "messageLocaleId")
-        case PropertyId.tagReceivedByAddressType.rawValue:
+        case .tagReceivedByAddressType?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "receivedByAddressType")
-        case PropertyId.tagReceivedByName.rawValue:
+        case .tagReceivedByName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "receivedByName")
-        case PropertyId.unknown0x5037.rawValue:
+        case .unknown0x5037?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x5037")
-        case PropertyId.tagReceivedRepresentingSearchKey.rawValue:
+        case .tagReceivedRepresentingSearchKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "receivedRepresentingSearchKey")
-        case PropertyId.unknown0x3666.rawValue:
+        case .unknown0x3666?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3666")
-        case PropertyId.tagSentRepresentingSmtpAddress.rawValue:
+        case .tagSentRepresentingSmtpAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "sentRepresentingSmtpAddress")
-        case PropertyId.tagSentRepresentingAddressType.rawValue:
+        case .tagSentRepresentingAddressType?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "sentRepresentingAddressType")
-        case PropertyId.tagSenderEntryId.rawValue:
+        case .tagSenderEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "senderEntryId")
-        case PropertyId.tagCreatorSimpleDisplayName.rawValue:
+        case .tagCreatorSimpleDisplayName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "creatorSimpleDisplayName")
-        case PropertyId.tagBodyHtml.rawValue:
+        case .tagBodyHtml?:
             s += optionalAssert(value: prop.value, accessor: accessor, name: "bodyHtml")
-        case PropertyId.tagLastModifierName.rawValue:
+        case .tagLastModifierName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "lastModifierName")
-        case PropertyId.tagBodyContentId.rawValue:
+        case .tagBodyContentId?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "bodyContentId")
-        case PropertyId.PR_POPIMAP_UID.rawValue:
+        case .PR_POPIMAP_UID?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_POPIMAP_UID")
-        case PropertyId.unknown0x4025.rawValue:
+        case .unknown0x4025?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4025")
-        case PropertyId.tagTransportMessageHeaders.rawValue:
+        case .tagTransportMessageHeaders?:
             s += optionalAssert(value: prop.value, accessor: accessor, name: "transportMessageHeaders")
-        case PropertyId.unknown0x0F02.rawValue:
+        case .unknown0x0F02?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0F02")
-        case PropertyId.unknown0x0E4C.rawValue:
+        case .unknown0x0E4C?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0E4C")
-        case PropertyId.tagSenderAddressType.rawValue:
+        case .tagSenderAddressType?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "senderAddressType")
-        case PropertyId.tagSenderName.rawValue:
+        case .tagSenderName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "senderName")
-        case PropertyId.tagSenderSmtpAddress.rawValue:
+        case .tagSenderSmtpAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "senderSmtpAddress")
-        case PropertyId.tagInternetMessageId.rawValue:
+        case .tagInternetMessageId?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "internetMessageId")
-        case PropertyId.unknown0x3014.rawValue:
+        case .unknown0x3014?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3014")
-        case PropertyId.tagContentFilterPhishingConfidenceLevel.rawValue:
+        case .tagContentFilterPhishingConfidenceLevel?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "contentFilterPhishingConfidenceLevel")
-        case PropertyId.tagParentDisplay.rawValue:
+        case .tagParentDisplay?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagParentDisplay")
-        case PropertyId.tagLastModifierEntryId.rawValue:
+        case .tagLastModifierEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "lastModifierEntryId")
-        case PropertyId.tagCreatorAddressType.rawValue:
+        case .tagCreatorAddressType?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "creatorAddressType")
-        case PropertyId.tagNonReceiptNotificationRequested.rawValue:
+        case .tagNonReceiptNotificationRequested?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "nonReceiptNotificationRequested")
-        case PropertyId.tagLastModifierSimpleDisplayName.rawValue:
+        case .tagLastModifierSimpleDisplayName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "lastModifierSimpleDisplayName")
-        case PropertyId.unknown0x4024.rawValue:
+        case .unknown0x4024?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4024")
-        case PropertyId.tagReceivedBySearchKey.rawValue:
+        case .tagReceivedBySearchKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "receivedBySearchKey")
-        case PropertyId.tagConversationIndexTracking.rawValue:
+        case .tagConversationIndexTracking?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "conversationIndexTracking")
-        case PropertyId.tagSenderEmailAddress.rawValue:
+        case .tagSenderEmailAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "senderEmailAddress")
-        case PropertyId.tagSentRepresentingEmailAddress.rawValue:
+        case .tagSentRepresentingEmailAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "sentRepresentingEmailAddress")
-        case PropertyId.unknown0x5D0A.rawValue:
+        case .unknown0x5D0A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x5D0A")
-        case PropertyId.tagReceivedRepresentingSmtpAddress.rawValue:
+        case .tagReceivedRepresentingSmtpAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "receivedRepresentingSmtpAddress")
-        case PropertyId.tagSenderSearchKey.rawValue:
+        case .tagSenderSearchKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "senderSearchKey")
-        case PropertyId.tagReceivedRepresentingEntryId.rawValue:
+        case .tagReceivedRepresentingEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "receivedRepresentingEntryId")
-        case PropertyId.tagSenderSimpleDisplayName.rawValue:
+        case .tagSenderSimpleDisplayName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "senderSimpleDisplayName")
-        case PropertyId.unknown0x365A.rawValue:
+        case .unknown0x365A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x365A")
-        case PropertyId.tagCreatorEmailAddress.rawValue:
+        case .tagCreatorEmailAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "creatorEmailAddress")
-        case PropertyId.tagReceivedRepresentingName.rawValue:
+        case .tagReceivedRepresentingName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "receivedRepresentingName")
-        case PropertyId.unknown0x4034.rawValue:
+        case .unknown0x4034?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4034")
-        case PropertyId.PR_LAST_MODIFIER_SID.rawValue:
+        case .PR_LAST_MODIFIER_SID?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "lastModifierSid")
-        case PropertyId.tagMessageCodepage.rawValue:
+        case .tagMessageCodepage?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "messageCodepage")
-        case PropertyId.PR_MODIFIER_FLAG.rawValue:
+        case .PR_MODIFIER_FLAG?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "modifierFlag", hexString: true)
-        case PropertyId.tagReceivedByEntryId.rawValue:
+        case .tagReceivedByEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "receivedByEntryId")
-        case PstPropertyId.tagPstBodyPrefix.rawValue:
-            s += stringAssert(value: prop.value, accessor: accessor, name: "pstBodyPrefix")
-        case PropertyId.tagReceivedRepresentingEmailAddress.rawValue:
+        case .tagReceivedRepresentingEmailAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "receivedRepresentingEmailAddress")
-        case PropertyId.unknown0x0F0A.rawValue:
+        case .unknown0x0F0A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0F0A")
-        case PropertyId.tagReadReceiptRequested.rawValue:
+        case .tagReadReceiptRequested?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "readReceiptRequested")
-        case PropertyId.unknown0x120B.rawValue:
+        case .unknown0x120B?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x120B")
-        case PropertyId.tagReceivedByEmailAddress.rawValue:
+        case .tagReceivedByEmailAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "receivedByEmailAddress")
-        case PropertyId.unknown0x36FA.rawValue:
+        case .unknown0x36FA?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36FA")
-        case PropertyId.tagBody.rawValue:
+        case .tagBody?:
             if prop.value is String {
                 s += stringAssert(value: prop.value, accessor: accessor, name: "body")
             } else {
                 s += dataAssert(value: prop.value, accessor: accessor, name: "nameidBucketBase")
             }
-        case PropertyId.tagSentRepresentingSimpleDisplayName.rawValue:
+        case .tagSentRepresentingSimpleDisplayName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "sentRepresentingSimpleDisplayName")
-        case PropertyId.unknown0x0F03.rawValue:
+        case .unknown0x0F03?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0F03")
-        case PropertyId.unknown0x0ECD.rawValue:
+        case .unknown0x0ECD?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0ECD")
-        case PropertyId.unknown0x3663.rawValue:
+        case .unknown0x3663?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3663")
-        case PropertyId.tagPriority.rawValue:
+        case .tagPriority?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "priority", type: MessagePriority.self)
-        case PropertyId.tagSentRepresentingSearchKey.rawValue:
+        case .tagSentRepresentingSearchKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "sentRepresentingSearchKey")
-        case PropertyId.tagNativeBody.rawValue:
+        case .tagNativeBody?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "nativeBody", type: MessageNativeBody.self)
-        case PropertyId.tagSentRepresentingEntryId.rawValue:
+        case .tagSentRepresentingEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "sentRepresentingEntryId")
-        case PropertyId.tagInternetCodepage.rawValue:
+        case .tagInternetCodepage?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "internetCodepage")
-        case PropertyId.tagReceivedBySmtpAddress.rawValue:
+        case .tagReceivedBySmtpAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "receivedBySmtpAddress")
-        case PropertyId.unknown0x5D0B.rawValue:
+        case .unknown0x5D0B?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x5D0B")
-        case PropertyId.ptagRcvdRepresentingSimpleDispName.rawValue:
+        case .ptagRcvdRepresentingSimpleDispName?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "ptagRcvdRepresentingSimpleDispName")
-        case PropertyId.tagSendRichInfo.rawValue:
+        case .tagSendRichInfo?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "sendRichInfo")
-        case PropertyId.tagAddressType.rawValue:
+        case .tagAddressType?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "addressType")
-        case PropertyId.tagRecordKey.rawValue:
+        case .tagRecordKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "recordKey")
-        case PropertyId.tagRecipientEntryId.rawValue:
+        case .tagRecipientEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "recipientEntryId")
-        case PropertyId.tagRecipientFlags.rawValue:
+        case .tagRecipientFlags?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "recipientFlags", type: RecipientFlags.self)
-        case PropertyId.tagEntryId.rawValue:
+        case .tagEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "entryId")
-        case PropertyId.tagParentEntryId.rawValue:
+        case .tagParentEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "parentEntryId")
-        case PropertyId.tagStoreEntryId.rawValue:
+        case .tagStoreEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "storeEntryId")
-        case PropertyId.tagStoreRecordKey.rawValue:
+        case .tagStoreRecordKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "storeRecordKey")
-        case PropertyId.tagMappingSignature.rawValue:
+        case .tagMappingSignature?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "mappingSignature")
-        case PropertyId.tagStoreState.rawValue:
+        case .tagStoreState?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "storeState", type: StoreState.self)
-        case PropertyId.tagFolderType.rawValue:
+        case .tagFolderType?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "folderType", type: FolderType.self)
-        case PropertyId.tagTransmittableDisplayName.rawValue:
+        case .tagTransmittableDisplayName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "transmittableDisplayName")
-        case PropertyId.tagObjectType.rawValue:
+        case .tagObjectType?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "objectType", type: ObjectType.self)
-        case PropertyId.tagResponsibility.rawValue:
+        case .tagResponsibility?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "responsibility")
-        case PropertyId.tagRecipientType.rawValue:
+        case .tagRecipientType?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "recipientType", type: RecipientType.self)
-        case PropertyId.tagSmtpAddress.rawValue:
+        case .tagSmtpAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "smtpAddress")
-        case PropertyId.tagEmailAddress.rawValue:
+        case .tagEmailAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "emailAddress")
-        case PropertyId.tagMessageEditorFormat.rawValue:
+        case .tagMessageEditorFormat?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "messageEditorFormat", type: MessageEditorFormat.self)
-        case PropertyId.unknown0x0E4B.rawValue:
+        case .unknown0x0E4B?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0E4B")
-        case PropertyId.tagIconIndex.rawValue:
+        case .tagIconIndex?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "iconIndex", hexString: true)
-        case PropertyId.tagSentRepresentingEntryId.rawValue:
-            s += entryIdAssert(value: prop.value, accessor: accessor, name: "sentRepresentingEntryId")
-        case PropertyId.unknown0x5D0B.rawValue:
-            s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x5D0B")
-        case PropertyId.tagOriginatorDeliveryReportRequested.rawValue:
+        case .tagOriginatorDeliveryReportRequested?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "originatorDeliveryReportRequested")
-        case PropertyId.PR_CREATOR_FLAG.rawValue:
+        case .PR_CREATOR_FLAG?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "creatorFlag", hexString: true)
-        case PropertyId.tagDeleteAfterSubmit.rawValue:
+        case .tagDeleteAfterSubmit?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "deleteAfterSubmit")
-        case PropertyId.tagInternetMailOverrideFormat.rawValue:
+        case .tagInternetMailOverrideFormat?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "internetMailOverrideFormat", hexString: true)
-        case PropertyId.tagRead.rawValue:
+        case .tagRead?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "read")
-        case PropertyId.unknown0x7D0E.rawValue:
+        case .unknown0x7D0E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7D0E")
-        case PropertyId.PR_CREATOR_SID.rawValue:
+        case .PR_CREATOR_SID?:
             s += sidAssert(value: prop.value, accessor: accessor, name: "creatorSid")
-        case PropertyId.tagAlternateRecipientAllowed.rawValue:
+        case .tagAlternateRecipientAllowed?:
             if prop.value is Bool {
                 s += boolAssert(value: prop.value, accessor: accessor, name: "alternateRecipientAllowed")
             } else {
                 s += unknownAssert(value: prop.value, accessor: accessor, name: "tagNameidStreamGuid")
             }
-        case PropertyId.tagRecipientOrder.rawValue:
+        case .tagRecipientOrder?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "recipientOrder")
-        case PropertyId.tagRecipientTrackStatus.rawValue:
+        case .tagRecipientTrackStatus?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "recipientTrackStatus", type: ResponseStatus.self)
-        case PropertyId.tagRecipientDisplayName.rawValue:
+        case .tagRecipientDisplayName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "recipientDisplayName")
-        case PropertyId.tagSendInternetEncoding.rawValue:
+        case .tagSendInternetEncoding?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "sendInternetEncoding")
-        case PropertyId.tagRecipientResourceState.rawValue:
+        case .tagRecipientResourceState?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "recipientResourceState", hexString: true)
-        case PropertyId.tagSubjectPrefix.rawValue:
+        case .tagSubjectPrefix?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "subjectPrefix")
-        case PropertyId.tagStoreSupportMask.rawValue:
+        case .tagStoreSupportMask?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "storeSupportMask", type: StoreSupportMask.self)
-        case PropertyId.tagAccessLevel.rawValue:
+        case .tagAccessLevel?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "accessLevel", type: MessageAccessLevel.self)
-        case PropertyId.tagHasAttachments.rawValue:
+        case .tagHasAttachments?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "hasAttachments")
-        case PropertyId.unknown0x3677.rawValue:
+        case .unknown0x3677?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3677")
-        case PropertyId.unknown0x0086.rawValue:
+        case .unknown0x0086?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0086")
-        case PropertyId.tagNormalizedSubject.rawValue:
+        case .tagNormalizedSubject?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "normalizedSubject")
-        case PropertyId.tagRtfInSync.rawValue:
+        case .tagRtfInSync?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "rtfInSync")
-        case PropertyId.tagAccess.rawValue:
+        case .tagAccess?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "access", type: MessageAccess.self)
-        case PropertyId.tagInReplyToId.rawValue:
+        case .tagInReplyToId?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "inReplyToId")
-        case PropertyId.tagInternetReferences.rawValue:
+        case .tagInternetReferences?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "internetReferences")
-        case PropertyId.tagRtfCompressed.rawValue:
+        case .tagRtfCompressed?:
             s += optionalAssert(value: prop.value, accessor: accessor, name: "rtfCompressed")
-        case PropertyId.tagRowid.rawValue:
+        case .tagRowid?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "rowid")
-        case PropertyId.tagInstanceKey.rawValue:
+        case .tagInstanceKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "instanceKey")
-        case PropertyId.tagAttachDataBinary.rawValue:
+        case .tagAttachDataBinary?:
             s += optionalAssert(value: prop.value, accessor: accessor, name: "attachDataBinary")
-        case PropertyId.tagAttachMethod.rawValue:
+        case .tagAttachMethod?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "attachMethod", type: AttachMethod.self)
-        case PropertyId.tagAttachLongFilename.rawValue:
+        case .tagAttachLongFilename?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachLongFilename")
-        case PropertyId.tagAttachLongPathname.rawValue:
+        case .tagAttachLongPathname?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachLongPathname")
-        case PropertyId.tagAttachExtension.rawValue:
+        case .tagAttachExtension?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachExtension")
-        case PropertyId.tagAttachFilename.rawValue:
+        case .tagAttachFilename?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachFilename")
-        case PropertyId.tagAttachMimeTag.rawValue:
+        case .tagAttachMimeTag?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachMimeTag")
-        case PropertyId.tagAttachNumber.rawValue:
+        case .tagAttachNumber?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "attachNumber")
-        case PropertyId.tagLanguage.rawValue:
+        case .tagLanguage?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "language")
-        case PropertyId.unknown0x371D.rawValue:
+        case .unknown0x371D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x371D")
-        case PropertyId.tagRenderingPosition.rawValue:
+        case .tagRenderingPosition?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "renderingPosition")
-        case PropertyId.tagAttachContentId.rawValue:
+        case .tagAttachContentId?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachContentId")
-        case PropertyId.unknown0x680E.rawValue:
+        case .unknown0x680E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x680E")
-        case PropertyId.unknown0x680D.rawValue:
+        case .unknown0x680D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x680D")
-        case PropertyId.unknown0x1092.rawValue:
+        case .unknown0x1092?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x1092")
-        case PropertyId.tagOriginalMessageId.rawValue:
+        case .tagOriginalMessageId?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "originalMessageId")
-        case PropertyId.tagReportOriginalSender.rawValue:
+        case .tagReportOriginalSender?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagReportOriginalSender")
-        case PropertyId.tagAttachTag.rawValue:
+        case .tagAttachTag?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "attachTag")
-        case PropertyId.tagAttachMimeSequence.rawValue:
+        case .tagAttachMimeSequence?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagAttachMimeSequence")
-        case PropertyId.tagAttachmentLinkId.rawValue:
+        case .tagAttachmentLinkId?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "attachmentLinkId")
-        case PropertyId.tagAttachFlags.rawValue:
+        case .tagAttachFlags?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "attachFlags", type: AttachFlags.self)
-        case PropertyId.tagExceptionStartTime.rawValue:
+        case .tagExceptionStartTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "exceptionStartTime")
-        case PropertyId.tagExceptionEndTime.rawValue:
+        case .tagExceptionEndTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "exceptionEndTime")
-        case PropertyId.tagExceptionReplaceTime.rawValue:
+        case .tagExceptionReplaceTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "attachmentExceptionReplaceTime")
-        case PropertyId.tagAttachSize.rawValue:
+        case .tagAttachSize?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "attachSize")
-        case PropertyId.tagAttachmentFlags.rawValue:
+        case .tagAttachmentFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "attachmentFlags", hexString: true)
-        case PropertyId.tagAttachEncoding.rawValue:
+        case .tagAttachEncoding?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "attachEncoding")
-        case PropertyId.tagCreatorEntryId.rawValue:
+        case .tagCreatorEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "creatorEntryId")
-        case PropertyId.tagCreatorName.rawValue:
+        case .tagCreatorName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "creatorName")
-        case PropertyId.tagMimeSkeleton.rawValue:
+        case .tagMimeSkeleton?:
             s += optionalAssert(value: prop.value, accessor: accessor, name: "mimeSkeleton")
-        case PropertyId.tagAttachmentHidden.rawValue:
+        case .tagAttachmentHidden?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "attachmentHidden")
-        case PropertyId.tagAttachmentContactPhoto.rawValue:
+        case .tagAttachmentContactPhoto?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "attachmentContactPhoto")
-        case PropertyId.tagAttachRendering.rawValue:
+        case .tagAttachRendering?:
             s += optionalAssert(value: prop.value, accessor: accessor, name: "attachRendering")
-        case PropertyId.tagSentRepresentingFlags.rawValue:
+        case .tagSentRepresentingFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "sentRepresentingFlags", hexString: true)
-        case PropertyId.tagSenderFlags.rawValue:
+        case .tagSenderFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "senderFlags", hexString: true)
-        case PropertyId.tagReceivedByFlags.rawValue:
+        case .tagReceivedByFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "receivedByFlags", hexString: true)
-        case PropertyId.tagTargetEntryId.rawValue:
+        case .tagTargetEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "targetEntryId")
-        case PropertyId.tagReceivedRepresentingFlags.rawValue:
+        case .tagReceivedRepresentingFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "receivedRepresentingFlags", hexString: true)
-        case PropertyId.tagTnefCorrelationKey.rawValue:
+        case .tagTnefCorrelationKey?:
             s += optionalAssert(value: prop.value, accessor: accessor, name: "tnefCorrelationKey")
-        case PropertyId.ptagRecipientSipUri.rawValue:
+        case .ptagRecipientSipUri?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "ptagRecipientSipUri")
-        case PropertyId.tagTrustSender.rawValue:
+        case .tagTrustSender?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "trustSender")
-        case PropertyId.tagOwnerAppointmentId.rawValue:
+        case .tagOwnerAppointmentId?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ownerAppointmentId")
-        case PropertyId.tagRecipientReassignmentProhibited.rawValue:
+        case .tagRecipientReassignmentProhibited?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "recipientReassignmentProhibited")
-        case PropertyId.tagOriginalSensitivity.rawValue:
+        case .tagOriginalSensitivity?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "originalSensitivity", type: MessageSensitivity.self)
-        case PropertyId.tagReplyRequested.rawValue:
+        case .tagReplyRequested?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "replyRequested")
-        case PropertyId.tagOriginalAuthorName.rawValue:
+        case .tagOriginalAuthorName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "originalAuthorName")
-        case PropertyId.tagResponseRequested.rawValue:
+        case .tagResponseRequested?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "responseRequested")
-        case PropertyId.tagSendingSmtpAddress.rawValue:
+        case .tagSendingSmtpAddress?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagSendingSmtpAddress")
-        case PropertyId.PR_RECIPIENT_TRACKSTATUS_RESPONSE.rawValue:
+        case .PR_RECIPIENT_TRACKSTATUS_RESPONSE?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_RECIPIENT_TRACKSTATUS_RESPONSE")
-        case PropertyId.PR_RECIPIENT_TRACKSTATUS_RECALL.rawValue:
+        case .PR_RECIPIENT_TRACKSTATUS_RECALL?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_RECIPIENT_TRACKSTATUS_RECALL")
-        case PropertyId.tagAccount.rawValue:
+        case .tagAccount?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "account")
-        case PropertyId.tagDisplayTypeEx.rawValue:
+        case .tagDisplayTypeEx?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "displayTypeEx", type: DisplayTypeEx.self)
-        case PropertyId.tagAbProviders.rawValue:
+        case .tagAbProviders?:
             s += multipleGuidAssert(value: prop.value, accessor: accessor, name: "abProviders")
-        case PropertyId.PR_RECIPIENT_TRACKSTATUS_DELIVERY.rawValue:
+        case .PR_RECIPIENT_TRACKSTATUS_DELIVERY?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_RECIPIENT_TRACKSTATUS_DELIVERY")
-        case PropertyId.PR_RECIPIENT_TRACKSTATUS_READ.rawValue:
+        case .PR_RECIPIENT_TRACKSTATUS_READ?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_RECIPIENT_TRACKSTATUS_READ")
-        case PropertyId.PR_SENT_REPRESENTING_SID.rawValue:
+        case .PR_SENT_REPRESENTING_SID?:
             s += sidAssert(value: prop.value, accessor: accessor, name: "sentRepresentingSid")
-        case PropertyId.unknown0x1207.rawValue:
+        case .unknown0x1207?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x1207")
-        case PropertyId.unknown0x3645.rawValue:
+        case .unknown0x3645?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3645")
-        case PropertyId.unknown0x6200.rawValue:
+        case .unknown0x6200?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6200")
-        case PropertyId.unknown0x6827.rawValue:
+        case .unknown0x6827?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6827")
-        case PropertyId.PR_SENDER_SID.rawValue:
+        case .PR_SENDER_SID?:
             s += sidAssert(value: prop.value, accessor: accessor, name: "senderSid")
-        case PropertyId.unknown0x6201.rawValue:
+        case .unknown0x6201?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6201")
-        case PropertyId.tagReplyRecipientNames.rawValue:
+        case .tagReplyRecipientNames?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "replyRecipientNames")
-        case PropertyId.tagReplyRecipientEntries.rawValue:
+        case .tagReplyRecipientEntries?:
             s += flatEntryListAssert(value: prop.value, accessor: accessor, name: "replyRecipientEntries")
-        case PropertyId.tagProviderSubmitTime.rawValue:
+        case .tagProviderSubmitTime?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagProviderSubmitTime")
-        case PropertyId.tagNextSendAcct.rawValue:
+        case .tagNextSendAcct?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "nextSendAcct")
-        case PropertyId.unknown0x0C25.rawValue:
+        case .unknown0x0C25?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0C25")
-        case PropertyId.unknown0x0C24.rawValue:
+        case .unknown0x0C24?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0C24")
-        case PropertyId.tagAddressBookDisplayNamePrintableOrTag7BitDisplayName.rawValue:
+        case .tagAddressBookDisplayNamePrintableOrTag7BitDisplayName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "addressBookDisplayNamePrintable")
-        case PropertyId.tagPrimarySendAccount.rawValue:
+        case .tagPrimarySendAccount?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "primarySendAccount")
-        case PropertyId.tagSentMailEntryId.rawValue:
+        case .tagSentMailEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "sentMailEntryId")
-        case PropertyId.tagStoreUnicodeMask.rawValue:
+        case .tagStoreUnicodeMask?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagStoreUnicodeMask")
-        case PropertyId.tagHasDeferredActionMessages.rawValue:
+        case .tagHasDeferredActionMessages?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "hasDeferredActionMessages")
-        case PropertyId.unknown0x0E9D.rawValue:
+        case .unknown0x0E9D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0E9D")
-        case PropertyId.tagInitialDetailsPane.rawValue:
+        case .tagInitialDetailsPane?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "initialDetailsPane")
-        case PropertyId.tagToDoItemFlags.rawValue:
+        case .tagToDoItemFlags?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "toDoItemFlags", type: ToDoItemFlags.self)
-        case PropertyId.tagFlagStatus.rawValue:
+        case .tagFlagStatus?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "flagStatus", type: FlagStatus.self)
-        case PropertyId.tagReportTag.rawValue:
+        case .tagReportTag?:
             s += reportTagAssert(value: prop.value, accessor: accessor, name: "reportTag")
-        case PropertyId.tagReportDispositionToNames.rawValue:
+        case .tagReportDispositionToNames?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagReportDispositionToNames")
-        case PropertyId.tagReadReceiptEntryId.rawValue:
+        case .tagReadReceiptEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "readReceiptEntryId")
-        case PropertyId.tagReportDispositionToEmailAddresses.rawValue:
+        case .tagReportDispositionToEmailAddresses?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagReportDispositionToEmailAddresses")
-        case PropertyId.tagSubmitFlags.rawValue:
+        case .tagSubmitFlags?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "submitFlags", type: SubmitFlags.self)
-        case PropertyId.tagFollowupIcon.rawValue:
+        case .tagFollowupIcon?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "followupIcon", type: FollowupIcon.self)
-        case PropertyId.tagAttachPayloadClass.rawValue:
+        case .tagAttachPayloadClass?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachPayloadClass")
-        case PropertyId.tagProcessed.rawValue:
+        case .tagProcessed?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "processed")
-        case PropertyId.tagAttachPayloadProviderGuidString.rawValue:
+        case .tagAttachPayloadProviderGuidString?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachPayloadProviderGuidString")
-        case PropertyId.tagLastVerbExecutionTime.rawValue:
+        case .tagLastVerbExecutionTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "lastVerbExecutionTime")
-        case PropertyId.tagLastVerbExecuted.rawValue:
+        case .tagLastVerbExecuted?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "lastVerbExecuted")
-        case PropertyId.tagHomeAddressCity.rawValue:
+        case .tagHomeAddressCity?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "homeAddressCity")
-        case PropertyId.tagLocation.rawValue:
+        case .tagLocation?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "location")
-        case PropertyId.tagMiddleName.rawValue:
+        case .tagMiddleName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "middleName")
-        case PropertyId.tagBusinessFaxNumber.rawValue:
+        case .tagBusinessFaxNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "businessFaxNumber")
-        case PropertyId.tagKeyword.rawValue:
+        case .tagKeyword?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "keyword")
-        case PropertyId.tagGeneration.rawValue:
+        case .tagGeneration?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "generation")
-        case PropertyId.tagGivenName.rawValue:
+        case .tagGivenName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "givenName")
-        case PropertyId.tagHomeTelephoneNumber.rawValue:
+        case .tagHomeTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "homeTelephoneNumber")
-        case PropertyId.tagHomeAddressStreet.rawValue:
+        case .tagHomeAddressStreet?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "homeAddressStreet")
-        case PropertyId.tagCountry.rawValue:
+        case .tagCountry?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "country")
-        case PropertyId.tagMobileTelephoneNumber.rawValue:
+        case .tagMobileTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "mobileTelephoneNumber")
-        case PropertyId.tagWeddingAnniversary.rawValue:
+        case .tagWeddingAnniversary?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "weddingAnniversary")
-        case PropertyId.tagDisplayNamePrefix.rawValue:
+        case .tagDisplayNamePrefix?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "displayNamePrefix")
-        case PropertyId.tagAssistant.rawValue:
+        case .tagAssistant?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "assistant")
-        case PropertyId.tagHomeAddressStateOrProvince.rawValue:
+        case .tagHomeAddressStateOrProvince?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "homeAddressStateOrProvince")
-        case PropertyId.tagManagerName.rawValue:
+        case .tagManagerName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "managerName")
-        case PropertyId.tagBusinessTelephoneNumber.rawValue:
+        case .tagBusinessTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "businessTelephoneNumber")
-        case PropertyId.tagDepartmentName.rawValue:
+        case .tagDepartmentName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "departmentName")
-        case PropertyId.tagStreetAddress.rawValue:
+        case .tagStreetAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "streetAddress")
-        case PropertyId.tagTitle.rawValue:
+        case .tagTitle?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "title")
-        case PropertyId.tagSpouseName.rawValue:
+        case .tagSpouseName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "spouseName")
-        case PropertyId.tagSurname.rawValue:
+        case .tagSurname?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "surname")
-        case PropertyId.tagProfession.rawValue:
+        case .tagProfession?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "profession")
-        case PropertyId.tagPostalCode.rawValue:
+        case .tagPostalCode?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "postalCode")
-        case PropertyId.tagLocality.rawValue:
+        case .tagLocality?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "locality")
-        case PropertyId.tagInitials.rawValue:
+        case .tagInitials?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "initials")
-        case PropertyId.tagHomeAddressCountry.rawValue:
+        case .tagHomeAddressCountry?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "homeAddressCountry")
-        case PropertyId.tagPostalAddress.rawValue:
+        case .tagPostalAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "postalAddress")
-        case PropertyId.tagOfficeLocation.rawValue:
+        case .tagOfficeLocation?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "officeLocation")
-        case PropertyId.tagCompanyName.rawValue:
+        case .tagCompanyName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "companyName")
-        case PropertyId.tagNickname.rawValue:
+        case .tagNickname?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "nickname")
-        case PropertyId.tagStateOrProvince.rawValue:
+        case .tagStateOrProvince?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "stateOrProvince")
-        case PropertyId.tagBirthday.rawValue:
+        case .tagBirthday?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "birthday")
-        case PropertyId.tagHomeAddressPostalCode.rawValue:
+        case .tagHomeAddressPostalCode?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "homeAddressPostalCode")
-        case PropertyId.tagStartDate.rawValue:
+        case .tagStartDate?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "startDate")
-        case PropertyId.tagEndDate.rawValue:
+        case .tagEndDate?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "endDate")
-        case PropertyId.PR_DOTSTUFF_STATE_OR_PR_NICK_NAME_W.rawValue:
+        case .PR_DOTSTUFF_STATE_OR_PR_NICK_NAME_W?:
             if prop.value is String {
                 s += stringAssert(value: prop.value, accessor: accessor, name: "nickName")
             } else {
                 s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_DOTSTUFF_STATE_OR_PR_NICK_NAME_W")
             }
-        case PropertyId.unknown0x3D16.rawValue:
+        case .unknown0x3D16?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3D16")
-        case PropertyId.unknown0x36F8.rawValue:
+        case .unknown0x36F8?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36F8")
-        case PropertyId.unknown0x3D15.rawValue:
+        case .unknown0x3D15?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3D15")
-        case PropertyId.unknown0x36F7.rawValue:
+        case .unknown0x36F7?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36F7")
-        case PropertyId.PR_ATTACHMENT_X400_PARAMETERS.rawValue:
+        case .PR_ATTACHMENT_X400_PARAMETERS?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_ATTACHMENT_X400_PARAMETERS")
-        case PropertyId.unknown0x3A76.rawValue:
+        case .unknown0x3A76?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3A76")
-        case PropertyId.unknown0x3A7B.rawValue:
+        case .unknown0x3A7B?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3A7B")
-        case PropertyId.tagFlagCompleteTime.rawValue:
+        case .tagFlagCompleteTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "flagCompleteTime")
-        case PropertyId.unknown0x34C8.rawValue:
+        case .unknown0x34C8?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x34C8")
-        case PropertyId.unknown0x3D14.rawValue:
+        case .unknown0x3D14?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3D14")
-        case PropertyId.unknown0x6873.rawValue:
+        case .unknown0x6873?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6873")
-        case PropertyId.unknown0x36F4.rawValue:
+        case .unknown0x36F4?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36F4")
-        case PropertyId.PR_FOLDER_XVIEWINFO_E.rawValue:
+        case .PR_FOLDER_XVIEWINFO_E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_FOLDER_XVIEWINFO_E")
-        case PropertyId.tagIpmContactEntryId.rawValue:
+        case .tagIpmContactEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "ipmContactEntryId")
-        case PropertyId.tagIpmAppointmentEntryId.rawValue:
+        case .tagIpmAppointmentEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "ipmAppointmentEntryId")
-        case PropertyId.tagIpmJournalEntryId.rawValue:
+        case .tagIpmJournalEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "ipmJournalEntryId")
-        case PropertyId.tagIpmTaskEntryId.rawValue:
+        case .tagIpmTaskEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "ipmTaskEntryId")
-        case PropertyId.tagRemindersOnlineEntryId.rawValue:
+        case .tagRemindersOnlineEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "remindersOnlineEntryId")
-        case PropertyId.tagIpmNoteEntryId.rawValue:
+        case .tagIpmNoteEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "ipmNoteEntryId")
-        case PropertyId.tagFreeBusyEntryIds.rawValue:
+        case .tagFreeBusyEntryIds?:
             s += freeBusyEntryIdsAssert(value: prop.value, accessor: accessor, name: "freeBusyEntryIds")
-        case PropertyId.tagReplChangenum.rawValue:
+        case .tagReplChangenum?:
             s += int64Assert(value: prop.value, accessor: accessor, name: "replChangenum")
-        case PropertyId.tagFreeBusyCountMonths.rawValue:
+        case .tagFreeBusyCountMonths?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "freeBusyCountMonths")
-        case PropertyId.tagReplItemid.rawValue:
+        case .tagReplItemid?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "replItemId")
-        case PropertyId.tagReplVersionHistory.rawValue:
+        case .tagReplVersionHistory?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "replVersionHistory")
-        case PropertyId.tagScheduleInfoAppointmentTombstone.rawValue:
+        case .tagScheduleInfoAppointmentTombstone?:
             s += scheduleInfoAppointmentTombstoneAssert(value: prop.value, accessor: accessor, name: "scheduleInfoAppointmentTombstone")
-        case PropertyId.tagExtendedFolderFlags.rawValue:
+        case .tagExtendedFolderFlags?:
             s += extendedFolderFlagsAssert(value: prop.value, accessor: accessor, name: "extendedFolderFlags")
-        case PropertyId.tagBusinessHomePage.rawValue:
+        case .tagBusinessHomePage?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "businessHomePage")
-        case PropertyId.PR_FOLDER_VIEWLIST.rawValue:
+        case .PR_FOLDER_VIEWLIST?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_FOLDER_VIEWLIST")
-        case PropertyId.PR_ORG_EMAIL_ADDR.rawValue:
+        case .PR_ORG_EMAIL_ADDR?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_ORG_EMAIL_ADDR")
-        case PropertyId.tagContactAddressBookFolderEntryId.rawValue:
+        case .tagContactAddressBookFolderEntryId?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagContactAddressBookFolderEntryId")
-        case PropertyId.PR_PROFILE_CONNECT_FLAGS.rawValue:
+        case .PR_PROFILE_CONNECT_FLAGS?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_PROFILE_CONNECT_FLAGS")
-        case PropertyId.tagReplFlags.rawValue:
+        case .tagReplFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "replFlags")
-        case PropertyId.tagRecipientNumber.rawValue:
+        case .tagRecipientNumber?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "recipientNumber")
-        case PropertyId.unknown0x815A.rawValue:
+        case .unknown0x815A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x815A")
-        case PropertyId.unknown0x815B.rawValue:
+        case .unknown0x815B?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x815B")
-        case PropertyId.unknown0x815C.rawValue:
+        case .unknown0x815C?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x815C")
-        case PropertyId.unknown0x815E.rawValue:
+        case .unknown0x815E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x815E")
-        case PropertyId.unknown0x815F.rawValue:
+        case .unknown0x815F?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x815F")
-        case PropertyId.unknown0x80B6.rawValue:
+        case .unknown0x80B6?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80B6")
-        case PropertyId.unknown0x8167.rawValue:
+        case .unknown0x8167?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8167")
-        case PropertyId.unknown0x816C.rawValue:
+        case .unknown0x816C?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x816C")
-        case PropertyId.unknown0x816F.rawValue:
+        case .unknown0x816F?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x816F")
-        case PropertyId.unknown0x80BC.rawValue:
+        case .unknown0x80BC?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80BC")
-        case PropertyId.unknown0x817A.rawValue:
+        case .unknown0x817A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x817A")
-        case PropertyId.unknown0x815D.rawValue:
+        case .unknown0x815D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x815D")
-        case PropertyId.unknown0x8157.rawValue:
+        case .unknown0x8157?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8157")
-        case PropertyId.unknown0x80F3.rawValue:
+        case .unknown0x80F3?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80F3")
-        case PropertyId.unknown0x816D.rawValue:
+        case .unknown0x816D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x816D")
-        case PropertyId.unknown0x80B9.rawValue:
+        case .unknown0x80B9?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80B9")
-        case PropertyId.unknown0x80B4.rawValue:
+        case .unknown0x80B4?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80B4")
-        case PropertyId.unknown0x8101.rawValue:
+        case .unknown0x8101?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8101")
-        case PropertyId.unknown0x8171.rawValue:
+        case .unknown0x8171?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8171")
-        case PropertyId.unknown0x80B7.rawValue:
+        case .unknown0x80B7?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80B7")
-        case PropertyId.unknown0x80B5.rawValue:
+        case .unknown0x80B5?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80B5")
-        case PropertyId.unknown0x817B.rawValue:
+        case .unknown0x817B?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x817B")
-        case PropertyId.unknown0x810E.rawValue:
+        case .unknown0x810E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x810E")
-        case PropertyId.unknown0x8116.rawValue:
+        case .unknown0x8116?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8116")
-        case PropertyId.unknown0x8131.rawValue:
+        case .unknown0x8131?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8131")
-        case PropertyId.unknown0x810C.rawValue:
+        case .unknown0x810C?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x810C")
-        case PropertyId.unknown0x8122.rawValue:
+        case .unknown0x8122?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8122")
-        case PropertyId.unknown0x80F1.rawValue:
+        case .unknown0x80F1?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80F1")
-        case PropertyId.unknown0x810D.rawValue:
+        case .unknown0x810D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x810D")
-        case PropertyId.unknown0x810F.rawValue:
+        case .unknown0x810F?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x810F")
-        case PropertyId.unknown0x8138.rawValue:
+        case .unknown0x8138?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8138")
-        case PropertyId.unknown0x813F.rawValue:
+        case .unknown0x813F?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x813F")
-        case PropertyId.unknown0x8110.rawValue:
+        case .unknown0x8110?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8110")
-        case PropertyId.unknown0x8127.rawValue:
+        case .unknown0x8127?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8127")
-        case PropertyId.unknown0x8125.rawValue:
+        case .unknown0x8125?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8125")
-        case PropertyId.unknown0x80DF.rawValue:
+        case .unknown0x80DF?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80DF")
-        case PropertyId.unknown0x80B1.rawValue:
+        case .unknown0x80B1?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80B1")
-        case PropertyId.unknown0x80B0.rawValue:
+        case .unknown0x80B0?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80B0")
-        case PropertyId.unknown0x80FB.rawValue:
+        case .unknown0x80FB?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80FB")
-        case PropertyId.unknown0x80D2.rawValue:
+        case .unknown0x80D2?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80D2")
-        case PropertyId.unknown0x80DE.rawValue:
+        case .unknown0x80DE?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80DE")
-        case PropertyId.unknown0x7202.rawValue:
+        case .unknown0x7202?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7202")
-        case PropertyId.unknown0x7206.rawValue:
+        case .unknown0x7206?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7206")
-        case PropertyId.unknown0x7203.rawValue:
+        case .unknown0x7203?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7203")
-        case PropertyId.unknown0x7201.rawValue:
+        case .unknown0x7201?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x7201")
-        case PropertyId.tagStoreProvider.rawValue:
+        case .tagStoreProvider?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagStoreProvider")
-        case PropertyId.unknown0x80A9.rawValue:
+        case .unknown0x80A9?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80A9")
-        case PropertyId.unknown0x80A8.rawValue:
+        case .unknown0x80A8?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80A8")
-        case PropertyId.unknown0x80A7.rawValue:
+        case .unknown0x80A7?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x80A7")
-        case PropertyId.tagOriginalDisplayTo.rawValue:
+        case .tagOriginalDisplayTo?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "originalDisplayTo")
-        case PropertyId.tagOriginalDisplayCc.rawValue:
+        case .tagOriginalDisplayCc?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "originalDisplayCc")
-        case PropertyId.tagOriginalDisplayBcc.rawValue:
+        case .tagOriginalDisplayBcc?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "originalDisplayBcc")
-        case PropertyId.tagAttachPathname.rawValue:
+        case .tagAttachPathname?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachPathname")
-        case PropertyId.tagPrimaryTelephoneNumber.rawValue:
+        case .tagPrimaryTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "primaryTelephoneNumber")
-        case PropertyId.tagGender.rawValue:
+        case .tagGender?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "gender", type: Gender.self)
-        case PropertyId.tagPersonalHomePage.rawValue:
+        case .tagPersonalHomePage?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "personalHomePage")
-        case PropertyId.tagMessageSubmissionId.rawValue:
+        case .tagMessageSubmissionId?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "submissionId")
-        case PropertyId.unknown0x3015.rawValue:
+        case .unknown0x3015?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3015")
-        case PropertyId.unknown0x6A1D.rawValue:
+        case .unknown0x6A1D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6A1D")
-        case PropertyId.unknown0x6A17.rawValue:
+        case .unknown0x6A17?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6A17")
-        case PropertyId.unknown0x6A19.rawValue:
+        case .unknown0x6A19?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6A19")
-        case PropertyId.unknown0x6A18.rawValue:
+        case .unknown0x6A18?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6A18")
-        case PropertyId.unknown0x6A15.rawValue:
+        case .unknown0x6A15?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6A15")
-        case PropertyId.unknown0x6A16.rawValue:
+        case .unknown0x6A16?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6A16")
-        case PropertyId.unknown0x6A1A.rawValue:
+        case .unknown0x6A1A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6A1A")
-        case PropertyId.unknown0x6915.rawValue:
+        case .unknown0x6915?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6915")
-        case PropertyId.unknown0x6912.rawValue:
+        case .unknown0x6912?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6912")
-        case PropertyId.tagOtherAddressPostalCode.rawValue:
+        case .tagOtherAddressPostalCode?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "otherAddressPostalCode")
-        case PropertyId.tagCustomerId.rawValue:
+        case .tagCustomerId?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "customerId")
-        case PropertyId.tagPagerTelephoneNumber.rawValue:
+        case .tagPagerTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "pagerTelephoneNumber")
-        case PropertyId.tagGovernmentIdNumber.rawValue:
+        case .tagGovernmentIdNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "governmentIdNumber")
-        case PropertyId.tagOtherAddressStateOrProvince.rawValue:
+        case .tagOtherAddressStateOrProvince?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "otherAddressStateOrProvince")
-        case PropertyId.tagAssistantTelephoneNumber.rawValue:
+        case .tagAssistantTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "assistantTelephoneNumber")
-        case PropertyId.tagOtherAddressCountry.rawValue:
+        case .tagOtherAddressCountry?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "otherAddressCountry")
-        case PropertyId.tagOtherAddressCity.rawValue:
+        case .tagOtherAddressCity?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "otherAddressCity")
-        case PropertyId.tagCarTelephoneNumber.rawValue:
+        case .tagCarTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "carTelephoneNumber")
-        case PropertyId.tagRadioTelephoneNumber.rawValue:
+        case .tagRadioTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "radioTelephoneNumber")
-        case PropertyId.tagHome2TelephoneNumberOrTagHome2TelephoneNumbers.rawValue:
+        case .tagHome2TelephoneNumberOrTagHome2TelephoneNumbers?:
             if prop.value is [String] {
                 s += multipleStringAssert(value: prop.value, accessor: accessor, name: "home2TelephoneNumbers")
             } else {
                 s += stringAssert(value: prop.value, accessor: accessor, name: "home2TelephoneNumber")
             }
-        case PropertyId.tagBusiness2TelephoneNumberOrTagBusiness2TelephoneNumbers.rawValue:
+        case .tagBusiness2TelephoneNumberOrTagBusiness2TelephoneNumbers?:
             if prop.value is [String] {
                 s += multipleStringAssert(value: prop.value, accessor: accessor, name: "business2TelephoneNumbers")
             } else {
                 s += stringAssert(value: prop.value, accessor: accessor, name: "business2TelephoneNumber")
             }
-        case PropertyId.tagOtherAddressStreet.rawValue:
+        case .tagOtherAddressStreet?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "otherAddressStreet")
-        case PropertyId.tagCompanyMainTelephoneNumber.rawValue:
+        case .tagCompanyMainTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "companyMainTelephoneNumber")
-        case PropertyId.tagHomeFaxNumber.rawValue:
+        case .tagHomeFaxNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "homeFaxNumber")
-        case PropertyId.unknown0x6B20.rawValue:
+        case .unknown0x6B20?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6B20")
-        case PropertyId.unknown0x6B21.rawValue:
+        case .unknown0x6B21?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6B21")
-        case PropertyId.tagInternetOrganization.rawValue:
+        case .tagInternetOrganization?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "internetOrganization")
-        case PropertyId.tagListUnsubscribe.rawValue:
+        case .tagListUnsubscribe?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "listUnsubscribe")
-        case PropertyId.unknown0x68AC.rawValue:
+        case .unknown0x68AC?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x68AC")
-        case PropertyId.unknown0x68C8.rawValue:
+        case .unknown0x68C8?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x68C8")
-        case PropertyId.unknown0x68AD.rawValue:
+        case .unknown0x68AD?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x68AD")
-        case PropertyId.unknown0x68CE.rawValue:
+        case .unknown0x68CE?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x68CE")
-        case PropertyId.tagDefaultViewEntryId.rawValue:
+        case .tagDefaultViewEntryId?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagDefaultViewEntryId")
-        case PropertyId.unknown0x68B1.rawValue:
+        case .unknown0x68B1?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x68B1")
-        case PropertyId.unknown0x688C.rawValue:
+        case .unknown0x688C?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x688C")
-        case PropertyId.unknown0x6814.rawValue:
+        case .unknown0x6814?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6814")
-        case PropertyId.tagBlockStatus.rawValue:
+        case .tagBlockStatus?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "blockStatus")
-        case PropertyId.tagOfflineAddressBookTruncatedPropertiesOrTagVoiceMessageAttachmentOrder.rawValue:
+        case .tagOfflineAddressBookTruncatedPropertiesOrTagVoiceMessageAttachmentOrder?:
             if prop.value is [UInt32] {
                 s += multipleUInt32Assert(value: prop.value, accessor: accessor, name: "offlineAddressBookTruncatedProperties")
             } else if prop.value is String {
@@ -3400,7 +3394,7 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             } else {
                 s += "XCTAssertNil(\(accessor).offlineAddressBookTruncatedProperties)\n"
             }
-        case PropertyId.tagScheduleInfoFreeBusyBusyOrTagWlinkAddressBookEID.rawValue:
+        case .tagScheduleInfoFreeBusyBusyOrTagWlinkAddressBookEID?:
             if prop.value is [Data] {
                 s += multipleDataAssert(value: prop.value, accessor: accessor, name: "scheduleInfoFreeBusyBusy")
             } else if prop.value is Data {
@@ -3408,461 +3402,462 @@ public func propertiesTestString(accessor: String, properties: [UInt16: Any?], n
             } else {
                 s += "XCTAssertNil(\(accessor).scheduleInfoFreeBusyBusy)\n"
             }
-        case PropertyId.unknown0x68A1.rawValue:
+        case .unknown0x68A1?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x68A1")
-        case PropertyId.unknown0x68C7.rawValue:
+        case .unknown0x68C7?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x68C7")
-        case PropertyId.unknown0x689E.rawValue:
+        case .unknown0x689E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x689E")
-        case PropertyId.tagAttachContentLocation.rawValue:
+        case .tagAttachContentLocation?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "attachContentLocation")
-        case PropertyId.tagConversationKey.rawValue:
+        case .tagConversationKey?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagConversationKey")
-        case PropertyId.tagRtfSyncBodyCrc.rawValue:
+        case .tagRtfSyncBodyCrc?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "rtfSyncBodyCrc", hexString: true)
-        case PropertyId.tagRtfSyncBodyCount.rawValue:
+        case .tagRtfSyncBodyCount?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "rtfSyncBodyCount", hexString: true)
-        case PropertyId.tagRtfSyncBodyTag.rawValue:
+        case .tagRtfSyncBodyTag?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "rtfSyncBodyTag")
-        case PropertyId.tagRtfSyncTrailingCount.rawValue:
+        case .tagRtfSyncTrailingCount?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "rtfSyncTrailingCount", hexString: true)
-        case PropertyId.tagRtfSyncPrefixCount.rawValue:
+        case .tagRtfSyncPrefixCount?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "rtfSyncPrefixCount", hexString: true)
-        case PropertyId.tagFolderWebViewInfo.rawValue:
+        case .tagFolderWebViewInfo?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagFolderWebViewInfo")
-        case PropertyId.tagRedirectionHistory.rawValue:
+        case .tagRedirectionHistory?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagRedirectionHistory")
-        case PropertyId.tagListHelp.rawValue:
+        case .tagListHelp?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "listHelp")
-        case PropertyId.tagListSubscribe.rawValue:
+        case .tagListSubscribe?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "listSubscribe")
-        case PropertyId.tagContentFilterSpamConfidenceLevel.rawValue:
+        case .tagContentFilterSpamConfidenceLevel?:
             s += int32Assert(value: prop.value, accessor: accessor, name: "contentFilterSpamConfidenceLevel")
-        case PropertyId.tagAutoResponseSuppress.rawValue:
+        case .tagAutoResponseSuppress?:
             s += int32Assert(value: prop.value, accessor: accessor, name: "autoResponseSuppress")
-        case PropertyId.tagUrlComponentName.rawValue:
+        case .tagUrlComponentName?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagUrlComponentName")
-        case PropertyId.tagUrlCompNameSet.rawValue:
+        case .tagUrlCompNameSet?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "urlCompNameSet")
-        case PropertyId.PR_REPLY_RECIPIENT_SMTP_PROXIES.rawValue:
+        case .PR_REPLY_RECIPIENT_SMTP_PROXIES?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_REPLY_RECIPIENT_SMTP_PROXIES")
-        case PropertyId.tagDisableFullFidelity.rawValue:
+        case .tagDisableFullFidelity?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagDisableFullFidelity")
-        case PropertyId.PR_ORG_ADDR_TYPE.rawValue:
+        case .PR_ORG_ADDR_TYPE?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_ORG_ADDR_TYPE")
-        case PropertyId.tagLocalCommitTime.rawValue:
+        case .tagLocalCommitTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "localCommitTime")
-        case PropertyId.tagLocalCommitTimeMax.rawValue:
+        case .tagLocalCommitTimeMax?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "localCommitTimeMax")
-        case PropertyId.tagLocaleId.rawValue:
+        case .tagLocaleId?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "localeId")
-        case PropertyId.PR_ICS_CHANGE_KEY.rawValue:
+        case .PR_ICS_CHANGE_KEY?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_ICS_CHANGE_KEY")
-        case PropertyId.unknown0x6656.rawValue:
+        case .unknown0x6656?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6656")
-        case PropertyId.unknown0x6540.rawValue:
+        case .unknown0x6540?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6540")
-        case PropertyId.unknown0x8A5C.rawValue:
+        case .unknown0x8A5C?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x8A5C")
-        case PropertyId.unknown0x1205.rawValue:
+        case .unknown0x1205?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x1205")
-        case PropertyId.tagReportEntryId.rawValue:
+        case .tagReportEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "reportEntryId")
-        case PropertyId.PR_ORIGINAL_AUTHOR_SID.rawValue:
+        case .PR_ORIGINAL_AUTHOR_SID?:
             s += sidAssert(value: prop.value, accessor: accessor, name: "originalAuthorSid")
-        case PropertyId.unknown0x405E.rawValue:
+        case .unknown0x405E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x405E")
-        case PropertyId.unknown0x405F.rawValue:
+        case .unknown0x405F?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x405F")
-        case PropertyId.unknown0x4060.rawValue:
+        case .unknown0x4060?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4060")
-        case PropertyId.unknown0x4062.rawValue:
+        case .unknown0x4062?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4062")
-        case PropertyId.unknown0x4063.rawValue:
+        case .unknown0x4063?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4063")
-        case PropertyId.PR_READ_RECEIPT_SID.rawValue:
+        case .PR_READ_RECEIPT_SID?:
             s += sidAssert(value: prop.value, accessor: accessor, name: "readReceiptSid")
-        case PropertyId.tagOriginalAuthorEmailAddress.rawValue:
+        case .tagOriginalAuthorEmailAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "originalAuthorEmailAddress")
-        case PropertyId.tagOriginalAuthorAddressType.rawValue:
+        case .tagOriginalAuthorAddressType?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "originalAuthorAddressType")
-        case PropertyId.tagReadReceiptEmailAddress.rawValue:
+        case .tagReadReceiptEmailAddress?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "readReceiptEmailAddress")
-        case PropertyId.tagReadReceiptAddressType.rawValue:
+        case .tagReadReceiptAddressType?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "readReceiptAddressType")
-        case PropertyId.tagPreview.rawValue:
+        case .tagPreview?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagPreview")
-        case PropertyId.PR_REPORT_SID.rawValue:
+        case .PR_REPORT_SID?:
             s += sidAssert(value: prop.value, accessor: accessor, name: "reportSid")
-        case PropertyId.tagOriginalAuthorEntryId.rawValue:
+        case .tagOriginalAuthorEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "originalAuthorEntryId")
-        case PropertyId.PR_REPORT_DESTINATION_SID.rawValue:
+        case .PR_REPORT_DESTINATION_SID?:
             s += sidAssert(value: prop.value, accessor: accessor, name: "reportDestinationSid")
-        case PropertyId.tagReadReceiptName.rawValue:
+        case .tagReadReceiptName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "readReceiptName")
-        case PropertyId.unknown0x4026.rawValue:
+        case .unknown0x4026?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4026")
-        case PropertyId.unknown0x4027.rawValue:
+        case .unknown0x4027?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4027")
-        case PropertyId.unknown0x4028.rawValue:
+        case .unknown0x4028?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4028")
-        case PropertyId.unknown0x4036.rawValue:
+        case .unknown0x4036?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4036")
-        case PropertyId.PR_ORIGINATOR_SID.rawValue:
+        case .PR_ORIGINATOR_SID?:
             s += sidAssert(value: prop.value, accessor: accessor, name: "originatorSid")
-        case PropertyId.unknown0x1206.rawValue:
+        case .unknown0x1206?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x1206")
-        case PropertyId.unknown0x4037.rawValue:
+        case .unknown0x4037?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x4037")
-        case PropertyId.tagRights.rawValue:
+        case .tagRights?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "rights", type: MessageRights.self)
-        case PropertyId.tagSerializedReplidGuidMapOrPR_FOLDER_CHILD_COUNT.rawValue:
+        case .tagSerializedReplidGuidMapOrPR_FOLDER_CHILD_COUNT?:
             if prop.value is UInt32 {
                 s += uint32Assert(value: prop.value, accessor: accessor, name: "folderChildCount")
             } else {
                 s += serializedReplidGuidMapAssert(value: prop.value, accessor: accessor, name: "serializedReplidGuidMap")
             }
-        case PropertyId.unknown0x67F4.rawValue:
+        case .unknown0x67F4?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x67F4")
-        case PropertyId.tagOfflineAddressBookSequenceOrTagVoiceMessageDuration.rawValue:
+        case .tagOfflineAddressBookSequenceOrTagVoiceMessageDuration?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "offlineAddressBookSequence")
-        case PropertyId.PR_IPM_DAF_ENTRYID.rawValue:
+        case .PR_IPM_DAF_ENTRYID?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_IPM_DAF_ENTRYID")
-        case PropertyId.tagNonIpmSubtreeEntryId.rawValue:
+        case .tagNonIpmSubtreeEntryId?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagNonIpmSubtreeEntryId")
-        case PropertyId.unknown0x6815.rawValue:
+        case .unknown0x6815?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6815")
-        case PropertyId.tagFaxNumberOfPagesOrTagOfflineAddressBookDistinguishedName.rawValue:
+        case .tagFaxNumberOfPagesOrTagOfflineAddressBookDistinguishedName?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "faxNumberOfPages")
-        case PropertyId.unknown0x67E2.rawValue:
+        case .unknown0x67E2?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x67E2")
-        case PropertyId.tagOfflineAddressBookMessageClassOrTagVoiceMessageSenderName.rawValue:
+        case .tagOfflineAddressBookMessageClassOrTagVoiceMessageSenderName?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagSendOutlookRecallReport")
-        case PropertyId.tagOfflineAddressBookContainerGuidOrTagRwRulesStreamOrTagSenderTelephoneNumber.rawValue:
+        case .tagOfflineAddressBookContainerGuidOrTagRwRulesStreamOrTagSenderTelephoneNumber?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagOfflineAddressBookContainerGuidOrTagRwRulesStreamOrTagSenderTelephoneNumber")
-        case PropertyId.PR_GW_MTSIN_ENTRYID.rawValue:
+        case .PR_GW_MTSIN_ENTRYID?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_GW_MTSIN_ENTRYID")
-        case PropertyId.unknown0x6612.rawValue:
+        case .unknown0x6612?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6612")
-        case PropertyId.unknown0x6808.rawValue:
+        case .unknown0x6808?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6808")
-        case PropertyId.unknown0x6809.rawValue:
+        case .unknown0x6809?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6809")
-        case PropertyId.unknown0x6807.rawValue:
+        case .unknown0x6807?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6807")
-        case PropertyId.unknown0x6743.rawValue:
+        case .unknown0x6743?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6743")
-        case PropertyId.unknown0x680C.rawValue:
+        case .unknown0x680C?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x680C")
-        case PropertyId.unknown0x680A.rawValue:
+        case .unknown0x680A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x680A")
-        case PropertyId.unknown0x680B.rawValue:
+        case .unknown0x680B?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x680B")
-        case PropertyId.tagCallId.rawValue:
+        case .tagCallId?:
             if prop.value is String {
                 s += stringAssert(value: prop.value, accessor: accessor, name: "callId")
             } else {
                 s += unknownAssert(value: prop.value, accessor: accessor, name: "tagCallId")
             }
-        case PropertyId.unknown0x6810.rawValue:
+        case .unknown0x6810?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6810")
-        case PropertyId.unknown0x6617.rawValue:
+        case .unknown0x6617?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6617")
-        case PropertyId.unknown0x6614.rawValue:
+        case .unknown0x6614?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6614")
-        case PropertyId.tagRetentionPeriod.rawValue:
+        case .tagRetentionPeriod?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "retentionPeriod")
-        case PropertyId.tagRetentionDate.rawValue:
+        case .tagRetentionDate?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "retentionDate")
-        case PropertyId.tagPolicyTag.rawValue:
+        case .tagPolicyTag?:
             s += guidAssert(value: prop.value, accessor: accessor, name: "policyTag")
-        case PropertyId.tagRpcOverHttpFlags.rawValue:
+        case .tagRpcOverHttpFlags?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "rpcOverHttpFlags", type: RpcOverHttpFlags.self)
-        case PropertyId.tagOriginalSubject.rawValue:
+        case .tagOriginalSubject?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "originalSubject")
-        case PropertyId.tagReportText.rawValue:
+        case .tagReportText?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "reportText")
-        case PropertyId.unknown0x661A.rawValue:
+        case .unknown0x661A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x661A")
-        case PropertyId.tagOriginalSubmitTime.rawValue:
+        case .tagOriginalSubmitTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "originalSubmitTime")
-        case PropertyId.tagStartDateEtc.rawValue:
+        case .tagStartDateEtc?:
             s += startDateEtcAssert(value: prop.value, accessor: accessor, name: "startDateEtc")
-        case PropertyId.tagOriginatorNonDeliveryReportRequested.rawValue:
+        case .tagOriginatorNonDeliveryReportRequested?:
             s += boolAssert(value: prop.value, accessor: accessor, name: "originatorNonDeliveryReportRequested")
-        case PropertyId.tagParentKey.rawValue:
+        case .tagParentKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "parentKey")
-        case PropertyId.tagReportTime.rawValue:
+        case .tagReportTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "reportTime")
-        case PropertyId.tagOriginalDisplayName.rawValue:
+        case .tagOriginalDisplayName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "originalDisplayName")
-        case PropertyId.tagNonDeliveryReportReasonCode.rawValue:
+        case .tagNonDeliveryReportReasonCode?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "nonDeliveryReportReasonCode", hexString: true)
-        case PropertyId.tagNonDeliveryReportDiagCode.rawValue:
+        case .tagNonDeliveryReportDiagCode?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "nonDeliveryReportDiagCode", hexString: true)
-        case PropertyId.tagNonDeliveryReportStatusCode.rawValue:
+        case .tagNonDeliveryReportStatusCode?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "nonDeliveryReportStatusCode", hexString: true)
-        case PropertyId.tagOriginalEntryId.rawValue:
+        case .tagOriginalEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "originalEntryId")
-        case PropertyId.tagOriginalSearchKey.rawValue:
+        case .tagOriginalSearchKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "originalSearchKey")
-        case PropertyId.unknown0x348A.rawValue:
+        case .unknown0x348A?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x348A")
-        case PropertyId.unknown0x66CA.rawValue:
+        case .unknown0x66CA?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x66CA")
-        case PropertyId.PR_REMINDERS_OFFLINE_ENTRYID.rawValue:
+        case .PR_REMINDERS_OFFLINE_ENTRYID?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_REMINDERS_OFFLINE_ENTRYID")
-        case PropertyId.unknown0x120D.rawValue:
+        case .unknown0x120D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x120D")
-        case PropertyId.unknown0x3660.rawValue:
+        case .unknown0x3660?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3660")
-        case PropertyId.unknown0x1216.rawValue:
+        case .unknown0x1216?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x1216")
-        case PropertyId.tagSecureSubmitFlags.rawValue:
+        case .tagSecureSubmitFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "secureSubmitFlags")
-        case PropertyId.unknown0x6000.rawValue:
+        case .unknown0x6000?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6000")
-        case PropertyId.PR_NEW_NICK_NAME.rawValue:
+        case .PR_NEW_NICK_NAME?:
             if prop.value is String {
                 s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_NEW_NICK_NAME")
             } else {
                 s += boolAssert(value: prop.value, accessor: accessor, name: "newNickName")
             }
-        case PropertyId.unknown0x681B.rawValue:
+        case .unknown0x681B?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x681B")
-        case PropertyId.tagItemTemporaryflags.rawValue:
+        case .tagItemTemporaryflags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "itemTemporaryflags", hexString: true)
-        case PropertyId.tagOrdinalMost.rawValue:
+        case .tagOrdinalMost?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ordinalMost")
-        case PropertyId.tagTelexNumber.rawValue:
+        case .tagTelexNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "telexNumber")
-        case PropertyId.tagIsdnNumber.rawValue:
+        case .tagIsdnNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "isdnNumber")
-        case PropertyId.tagCallbackTelephoneNumber.rawValue:
+        case .tagCallbackTelephoneNumber?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "callbackTelephoneNumber")
-        case PropertyId.unknown0x3A77.rawValue:
+        case .unknown0x3A77?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3A77")
-        case PropertyId.tagScheduleInfoMonthsMergedOrTagWlinkFolderType.rawValue:
+        case .tagScheduleInfoMonthsMergedOrTagWlinkFolderType?:
             if prop.value is [UInt32] {
                 s += multipleUInt32Assert(value: prop.value, accessor: accessor, name: "scheduleInfoMonthsMerged")
             } else {
                 s += guidAssert(value: prop.value, accessor: accessor, name: "wlinkFolderType")
             }
-        case PropertyId.tagSearchFolderIdOrTagScheduleInfoDelegatorWantsCopyOrTagWlinkGroupHeaderID.rawValue:
+        case .tagSearchFolderIdOrTagScheduleInfoDelegatorWantsCopyOrTagWlinkGroupHeaderID?:
             if prop.value is Bool {
                 s += boolAssert(value: prop.value, accessor: accessor, name: "scheduleInfoDelegatorWantsCopy")
             } else {
                 s += guidAssert(value: prop.value, accessor: accessor, name: "wlinkGroupHeaderID")
             }
-        case PropertyId.tagScheduleInfoDelegateNamesWOrTagWlinkFlags.rawValue:
+        case .tagScheduleInfoDelegateNamesWOrTagWlinkFlags?:
             if prop.value is [String] {
                 s += multipleStringAssert(value: prop.value, accessor: accessor, name: "scheduleInfoDelegateNamesW")
             } else {
                 s += optionSetAssert(value: prop.value, accessor: accessor, name: "wlinkFlags", type: WlinkFlags.self)
             }
-        case PropertyId.tagFreeBusyPublishStartOrTagSearchFolderTagOrTagWlinkSaveStamp.rawValue:
+        case .tagFreeBusyPublishStartOrTagSearchFolderTagOrTagWlinkSaveStamp?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "wlinkSaveStamp", hexString: true)
-        case PropertyId.tagScheduleInfoDelegatorWantsInfoOrTagWlinkOrdinal.rawValue:
+        case .tagScheduleInfoDelegatorWantsInfoOrTagWlinkOrdinal?:
             if prop.value is Bool {
                 s += boolAssert(value: prop.value, accessor: accessor, name: "scheduleInfoDelegatorWantsInfo")
             } else {
                 s += dataAssert(value: prop.value, accessor: accessor, name: "wlinkOrdinal")
             }
-        case PropertyId.tagFreeBusyMessageEmailAddressOrTagWlinkType.rawValue:
+        case .tagFreeBusyMessageEmailAddressOrTagWlinkType?:
             if prop.value is String {
                 s += stringAssert(value: prop.value, accessor: accessor, name: "freeBusyMessageEmailAddress")
             } else {
                 s += enumAssert(value: prop.value, accessor: accessor, name: "wlinkType", type: WlinkType.self)
             }
-        case PropertyId.tagScheduleInfoFreeBusyTentativeOrTagWlinkSection.rawValue:
+        case .tagScheduleInfoFreeBusyTentativeOrTagWlinkSection?:
             if prop.value is [Data] {
                 s += multipleDataAssert(value: prop.value, accessor: accessor, name: "scheduleInfoFreeBusyTentative")
             } else {
                 s += enumAssert(value: prop.value, accessor: accessor, name: "wlinkSection", type: WlinkSection.self)
             }
-        case PropertyId.tagWlinkRecordKey.rawValue:
+        case .tagWlinkRecordKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "wlinkRecordKey")
-        case PropertyId.tagScheduleInfoFreeBusyMergedOrTagWlinkGroupClsid.rawValue:
+        case .tagScheduleInfoFreeBusyMergedOrTagWlinkGroupClsid?:
             if prop.value is [Data] {
                 s += multipleDataAssert(value: prop.value, accessor: accessor, name: "scheduleInfoFreeBusyMerged")
             } else {
                 s += guidAssert(value: prop.value, accessor: accessor, name: "wlinkGroupClsid")
             }
-        case PropertyId.tagScheduleInfoMonthsBusyOrTagWlinkCalendarColor.rawValue:
+        case .tagScheduleInfoMonthsBusyOrTagWlinkCalendarColor?:
             if prop.value is [UInt32] {
                 s += multipleUInt32Assert(value: prop.value, accessor: accessor, name: "scheduleInfoMonthsBusy")
             } else {
                 s += int32Assert(value: prop.value, accessor: accessor, name: "wlinkCalendarColor")
             }
-        case PropertyId.tagWlinkEntryId.rawValue:
+        case .tagWlinkEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "wlinkEntryId")
-        case PropertyId.tagScheduleInfoMonthsTentativeOrTagWlinkGroupName.rawValue:
+        case .tagScheduleInfoMonthsTentativeOrTagWlinkGroupName?:
             if prop.value is [UInt32] {
                 s += multipleUInt32Assert(value: prop.value, accessor: accessor, name: "scheduleInfoMonthsTentative")
             } else {
                 s += stringAssert(value: prop.value, accessor: accessor, name: "wlinkGroupName")
             }
-        case PropertyId.tagWlinkStoreEntryId.rawValue:
+        case .tagWlinkStoreEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "wlinkStoreEntryId")
-        case PropertyId.tagWlinkClientID.rawValue:
+        case .tagWlinkClientID?:
             s += guidAssert(value: prop.value, accessor: accessor, name: "wlinkClientID")
-        case PropertyId.tagWlinkROGroupType.rawValue:
+        case .tagWlinkROGroupType?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "wlinkROGroupType", type: WlinkGroupType.self)
-        case PropertyId.tagRoamingDatatypes.rawValue:
+        case .tagRoamingDatatypes?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "roamingDatatypes", type: RoamingDatatypes.self)
-        case PropertyId.unknown0x685D.rawValue:
+        case .unknown0x685D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x685D")
-        case PropertyId.tagRoamingDictionary.rawValue:
+        case .tagRoamingDictionary?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "roamingDictionary", encoding: .utf8)
-        case PropertyId.tagRoamingXmlStream.rawValue:
+        case .tagRoamingXmlStream?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "roamingXmlStream", encoding: .utf8)
-        case PropertyId.tagRoamingBinary.rawValue:
+        case .tagRoamingBinary?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "roamingBinary")
-        case PropertyId.tagRuleMessageState.rawValue:
+        case .tagRuleMessageState?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "ruleMessageState", type: RuleState.self)
-        case PropertyId.tagRuleProvider.rawValue:
+        case .tagRuleProvider?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "ruleProvider")
-        case PropertyId.tagRuleMessageName.rawValue:
+        case .tagRuleMessageName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "ruleMessageName")
-        case PropertyId.tagRuleName.rawValue:
+        case .tagRuleName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "ruleName")
-        case PropertyId.tagRuleMessageUserFlags.rawValue:
+        case .tagRuleMessageUserFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ruleMessageUserFlags", hexString: true)
-        case PropertyId.tagRuleUserFlags.rawValue:
+        case .tagRuleUserFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ruleUserFlags", hexString: true)
-        case PropertyId.tagJunkIncludeContacts.rawValue:
+        case .tagJunkIncludeContacts?:
             if prop.value is String {
                 s += unknownAssert(value: prop.value, accessor: accessor, name: "junkIncludeContacts")
             } else {
                 s += boolAssert(value: prop.value, accessor: accessor, name: "junkIncludeContacts")
             }
-        case PropertyId.tagRuleMessageSequence.rawValue:
+        case .tagRuleMessageSequence?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ruleMessageSequence")
-        case PropertyId.tagRuleSequence.rawValue:
+        case .tagRuleSequence?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ruleSequence")
-        case PropertyId.tagExtendedRuleMessageCondition.rawValue:
+        case .tagExtendedRuleMessageCondition?:
             s += extendedRuleMessageConditionAssert(value: prop.value, accessor: accessor, name: "extendedRuleMessageCondition")
-        case PropertyId.tagRuleMessageProviderData.rawValue:
+        case .tagRuleMessageProviderData?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "ruleMessageProviderData")
-        case PropertyId.tagRuleProviderData.rawValue:
+        case .tagRuleProviderData?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "ruleProviderData")
-        case PropertyId.tagRuleMessageProvider.rawValue:
+        case .tagRuleMessageProvider?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "ruleMessageProvider")
-        case PropertyId.tagRuleProvider.rawValue:
-            s += stringAssert(value: prop.value, accessor: accessor, name: "ruleProvider")
-        case PropertyId.tagExtendedRuleMessageActions.rawValue:
+        case .tagExtendedRuleMessageActions?:
             s += extendedRuleMessageActionsAssert(value: prop.value, accessor: accessor, name: "extendedRuleMessageActions")
-        case PropertyId.tagRuleMessageLevel.rawValue:
+        case .tagRuleMessageLevel?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ruleMessageLevel")
-        case PropertyId.tagRuleLevel.rawValue:
+        case .tagRuleLevel?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "ruleLevel")
-        case PropertyId.tagSearchFolderExpiration.rawValue:
+        case .tagSearchFolderExpiration?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "searchFolderExpiration")
-        case PropertyId.tagSearchFolderLastUsed.rawValue:
+        case .tagSearchFolderLastUsed?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "searchFolderLastUsed")
-        case PropertyId.tagViewDescriptorFlags.rawValue:
+        case .tagViewDescriptorFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "viewDescriptorFlags", hexString: true)
-        case PropertyId.PR_VIEW_CLSID.rawValue:
+        case .PR_VIEW_CLSID?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_VIEW_CLSID")
-        case PropertyId.unknown0x683F.rawValue:
+        case .unknown0x683F?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x683F")
-        case PropertyId.unknown0x6835.rawValue:
+        case .unknown0x6835?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6835")
-        case PropertyId.unknown0x683C.rawValue:
+        case .unknown0x683C?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x683C")
-        case PropertyId.tagScheduleInfoMonthsAway.rawValue:
+        case .tagScheduleInfoMonthsAway?:
             if prop.value is [UInt32] {
                 s += multipleUInt32Assert(value: prop.value, accessor: accessor, name: "scheduleInfoMonthsAway")
             } else {
                 s += unknownAssert(value: prop.value, accessor: accessor, name: "tagScheduleInfoMonthsAway")
             }
-        case PropertyId.tagScheduleInfoFreeBusyAway.rawValue:
+        case .tagScheduleInfoFreeBusyAway?:
             if prop.value is [Data] {
                 s += multipleDataAssert(value: prop.value, accessor: accessor, name: "scheduleInfoFreeBusyAway")
             } else {
                 s += unknownAssert(value: prop.value, accessor: accessor, name: "tagScheduleInfoFreeBusyAway")
             }
-        case PropertyId.PR_AGING_DEFAULT.rawValue:
+        case .PR_AGING_DEFAULT?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_DEFAULT")
-        case PropertyId.PR_AGING_AGE_FOLDER.rawValue:
+        case .PR_AGING_AGE_FOLDER?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_AGE_FOLDER")
-        case PropertyId.PR_AGING_FILE_NAME_AFTER9.rawValue:
+        case .PR_AGING_FILE_NAME_AFTER9?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_FILE_NAME_AFTER9")
-        case PropertyId.PR_AGING_PERIOD.rawValue:
+        case .PR_AGING_PERIOD?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_PERIOD")
-        case PropertyId.unknown0x683D.rawValue:
+        case .unknown0x683D?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x683D")
-        case PropertyId.tagAttachAdditionalInformation.rawValue:
+        case .tagAttachAdditionalInformation?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "attachAdditionalInformation")
-        case PropertyId.tagLastModificationTime.rawValue:
-            s += dateAssert(value: prop.value, accessor: accessor, name: "lastModificationTime")
-        case PropertyId.tagRights.rawValue:
-            s += optionSetAssert(value: prop.value, accessor: accessor, name: "rights", type: MessageRights.self)
-        case PropertyId.tagComment.rawValue:
-            s += stringAssert(value: prop.value, accessor: accessor, name: "comment")
-        case PropertyId.tagFreeBusyPublishEndOrTagSearchFolderEfpFlags.rawValue:
+        case .tagFreeBusyPublishEndOrTagSearchFolderEfpFlags?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "searchFolderEfpFlags", hexString: true)
-        case PropertyId.tagScheduleInfoResourceTypeOrTagSearchFolderTemplateId.rawValue:
+        case .tagScheduleInfoResourceTypeOrTagSearchFolderTemplateId?:
             s += enumAssert(value: prop.value, accessor: accessor, name: "searchFolderTemplateId", type: SearchFolderTemplateId.self)
-        case PropertyId.tagGatewayNeedsToRefreshOrTagSearchFolderStorageType.rawValue:
+        case .tagGatewayNeedsToRefreshOrTagSearchFolderStorageType?:
             s += optionSetAssert(value: prop.value, accessor: accessor, name: "searchFolderStorageType", type: SearchFolderStorageType.self)
-        case PropertyId.tagScheduleInfoDelegateEntryIdsOrTagSearchFolderDefinition.rawValue:
+        case .tagScheduleInfoDelegateEntryIdsOrTagSearchFolderDefinition?:
             s += searchFolderDefinitionAssert(value: prop.value, accessor: accessor, name: "searchFolderDefinition")
-        case PropertyId.unknown0x681C.rawValue:
+        case .unknown0x681C?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x681C")
-        case PropertyId.unknown0x681E.rawValue:
+        case .unknown0x681E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x681E")
-        case PropertyId.tagViewDescriptorViewFolder.rawValue:
+        case .tagViewDescriptorViewFolder?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "viewDescriptorViewFolder")
-        case PropertyId.unknown0x6837.rawValue:
+        case .unknown0x6837?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6837")
-        case PropertyId.PR_NICK_NAME_WEIGHT.rawValue:
+        case .PR_NICK_NAME_WEIGHT?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "nickNameWeight", hexString: true)
-        case PropertyId.PR_DROPDOWN_DISPLAY_NAME_W.rawValue:
+        case .PR_DROPDOWN_DISPLAY_NAME_W?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "dropDownDisplayName")
-        case PropertyId.unknown0x0000.rawValue:
+        case .unknown0x0000?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x0000")
-        case PropertyId.tagOriginalAuthorSearchKey.rawValue:
+        case .tagOriginalAuthorSearchKey?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "originalAuthorSearchKey")
-        case PropertyId.PR_ORIGINATOR_SEARCH_KEY.rawValue:
+        case .PR_ORIGINATOR_SEARCH_KEY?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_ORIGINATOR_SEARCH_KEY")
-        case PropertyId.unknown0x5D06.rawValue:
+        case .unknown0x5D06?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x5D06")
-        case PropertyId.tagOriginalMessageEntryId.rawValue:
+        case .tagOriginalMessageEntryId?:
             s += entryIdAssert(value: prop.value, accessor: accessor, name: "originalMessageEntryId")
-        case PropertyId.unknown0x3655.rawValue:
+        case .unknown0x3655?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x3655")
-        case PropertyId.tagViewDescriptorVersion.rawValue:
+        case .tagViewDescriptorVersion?:
             s += uint32Assert(value: prop.value, accessor: accessor, name: "viewDescriptorVersion")
-        case PropertyId.tagViewDescriptorName.rawValue:
+        case .tagViewDescriptorName?:
             s += stringAssert(value: prop.value, accessor: accessor, name: "viewDescriptorName")
-        case PropertyId.unknown0x6836.rawValue:
+        case .unknown0x6836?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x6836")
-        case PropertyId.unknown0x683E.rawValue:
+        case .unknown0x683E?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x683E")
-        case PropertyId.unknown0x36E7.rawValue:
+        case .unknown0x36E7?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36E7")
-        case PropertyId.unknown0x36E8.rawValue:
+        case .unknown0x36E8?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "unknown0x36E8")
-        case PropertyId.PR_AGING_GRANULARITY.rawValue:
+        case .PR_AGING_GRANULARITY?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_AGING_GRANULARITY")
-        case PropertyId.PR_EXTENDED_ACL_DATA.rawValue:
+        case .PR_EXTENDED_ACL_DATA?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_EXTENDED_ACL_DATA")
-        case PropertyId.PR_ORIGINAL_AUTHOR_FLAGS.rawValue:
+        case .PR_ORIGINAL_AUTHOR_FLAGS?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "PR_ORIGINAL_AUTHOR_FLAGS")
-        case PropertyId.tagRulesTable.rawValue:
+        case .tagRulesTable?:
             s += unknownAssert(value: prop.value, accessor: accessor, name: "tagRulesTable")
-        case PropertyId.tagRecipientTrackStatusTime.rawValue:
+        case .tagRecipientTrackStatusTime?:
             s += dateAssert(value: prop.value, accessor: accessor, name: "recipientTrackStatusTime")
-        case PropertyId.tagAccessControlListData.rawValue:
+        case .tagAccessControlListData?:
             s += dataAssert(value: prop.value, accessor: accessor, name: "accessControlListData")
         default:
-            if let propId = PstPropertyId(rawValue: prop.key) {
-                failures.append("UNKNOWN!!: \(propId), value: \(String(describing: prop.value)), type: \(type(of: prop.value!))")
-            } else if let propId = PropertyId(rawValue: prop.key) {
-                failures.append("UNKNOWN!!: \(propId), value: \(String(describing: prop.value)), type: \(type(of: prop.value!))")
-            } else {
-                failures.append("UNKNOWN!!: \(prop.key.hexString), value: \(String(describing: prop.value))")
+            switch prop.key {
+            case PstPropertyId.tagPstHiddenCount.rawValue:
+                s += uint32Assert(value: prop.value, accessor: accessor, name: "pstHiddenCount")
+            case PstPropertyId.tagPstHiddenUnread.rawValue:
+                s += uint32Assert(value: prop.value, accessor: accessor, name: "pstHiddenUnread")
+            case PstPropertyId.tagPstBodyPrefix.rawValue:
+                s += stringAssert(value: prop.value, accessor: accessor, name: "pstBodyPrefix")
+            default:
+                if let propId = PstPropertyId(rawValue: prop.key) {
+                    failures.append("UNKNOWN!!: \(propId), value: \(String(describing: prop.value)), type: \(type(of: prop.value!))")
+                } else if let propId = PropertyId(rawValue: prop.key) {
+                    failures.append("UNKNOWN!!: \(propId), value: \(String(describing: prop.value)), type: \(type(of: prop.value!))")
+                } else {
+                    failures.append("UNKNOWN!!: \(prop.key.hexString), value: \(String(describing: prop.value))")
+                }
             }
         }
     }

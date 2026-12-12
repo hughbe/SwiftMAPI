@@ -45,9 +45,11 @@ public struct PropertyValue {
         case .null:
             self.propertyValue = nil
         case .integer16:
-            self.propertyValue = try dataStream.read(endianess: .littleEndian) as UInt16
+            /// PtypInteger16: 2 bytes; a 16-bit signed integer ([MS-OXCDATA] 2.11.1).
+            self.propertyValue = try dataStream.read(endianess: .littleEndian) as Int16
         case .integer32:
-            self.propertyValue = try dataStream.read(endianess: .littleEndian) as UInt32
+            /// PtypInteger32: 4 bytes; a 32-bit signed integer.
+            self.propertyValue = try dataStream.read(endianess: .littleEndian) as Int32
         case .floating32:
             self.propertyValue = try dataStream.readFloat(endianess: .littleEndian)
         case .floating64:
@@ -64,7 +66,8 @@ public struct PropertyValue {
         case .objectOrEmbeddedTable:
             throw MAPIError.corrupted
         case .integer64:
-            self.propertyValue = try dataStream.read(endianess: .littleEndian) as UInt64
+            /// PtypInteger64: 8 bytes; a 64-bit signed integer.
+            self.propertyValue = try dataStream.read(endianess: .littleEndian) as Int64
         case .string8:
             self.propertyValue = try dataStream.readNullTerminatedString8()
         case .string:
@@ -96,9 +99,9 @@ public struct PropertyValue {
             let count = try dataStream.readCOUNT(standard: standard)
             self.propertyValue = Data(try dataStream.readBytes(count: Int(count)))
         case .multipleInteger16:
-            self.propertyValue = try readMultipleValues { try $0.read(endianess: .littleEndian) as UInt16 }
+            self.propertyValue = try readMultipleValues { try $0.read(endianess: .littleEndian) as Int16 }
         case .multipleInteger32:
-            self.propertyValue = try readMultipleValues { try $0.read(endianess: .littleEndian) as UInt32 }
+            self.propertyValue = try readMultipleValues { try $0.read(endianess: .littleEndian) as Int32 }
         case .multipleFloating32:
             self.propertyValue = try readMultipleValues { try $0.readFloat(endianess: .littleEndian) }
         case .multipleFloating64:
@@ -108,7 +111,7 @@ public struct PropertyValue {
         case .multipleFloatingTime:
             self.propertyValue = try readMultipleValues { Date(floatingTime: try $0.readDouble(endianess: .littleEndian)) }
         case .multipleInteger64:
-            self.propertyValue = try readMultipleValues { try $0.read(endianess: .littleEndian) as UInt64 }
+            self.propertyValue = try readMultipleValues { try $0.read(endianess: .littleEndian) as Int64 }
         case .multipleString8:
             self.propertyValue = try readMultipleValues { try $0.readNullTerminatedString8() }
         case .multipleString:

@@ -74,7 +74,7 @@ public struct ExceptionInfo {
         /// 2.2.1.10) in the Exception Embedded Message object. *This field is present only when the
         /// ARO_MEETINGTYPE flag is set in the OverrideFlags field.
         if self.overrideFlags.contains(.meetingType) {
-            let meetingTypeRaw: UInt32 = try dataStream.read(endianess: .littleEndian)
+            let meetingTypeRaw: Int32 = try dataStream.read(endianess: .littleEndian)
             self.meetingType = AppointmentStateFlags(rawValue: meetingTypeRaw)
         } else {
             self.meetingType = nil
@@ -128,7 +128,7 @@ public struct ExceptionInfo {
         /// Exception Embedded Message object. For possible values, see section 2.2.1.2. *This field is
         /// present only when the ARO_BUSYSTATUS flag is set in the OverrideFlags field.
         if self.overrideFlags.contains(.busyStatus) {
-            let busyStatusRaw: UInt32 = try dataStream.read(endianess: .littleEndian)
+            let busyStatusRaw: Int32 = try dataStream.read(endianess: .littleEndian)
             self.busyStatus = BusyStatus(rawValue: busyStatusRaw)
         } else {
             self.busyStatus = nil

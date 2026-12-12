@@ -36,9 +36,9 @@
 /// Must be zero
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagcontrolflags-canonical-property
 public struct DisplayTableControlFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
     
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
     

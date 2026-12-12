@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagSensitivity property ([MS-OXPROPS] section 2.1010) indicates the sender's assessment
 /// of the sensitivity of the Message object. The value of this property is one of the following.
-public enum MessageSensitivity: UInt32 {
+public enum MessageSensitivity: Int32 {
     case normal = 0x00000000
     case personal = 0x00000001
     case `private` = 0x00000002

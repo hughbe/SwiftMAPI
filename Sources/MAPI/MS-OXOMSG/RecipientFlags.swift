@@ -9,9 +9,9 @@
 /// The PidTagRecipientFlags property ([MS-OXPROPS] section 2.901) specifies a bit field that describes the recipient (2) status.
 /// This property is not required. The following individual flags can be set.
 public struct RecipientFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

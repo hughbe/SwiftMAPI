@@ -18,9 +18,9 @@
 /// bits are reserved for use by MAPI; those not defined in the preceding list should be initially set to zero and not altered.
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagstatus-canonical-property
 public struct FolderStatus: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
     
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
     

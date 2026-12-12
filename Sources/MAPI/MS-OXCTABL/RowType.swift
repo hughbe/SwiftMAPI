@@ -11,7 +11,7 @@ import Foundation
 /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagRowType property ([MS-OXPROPS] section 2.940) identifies the type of the row. The
 /// possible values are given in the following table.
-public enum RowType: UInt32 {
+public enum RowType: Int32 {
     /// The row is a row of data.
     case row = 0x00000001
     

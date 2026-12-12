@@ -35,7 +35,7 @@ public extension MessageStorage {
     /// autocomplete list. Entries with higher weight will show before entries with lower weight. The complete autocomplete list is sorted by
     /// this property. The weight periodically decreases over time and increases when the user sends an email to this recipient. See the
     /// description later in this topic for more information about this property.
-    var nickNameWeight: UInt32? {
+    var nickNameWeight: Int32? {
         return getProperty(id: .PR_NICK_NAME_WEIGHT)
     }
 }

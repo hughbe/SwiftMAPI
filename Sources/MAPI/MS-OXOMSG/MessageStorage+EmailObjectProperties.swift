@@ -187,7 +187,7 @@ public extension MessageStorage {
     /// message is received and the value of the PidTagBlockStatus property has been calculated, clients
     /// SHOULD persist the value of this property for future reference.
     /// The server MUST NOT alter the value of this property.
-    var blockStatus: UInt32? {
+    var blockStatus: Int32? {
         return getProperty(id: .tagBlockStatus)
     }
     
@@ -480,7 +480,7 @@ public extension MessageStorage {
     /// 0x00000506 Task rejection
     /// 0x00000500 Task update
     /// 0xFFFFFFFF Unspecified
-    var iconIndex: UInt32? {
+    var iconIndex: Int32? {
         return getProperty(id: .tagIconIndex)
     }
     
@@ -491,7 +491,7 @@ public extension MessageStorage {
     /// be set on an outgoing e-mail message. This property is broken up into subportions, as shown in the
     /// following table. Note that "X" indicates that the bit is not to be set, and if set, the bit is to be ignored;
     /// the format of the diagram is little-endian.
-    var internetMailOverrideFormat: UInt32? {
+    var internetMailOverrideFormat: Int32? {
         return getProperty(id: .tagInternetMailOverrideFormat)
     }
     
@@ -581,7 +581,7 @@ public extension MessageStorage {
     /// CopyToPostFolder NOTEIVERB_COPYTOPOSTFOLDER 574
     /// SeriesInvitationUpdateToPartialAttendeeList NOTEIVERB_PARTIALRECIP_SILENTINVITE 579
     /// SeriesCancellationUpdateToPartialAttendeeList NOTEIVERB_PARTIALRECIP_SILENTCANCEL 580
-    var lastVerbExecuted: UInt32? {
+    var lastVerbExecuted: Int32? {
         return getProperty(id: .tagLastVerbExecuted)
     }
     
@@ -688,7 +688,7 @@ public extension MessageStorage {
     /// by using the value of the PidTagSensitivity property ([MS-OXCMSG] section 2.2.1.13) of the original
     /// message.
     var originalSensitivity: MessageSensitivity? {
-        guard let rawValue: UInt32 = getProperty(id: .tagOriginalSensitivity) else {
+        guard let rawValue: Int32 = getProperty(id: .tagOriginalSensitivity) else {
             return nil
         }
         
@@ -1305,7 +1305,7 @@ public extension MessageStorage {
     /// the default value of 0x00000000 is used. If set, this property is set to one of the values in the
     /// following table.
     var autoProcessState: AutoProcessState? {
-        guard let rawValue: UInt32 = getProperty(name: .lidAutoProcessState) else {
+        guard let rawValue: Int32 = getProperty(name: .lidAutoProcessState) else {
             return nil
         }
         
@@ -1369,11 +1369,7 @@ public extension MessageStorage {
     /// 0x00000010 Suppress Out of Office (OOF) messages.
     /// 0x00000020 Suppress all auto-reply messages other than OOF notifications.
     var autoResponseSuppress: Int32? {
-        guard let rawValue: UInt32 = getProperty(id: .tagAutoResponseSuppress) else {
-            return nil
-        }
-        
-        return Int32(bitPattern: rawValue)
+        return getProperty(id: .tagAutoResponseSuppress)
     }
 
     /// [MS-OXOMSG] 2.2.1.78 PidTagMessageEditorFormat Property
@@ -1381,7 +1377,7 @@ public extension MessageStorage {
     /// The PidTagMessageEditorFormat property ([MS-OXPROPS] section 2.784) specifies the format that
     /// an e-mail editor can use for editing the message body. Valid values are listed in the following table.
     var messageEditorFormat: MessageEditorFormat? {
-        guard let rawValue: UInt32 = getProperty(id: .tagMessageEditorFormat) else {
+        guard let rawValue: Int32 = getProperty(id: .tagMessageEditorFormat) else {
             return nil
         }
         
@@ -1405,7 +1401,7 @@ public extension MessageStorage {
     /// indicates the likelihood that the current message is spam. Valid values are given in the following
     /// table.
     var senderIdStatus: MessageSenderStatus? {
-        guard let rawValue: UInt32 = getProperty(id: .tagSenderIdStatus) else {
+        guard let rawValue: Int32 = getProperty(id: .tagSenderIdStatus) else {
             return nil
         }
         
@@ -1774,7 +1770,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagNonDeliveryReportDiagCode property ([MS-OXPROPS] section 2.802) contains a
     /// diagnostic code for a non-delivery report. For more details, see [MS-OXCMAIL] section 2.2.3.7.1.3.
-    var nonDeliveryReportDiagCode: UInt32? {
+    var nonDeliveryReportDiagCode: Int32? {
         return getProperty(id: .tagNonDeliveryReportDiagCode)
     }
     
@@ -1782,7 +1778,7 @@ public extension MessageStorage {
     /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagNonDeliveryReportReasonCode property ([MS-OXPROPS] section 2.803) contains a
     /// value that provides information on the reason for a non-delivery report, as specified in [MS-OXCMAIL] section 2.2.3.7.1.3.
-    var nonDeliveryReportReasonCode: UInt32? {
+    var nonDeliveryReportReasonCode: Int32? {
         return getProperty(id: .tagNonDeliveryReportReasonCode)
     }
     
@@ -1791,7 +1787,7 @@ public extension MessageStorage {
     /// The PidTagNonDeliveryReportStatusCode property ([MS-OXPROPS] section 2.804) contains a
     /// value derived from the Status header on a non-delivery report, as specified in [MS-OXCMAIL]
     /// section 2.2.3.7.1.3.
-    var nonDeliveryReportStatusCode: UInt32? {
+    var nonDeliveryReportStatusCode: Int32? {
         return getProperty(id: .tagNonDeliveryReportStatusCode)
     }
     
@@ -1863,7 +1859,7 @@ public extension MessageStorage {
     /// contain the following property columns.
     /// 0x0c15 PtypInteger32 PidTagRecipientType Type of recipient. 
     var recipientType: RecipientType? {
-        guard let value: UInt32 = getProperty(id: .tagRecipientType) else {
+        guard let value: Int32 = getProperty(id: .tagRecipientType) else {
             return nil
         }
         
@@ -1880,7 +1876,7 @@ public extension MessageStorage {
     /// 0x00000000 and 0x000003E7 (0 and 999).
     /// The PidTagDeferredSendNumber property is used to compute the value of the
     /// PidTagDeferredSendTime property when the PidTagDeferredSendTime property is not present.
-    var deferredSendNumber: UInt32? {
+    var deferredSendNumber: Int32? {
         return getProperty(id: .tagDeferredSendNumber)
     }
 
@@ -1892,7 +1888,7 @@ public extension MessageStorage {
     /// which the value of the PidTagDeferredSendNumber property (section 2.2.3.2) is multiplied. If set,
     /// the PidTagDeferredSendUnits property has one of the values listed in the following table.
     var deferredSendUnits: MessageUnits? {
-        guard let value: UInt32 = getProperty(id: .tagDeferredSendUnits) else {
+        guard let value: Int32 = getProperty(id: .tagDeferredSendUnits) else {
             return nil
         }
         
@@ -1927,7 +1923,7 @@ public extension MessageStorage {
     /// The PidTagExpiryNumber property ([MS-OXPROPS] section 2.682) is used with the
     /// PidTagExpiryUnits property (section 2.2.3.6) to define the expiry send time. If this property is
     /// present, the value is set between 0x00000000 and 0x000003E7 (0 and 999).
-    var expiryNumber: UInt32? {
+    var expiryNumber: Int32? {
         return getProperty(id: .tagExpiryNumber)
     }
 
@@ -1939,7 +1935,7 @@ public extension MessageStorage {
     /// that the value of the PidTagExpiryNumber property (section 2.2.3.5) multiplies. If set, the following
     /// are the valid values of this property.
     var expiryUnits: MessageUnits? {
-        guard let value: UInt32 = getProperty(id: .tagExpiryUnits) else {
+        guard let value: Int32 = getProperty(id: .tagExpiryUnits) else {
             return nil
         }
         

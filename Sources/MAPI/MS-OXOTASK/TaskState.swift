@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidTaskState property ([MS-OXPROPS] section 2.334) indicates the current assignment state
 /// of the Task object. The value is one of the following.
-public enum TaskState: UInt32 {
+public enum TaskState: Int32 {
     /// The Task object is not assigned.
     case notAssigned = 0x00000001
     

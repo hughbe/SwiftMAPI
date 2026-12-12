@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidResponseStatus property ([MS-OXPROPS] section 2.232) specifies the response status of an attendee.
 /// This property MUST be set to one of the values listed in the following table.
-public enum ResponseStatus: UInt32 {
+public enum ResponseStatus: Int32 {
     /// No response is required for this object. This is the case for Appointment objects and Meeting Response objects.
     case none = 0x00000000
     

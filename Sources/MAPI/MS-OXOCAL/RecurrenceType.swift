@@ -10,7 +10,7 @@
 /// The PidLidRecurrenceType property ([MS-OXPROPS] section 2.216) specifies the recurrence type of the recurring series by using one of
 /// the values listed in the following table.
 /// The use of the PidLidRecurrenceType property is optional.
-public enum RecurrenceType: UInt32 {
+public enum RecurrenceType: Int32 {
     /// A single-instance appointment
     case none = 0x00000000
     

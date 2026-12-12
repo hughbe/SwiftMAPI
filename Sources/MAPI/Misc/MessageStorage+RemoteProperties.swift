@@ -32,14 +32,14 @@ public extension MessageStorage {
     /// PidLidRemoteTransferTime Canonical Property
     /// Data type: PT_LONG
     /// The transfer time, in seconds, for a remote item.
-    var remoteTransferTime: UInt32? {
+    var remoteTransferTime: Int32? {
         return getProperty(name: .lidRemoteTransferTime)
     }
 
     /// PidLidRemoteTransferSize Canonical Property
     /// Data type: PT_LONG
     /// The transfer size, in bytes, for a remote item.
-    var remoteTransferSize: UInt32? {
+    var remoteTransferSize: Int32? {
         return getProperty(name: .lidRemoteTransferSize)
     }
 

@@ -12,9 +12,9 @@
 /// of this property MUST be set to one of the following values.
 /// This property MUST be set on the Delegate Information object.
 public struct DelegateFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

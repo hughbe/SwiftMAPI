@@ -10,7 +10,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagRecipientType property ([MS-OXPROPS] section 2.903) represents the type of a recipient (2) on the message.
 /// This property is set on each recipient (2). Valid values for this property are as follows.
-public enum RecipientType: UInt32 {
+public enum RecipientType: Int32 {
     case originator = 0x00000000
     case primaryRecipient = 0x00000001
     case ccRecipient = 0x00000002

@@ -5,7 +5,7 @@
 //  Created by Hugh Bellamy on 03/09/2020.
 //
 
-public enum PendingStateForSiteMailboxDocument: UInt32 {
+public enum PendingStateForSiteMailboxDocument: Int32 {
     /// The document has been uploaded to a shared location.
     case uploadedToSharedLocation = 0
     

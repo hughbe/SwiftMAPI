@@ -13,7 +13,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidNameAttachmentPermissionType property ([MS-OXPROPS] section 2.371) contains the
 /// permission type data associated with a web reference attachment.
-public enum AttachmentPermissionType: UInt32 {
+public enum AttachmentPermissionType: Int32 {
     /// None. User has no permissions to share
     case none = 0x00000000
 

@@ -85,7 +85,7 @@ public extension MessageStorage {
     /// interval, in minutes, between the time at which the reminder first becomes overdue and the start
     /// time of the Calendar object.
     /// For more details about the PidLidReminderDelta property, see [MS-OXORMDR] section 2.2.1.3.
-    var reminderDelta: UInt32? {
+    var reminderDelta: Int32? {
         return getProperty(name: .lidReminderDelta)
     }
     
@@ -192,7 +192,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidLidReminderType property ([MS-OXPROPS] section 2.227) SHOULD NOT be set and MUST
     /// be ignored.
-    var reminderType: UInt32? {
+    var reminderType: Int32? {
         return getProperty(name: .lidReminderType)
     }
 }

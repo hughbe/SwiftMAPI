@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidTaskMode property ([MS-OXPROPS] section 2.324) specifies the assignment status of the Task object that is
 /// embedded in the task communication. The following table specifies the valid values for this property.
-public enum TaskMode: UInt32 {
+public enum TaskMode: Int32 {
     /// The Task object is not assigned.
     case notAssigned = 0x00000000
     

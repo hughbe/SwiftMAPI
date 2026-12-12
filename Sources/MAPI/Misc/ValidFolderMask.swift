@@ -9,9 +9,9 @@
 /// A folder's entry identifier can become invalid if a user deletes the folder or if the message store becomes corrupted.
 /// One or more of the following flags can be set for the bitmask:
 public struct ValidFolderMask: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
     
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
     

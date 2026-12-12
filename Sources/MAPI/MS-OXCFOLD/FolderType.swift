@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagFolderType property ([MS-OXPROPS] section 2.696) specifies the type of the folder.
 /// The valid values of the PidTagFolderType property are listed in the following table.
-public enum FolderType: UInt32 {
+public enum FolderType: Int32 {
     /// The Root folder of the folder hierarchy table; that is, a folder that has no parent folder.
     case root = 0x00000000
     

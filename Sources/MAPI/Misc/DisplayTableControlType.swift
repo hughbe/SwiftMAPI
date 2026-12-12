@@ -6,7 +6,7 @@
 //
 
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagcontroltype-canonical-property
-public enum DisplayTableControlType: UInt32 {
+public enum DisplayTableControlType: Int32 {
     /// DTCT_LABEL A dialog label.
     case label = 0x00000000
     

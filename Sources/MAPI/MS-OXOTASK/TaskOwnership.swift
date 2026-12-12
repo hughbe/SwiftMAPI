@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidTaskOwnership property ([MS-OXPROPS] section 2.329) indicates the role of the current
 /// user relative to the Task object. The value is one of the following.
-public enum TaskOwnership: UInt32 {
+public enum TaskOwnership: Int32 {
     /// The Task object is not assigned.
     case notAssigned = 0x00000000
     

@@ -18,9 +18,9 @@ import Foundation
 /// For a service provider, one or more of the following flags can be set in PR_RESOURCE_FLAGS:
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagresourceflags-canonical-property
 public struct ResourceFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
     
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
     

@@ -70,7 +70,7 @@ public extension MessageStorage {
     /// The right-most column indicates whether the property is copied from the child Folder object PC into
     /// the hierarchy TC row when a new child Folder object is created.
     /// 0x3602 PtypInteger32 PidTagContentCount Total number of items in the Folder object. Y
-    var contentCount: UInt32? {
+    var contentCount: Int32? {
         return getProperty(id: .tagContentCount)
     }
     
@@ -121,7 +121,7 @@ public extension MessageStorage {
     /// The right-most column indicates whether the property is copied from the child Folder object PC into
     /// the hierarchy TC row when a new child Folder object is created.
     /// 0x3603 PtypInteger32 PidTagContentUnreadCount Number of unread items in the Folder object. Y 
-    var contentUnreadCount: UInt32? {
+    var contentUnreadCount: Int32? {
         return getProperty(id: .tagContentUnreadCount)
     }
     
@@ -154,7 +154,7 @@ public extension MessageStorage {
     /// specifies the type or state of a folder. The value is a bitwise OR of zero or more values from the
     /// following table.
     var folderFlags: FolderFlags? {
-        guard let rawValue: UInt32 = getProperty(id: .tagFolderFlags) else {
+        guard let rawValue: Int32 = getProperty(id: .tagFolderFlags) else {
             return nil
         }
         
@@ -169,7 +169,7 @@ public extension MessageStorage {
     /// The PidTagFolderId property ([MS-OXPROPS] section 2.700) contains the Folder ID structure ([MSOXCDATA] section 2.2.1.1) of the folder currently being synchronized.
     /// For details about the presence of the PidTagFolderId property in message change headers, see the
     /// SynchronizationExtraFlags field in section 2.2.3.2.1.1.1.
-    var folderId: UInt64? {
+    var folderId: Int64? {
         return getProperty(id: .tagFolderId)
     }
     
@@ -214,7 +214,7 @@ public extension MessageStorage {
     /// The PidTagHierarchyChangeNumber property ([MS-OXPROPS] section 2.714) specifies the number
     /// of subfolders in the folder. The value of this property monotonically increases every time a subfolder is
     /// added to or deleted from the folder.
-    var hierarchyChangeNumber: UInt32? {
+    var hierarchyChangeNumber: Int32? {
         return getProperty(id: .tagHierarchyChangeNumber)
     }
     
@@ -234,7 +234,7 @@ public extension MessageStorage {
     /// Type: PtypInteger64 ([MS-OXCDATA] section 2.11.1)
     /// The PidTagMessageSizeExtended property ([MS-OXPROPS] section 2.791) contains the cumulative
     /// size, in bytes, of all content in the mailbox.
-    var messageSizeExtended: UInt64? {
+    var messageSizeExtended: Int64? {
         return getProperty(id: .tagMessageSize)
     }
     
@@ -298,7 +298,7 @@ public extension MessageStorage {
     /// The PidTagDeletedCountTotal property ([MS-OXPROPS] section 2.663) specifies the total number
     /// of messages that have been deleted from a folder, excluding messages that have been deleted from
     /// the folder's subfolders.
-    var deletedCountTotal: UInt32? {
+    var deletedCountTotal: Int32? {
         return getProperty(id: .tagDeletedCountTotal)
     }
     
@@ -518,7 +518,7 @@ public extension MessageStorage {
     /// The PidTagFolderType property ([MS-OXPROPS] section 2.696) specifies the type of the folder.
     /// The valid values of the PidTagFolderType property are listed in the following table.
     var folderType: FolderType? {
-        guard let rawValue: UInt32 = getProperty(id: .tagFolderType) else {
+        guard let rawValue: Int32 = getProperty(id: .tagFolderType) else {
             return nil
         }
         
@@ -532,7 +532,7 @@ public extension MessageStorage {
     /// section 2.2.7). The FreeBusyDetailed flag and the FreeBusySimple flag do not apply to the
     /// PidTagRights property.
     var rights: MessageRights? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRights) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRights) else {
             return nil
         }
         

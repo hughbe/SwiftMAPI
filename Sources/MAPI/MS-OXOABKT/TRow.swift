@@ -52,7 +52,7 @@ public struct TRow {
         
         /// ControlType ULONG 4 Type of the control. For more details, see the text that follows this table.
         let controlTypeRaw: UInt32 = try dataStream.read(endianess: .littleEndian)
-        guard let controlType = DisplayTableControlType(rawValue: controlTypeRaw) else {
+        guard let controlType = DisplayTableControlType(rawValue: Int32(bitPattern: controlTypeRaw)) else {
             throw MAPIError.corrupted
         }
         
@@ -60,7 +60,7 @@ public struct TRow {
         
         /// ControlFlags ULONG 4 Flags that describe the control's attributes. For more details, see the text that follows this table.
         let controlFlagsRaw: UInt32 = try dataStream.read(endianess: .littleEndian)
-        self.controlFlags = DisplayTableControlFlags(rawValue: controlFlagsRaw)
+        self.controlFlags = DisplayTableControlFlags(rawValue: Int32(bitPattern: controlFlagsRaw))
         
         /// ControlStructure CNTRL structure 12 Structure that contains data that is relevant to a particular control type.
         /// For more details, see section 2.2.2.1.3.

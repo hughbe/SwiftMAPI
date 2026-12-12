@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidMeetingType property ([MS-OXPROPS] section 2.171) indicates the type of Meeting Request object or Meeting Update object.
 /// The value of this property MUST be set to one of those listed in the following table.
-public enum MeetingType: UInt32 {
+public enum MeetingType: Int32 {
     /// Unspecified.
     case empty = 0x00000000
     

@@ -10,7 +10,7 @@
 /// The PidLidTaskHistory property ([MS-OXPROPS] section 2.320) indicates the type of change that was last made to the Task object.
 /// When the value of this property is set, the PidLidTaskLastUpdate property (section 2.2.2.2.10) MUST also be set to the current time.
 /// The value is one of the following (listed in order of decreasing priority).
-public enum TaskHistory: UInt32 {
+public enum TaskHistory: Int32 {
     /// The PidLidTaskDueDate property (section 2.2.2.2.5) changed.
     case dueDateChanged = 0x00000004
     

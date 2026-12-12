@@ -11,9 +11,9 @@
 /// how the Meeting object has changed.<27> This property is not required. The individual flags that
 /// can be set are as follows.
 public struct ChangeHighlight: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

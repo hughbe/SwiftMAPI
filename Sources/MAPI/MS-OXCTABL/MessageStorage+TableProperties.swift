@@ -22,7 +22,7 @@ public extension MessageStorage {
     /// 2.2.5.18.1, to specify a cursor to store. When the PidTagInstID property is included in the column
     /// set, the server sets the property to the same value for each row that is an instance of the same
     /// underlying data.
-    var instID: UInt64? {
+    var instID: Int64? {
         return getProperty(id: .tagInstID)
     }
 
@@ -33,7 +33,7 @@ public extension MessageStorage {
     /// 2.2.5.18) is sent, the client passes this property value in the RowInstanceNumber field to specify a
     /// cursor to store. When this property is included in the column set, the server sets it to a different
     /// value for each row that is an instance of the same underlying data.
-    var instanceNum: UInt32? {
+    var instanceNum: Int32? {
         return getProperty(id: .tagInstanceNum)
     }
     
@@ -42,7 +42,7 @@ public extension MessageStorage {
     /// The PidTagRowType property ([MS-OXPROPS] section 2.940) identifies the type of the row. The
     /// possible values are given in the following table.
     var rowType: RowType? {
-        guard let rawValue: UInt32 = getProperty(id: .tagRowType) else {
+        guard let rawValue: Int32 = getProperty(id: .tagRowType) else {
             return nil
         }
         
@@ -63,7 +63,7 @@ public extension MessageStorage {
     /// Because this property applies to a container in the hierarchy table, it is not present on objects in an
     /// offline address book (OAB). An OAB has its own structure for maintaining the hierarchy, using the
     /// OAB Public Folder Retrieval Protocol, as specified in [MS-OXPFOAB].
-    var depth: UInt32? {
+    var depth: Int32? {
         return getProperty(id: .tagDepth)
     }
 }

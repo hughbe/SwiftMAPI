@@ -10,7 +10,7 @@
 /// The PidLidContactLinkGlobalAddressListLinkState property ([MS-OXPROPS] section 2.73)
 /// specifies the state of the linking between the GAL contact and the duplicate contact.<8>
 /// The valid values for this property are specified in the following table.
-public enum ContactLinkGlobalAddressListLinkState: UInt32 {
+public enum ContactLinkGlobalAddressListLinkState: Int32 {
     /// The duplicate contact is not linked to the GAL contact or the GAL contact is not downloaded.
     case notLinkedOrNotDownloaded = 0x00000000
     

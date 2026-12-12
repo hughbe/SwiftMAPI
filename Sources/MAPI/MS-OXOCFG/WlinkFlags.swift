@@ -11,9 +11,9 @@
 /// condition in the following table applies and to 0 otherwise. The possible bit values are as follows.
 /// All bits not specified in the above table are reserved. They MUST be ignored, but if set, they are to be preserved.
 public struct WlinkFlags: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

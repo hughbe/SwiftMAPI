@@ -102,7 +102,7 @@ public extension MessageStorage {
     /// Value Meaning
     /// 0xFFFFFFFFFFFFFFFF Identifier for the anonymous user entry in the permissions list.
     /// 0x0000000000000000 Identifier for the default user entry in the permissions list.
-    var memberId: UInt64? {
+    var memberId: Int64? {
         return getProperty(id: .tagMemberId)
     }
     
@@ -126,7 +126,7 @@ public extension MessageStorage {
     /// The flags that are used to specify permissions are listed in the following table. The client and server
     /// MUST NOT set any other flags.
     var memberRights: MessageRights? {
-        guard let rawValue: UInt32 = getProperty(id: .tagMemberRights) else {
+        guard let rawValue: Int32 = getProperty(id: .tagMemberRights) else {
             return nil
         }
         

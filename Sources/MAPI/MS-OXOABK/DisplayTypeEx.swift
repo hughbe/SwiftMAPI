@@ -19,9 +19,9 @@
 /// The PidTagDisplayTypeEx property also includes information that indicates whether it is possible to
 /// share information from the user's own mailbox to the entity represented by an Address Book object.
 public struct DisplayTypeEx: OptionSet {
-    public let rawValue: UInt32
+    public let rawValue: Int32
 
-    public init(rawValue: UInt32) {
+    public init(rawValue: Int32) {
         self.rawValue = rawValue
     }
 

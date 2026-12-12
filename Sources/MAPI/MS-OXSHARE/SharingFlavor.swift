@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidSharingFlavor property ([MS-OXPROPS] section 2.245) specifies the type of Sharing Message object.
 /// This property MUST be set to one of the following values.
-public enum SharingFlavor: UInt32 {
+public enum SharingFlavor: Int32 {
     /// A sharing invitation for a special folder.
     case sharingInvitationForSpecialFolder = 0x00020310
     

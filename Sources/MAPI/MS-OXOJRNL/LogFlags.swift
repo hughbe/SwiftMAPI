@@ -10,7 +10,7 @@
 /// The PidLidLogFlags property ([MS-OXPROPS] section 2.166) contains bits that specify whether the
 /// Journal object has a journal-associated attachment. This property MUST be set to one of the values
 /// in the following table.
-public enum LogFlags: UInt32 {
+public enum LogFlags: Int32 {
     case noAssociatedAttachment = 0x00000000
     case hasAssociatedAttachment = 0x40000000
 }

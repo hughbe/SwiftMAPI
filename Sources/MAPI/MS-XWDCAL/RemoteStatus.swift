@@ -10,7 +10,7 @@
 /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
 /// The PidLidRemoteStatus property ([MS-OXPROPS] section 2.228) gets or sets a value that indicates the remote status of the calendar item.
 /// The following table lists the valid values for this property.
-public enum RemoteStatus: UInt32 {
+public enum RemoteStatus: Int32 {
     /// No status
     case noStatus = 0
     

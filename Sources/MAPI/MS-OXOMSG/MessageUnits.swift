@@ -15,7 +15,7 @@
 /// The PidTagExpiryUnits property ([MS-OXPROPS] section 2.684) is used to describe the unit of time
 /// that the value of the PidTagExpiryNumber property (section 2.2.3.5) multiplies. If set, the following
 /// are the valid values of this property.
-public enum MessageUnits: UInt32 {
+public enum MessageUnits: Int32 {
     /// For example, 60 seconds.
     case minutes = 0x00000000
     

@@ -9,7 +9,7 @@
 /// This property can have exactly one of the following values:
 /// The default value is MAPI_MH_DP_PRIVATE_UA, that is, a MAPI client.
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagdeliverypoint-canonical-property
-public enum DeliveryPoint: UInt32 {
+public enum DeliveryPoint: Int32 {
     /// MAPI_MH_DP_PUBLIC_UA Delivered to a public user agent, or public service provider.
     case publicUA = 0
     
