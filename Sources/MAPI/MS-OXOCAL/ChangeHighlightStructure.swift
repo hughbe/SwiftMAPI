@@ -18,6 +18,10 @@ public struct ChangeHighlightStructure {
     public init(dataStream: inout DataStream) throws {
         /// ChangeHighlightSize (4 bytes): The size of the ChangeHighlightValue and Reserved fields combined.
         self.changeHighlightSize = try dataStream.read(endianess: .littleEndian)
+        // The size covers the 4-byte ChangeHighlightValue, so anything smaller cannot be valid.
+        if self.changeHighlightSize < 4 {
+            throw MAPIError.corrupted
+        }
         
         /// ChangeHighlightValue (4 bytes): The value of the PidLidChangeHighlight property (section 2.2.6.2) in the
         /// Exception Embedded Message object.
@@ -26,10 +30,6 @@ public struct ChangeHighlightStructure {
         
         /// Reserved (variable): Reserved.<15> This field is reserved for future enhancements and is not used.
         /// This field is not read or written to.
-        if self.changeHighlightSize > 4 {
-            self.reserved = try dataStream.readBytes(count: Int(self.changeHighlightSize) - 4)
-        } else {
-            self.reserved = []
-        }
+        self.reserved = try dataStream.readBytes(count: Int(self.changeHighlightSize) - 4)
     }
 }

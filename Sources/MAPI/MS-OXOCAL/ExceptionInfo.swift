@@ -64,7 +64,8 @@ public struct ExceptionInfo {
         /// Embedded Message object. *This field is present only when the ARO_SUBJECT flag is set in the
         /// OverrideFlags field.
         if self.overrideFlags.contains(.subject) {
-            self.subject = try dataStream.readString8(count: Int(self.subjectLength!) - 1)
+            // SubjectLength2 is the byte count of Subject; SubjectLength is that plus 1.
+            self.subject = try dataStream.readString8(count: Int(self.subjectLength2!))
         } else {
             self.subject = nil
         }
@@ -117,7 +118,8 @@ public struct ExceptionInfo {
         /// (section 2.2.1.4) in the Exception Embedded Message object. *This field is present only when the
         /// ARO_LOCATION flag is set in the OverrideFlags field.
         if self.overrideFlags.contains(.location) {
-            self.location = try dataStream.readString8(count: Int(self.locationLength!) - 1)
+            // LocationLength2 is the byte count of Location; LocationLength is that plus 1.
+            self.location = try dataStream.readString8(count: Int(self.locationLength2!))
         } else {
             self.location = nil
         }

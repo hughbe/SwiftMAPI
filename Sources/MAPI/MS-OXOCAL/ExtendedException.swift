@@ -127,10 +127,8 @@ public struct ExtendedException {
         /// OverrideFlags field of the ExtendedException structure's associated ExceptionInfo structure.
         /// For details, see the description of the OverrideFlags field in section 2.2.1.44.2.
         if overrideFlags.contains(.subject) || overrideFlags.contains(.location) {
+            // Unlike ReservedBlockEE1Size, the spec does not require this to be zero, so skip any reserved bytes.
             self.reservedBlockEE2Size = try dataStream.read(endianess: .littleEndian)
-            if self.reservedBlockEE2Size != 0x00000000 {
-                throw MAPIError.corrupted
-            }
         } else {
             self.reservedBlockEE2Size = nil
         }

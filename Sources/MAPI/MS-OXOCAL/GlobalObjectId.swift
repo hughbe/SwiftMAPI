@@ -20,9 +20,14 @@ public struct GlobalObjectId {
     public let m: UInt8
     public let d: UInt8
     public let creationTime: Date
-    public let x: UInt8
+    public let x: UInt64
     public let size: UInt32
     public let data: [UInt8]
+
+    /// The year from YH and YL. [MS-OXOCAL] 4.1.2.1: the 2-byte year is stored big-endian (YH first).
+    public var year: UInt16 {
+        return UInt16(yh) << 8 | UInt16(yl)
+    }
 
     public init(dataStream: inout DataStream) throws {
         /// Byte Array ID (16 bytes): An array of 16 bytes identifying this BLOB as a Global Object ID. The byte array MUST be as follows:
@@ -50,7 +55,7 @@ public struct GlobalObjectId {
         
         /// X (8 bytes): Reserved, MUST be all zeros.
         self.x = try dataStream.read(endianess: .littleEndian)
-        if self.x != 0x00000000 {
+        if self.x != 0 {
             throw MAPIError.corrupted
         }
         
