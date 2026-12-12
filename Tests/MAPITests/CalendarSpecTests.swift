@@ -848,4 +848,35 @@ final class CalendarSpecTests: XCTestCase {
         XCTAssertEqual(30, startDateEtc.defaultRetentionPeriod)
         XCTAssertEqual(utc(2020, 10, 17, 18, 31, 46), startDateEtc.startDate)
     }
+
+    static var allTests = [
+        ("testWeeklyRecurrenceWithoutExceptions", testWeeklyRecurrenceWithoutExceptions),
+        ("testWeeklyRecurrenceWithExceptions", testWeeklyRecurrenceWithExceptions),
+        ("testWriterVersion2_3008HasNoChangeHighlight", testWriterVersion2_3008HasNoChangeHighlight),
+        ("testDailyRecurrenceWithDeletedInstances", testDailyRecurrenceWithDeletedInstances),
+        ("testMonthNthRecurrenceWithExceptions", testMonthNthRecurrenceWithExceptions),
+        ("testYearlyRecurrenceWithExceptions", testYearlyRecurrenceWithExceptions),
+        ("testYearlyHebrewLunarRecurrenceWithExceptions", testYearlyHebrewLunarRecurrenceWithExceptions),
+        ("testExceptionCountMustMatchModifiedInstanceCount", testExceptionCountMustMatchModifiedInstanceCount),
+        ("testMonthPatternTypes", testMonthPatternTypes),
+        ("testHjMonthNthWeekdays", testHjMonthNthWeekdays),
+        ("testStandaloneRecurrencePatternWithSlidingFlag", testStandaloneRecurrencePatternWithSlidingFlag),
+        ("testDayOfWeekBits", testDayOfWeekBits),
+        ("testInvalidRecurrencePatternValuesThrow", testInvalidRecurrencePatternValuesThrow),
+        ("testExceptionInfoWithEveryOverride", testExceptionInfoWithEveryOverride),
+        ("testExceptionInfoEmptySubjectUsesSubjectLength2", testExceptionInfoEmptySubjectUsesSubjectLength2),
+        ("testChangeHighlightWithReservedBytes", testChangeHighlightWithReservedBytes),
+        ("testChangeHighlightSizeSmallerThanValueThrows", testChangeHighlightSizeSmallerThanValueThrows),
+        ("testExtendedExceptionSubjectOnlyWithReservedBlockEE2", testExtendedExceptionSubjectOnlyWithReservedBlockEE2),
+        ("testExtendedExceptionReservedBlockEE1MustBeEmpty", testExtendedExceptionReservedBlockEE1MustBeEmpty),
+        ("testGlobalObjectId", testGlobalObjectId),
+        ("testCleanGlobalObjectId", testCleanGlobalObjectId),
+        ("testGlobalObjectIdReservedXMustBeZero", testGlobalObjectIdReservedXMustBeZero),
+        ("testAppointmentTimeZoneDefinition", testAppointmentTimeZoneDefinition),
+        ("testTZRuleFlagBits", testTZRuleFlagBits),
+        ("testTimeZoneStruct", testTimeZoneStruct),
+        ("testScheduleInfoAppointmentTombstone", testScheduleInfoAppointmentTombstone),
+        ("testRecordGlobalObjectIdSizeMustMatch", testRecordGlobalObjectIdSizeMustMatch),
+        ("testStartDateEtc", testStartDateEtc),
+    ]
 }

@@ -785,4 +785,36 @@ final class MessageSpecTests: XCTestCase {
         var empty = DataStream([UInt8]())
         XCTAssertEqual(0, try SerializedReplidGuidMap(dataStream: &empty).values.count)
     }
+
+    static var allTests = [
+        ("testConversationIndexSpecExample", testConversationIndexSpecExample),
+        ("testConversationIndexFromOutlook", testConversationIndexFromOutlook),
+        ("testConversationIndexResponseLevels", testConversationIndexResponseLevels),
+        ("testConversationIndexRejectsBadSizes", testConversationIndexRejectsBadSizes),
+        ("testReportTagSpecExample", testReportTagSpecExample),
+        ("testReportTagRejectsBadCookie", testReportTagRejectsBadCookie),
+        ("testVerbStreamSpecExample", testVerbStreamSpecExample),
+        ("testVerbStreamHandBuilt", testVerbStreamHandBuilt),
+        ("testVerbStreamRejectsBadVersions", testVerbStreamRejectsBadVersions),
+        ("testBusinessCardDisplayDefinitionFromOutlook", testBusinessCardDisplayDefinitionFromOutlook),
+        ("testFieldInfoBits", testFieldInfoBits),
+        ("testFieldInfoFontSize", testFieldInfoFontSize),
+        ("testBusinessCardDisplayDefinitionHandBuilt", testBusinessCardDisplayDefinitionHandBuilt),
+        ("testBusinessCardDisplayDefinitionExtraInfoStaysInsideItsSize", testBusinessCardDisplayDefinitionExtraInfoStaysInsideItsSize),
+        ("testBusinessCardDisplayDefinitionRejectsBadHeader", testBusinessCardDisplayDefinitionRejectsBadHeader),
+        ("testDistributionListStream", testDistributionListStream),
+        ("testDistributionListStreamFlags", testDistributionListStreamFlags),
+        ("testDistributionListStreamRejectsBadFields", testDistributionListStreamRejectsBadFields),
+        ("testTRowSetSpecExample", testTRowSetSpecExample),
+        ("testTRowSetOffsetsAreRelativeToTheRowSet", testTRowSetOffsetsAreRelativeToTheRowSet),
+        ("testTRowSetRejectsBadInput", testTRowSetRejectsBadInput),
+        ("testContactLinkEntryFromOutlook", testContactLinkEntryFromOutlook),
+        ("testContactLinkEntryHandBuilt", testContactLinkEntryHandBuilt),
+        ("testContactLinkEntryRejectsWrongFieldSize", testContactLinkEntryRejectsWrongFieldSize),
+        ("testPredecessorChangeListSpecExample", testPredecessorChangeListSpecExample),
+        ("testPredecessorChangeListFromOutlook", testPredecessorChangeListFromOutlook),
+        ("testXIDSizes", testXIDSizes),
+        ("testExtendedFolderFlags", testExtendedFolderFlags),
+        ("testSerializedReplidGuidMap", testSerializedReplidGuidMap),
+    ]
 }
