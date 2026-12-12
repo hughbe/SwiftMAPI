@@ -67,7 +67,7 @@ public struct AppointmentRecurrencePattern {
         /// field is specified by the ExceptionCount field. For details about the ExceptionInfo structure, see
         /// section 2.2.1.44.2.
         var exceptionInfo: [ExceptionInfo] = []
-        exceptionInfo.reserveCapacity(Int(self.exceptionCount))
+        exceptionInfo.reserveCapacity(min(Int(self.exceptionCount), dataStream.remainingCount))
         for _ in 0..<self.exceptionCount {
             let info = try ExceptionInfo(dataStream: &dataStream)
             exceptionInfo.append(info)
@@ -88,7 +88,7 @@ public struct AppointmentRecurrencePattern {
         /// structures in this field is specified by the ExceptionCount field. For details about the
         /// ExtendedException structure, see section 2.2.1.44.4.
         var extendedException: [ExtendedException] = []
-        extendedException.reserveCapacity(Int(self.exceptionCount))
+        extendedException.reserveCapacity(min(Int(self.exceptionCount), dataStream.remainingCount))
         for i in 0..<self.exceptionCount {
             let exception = try ExtendedException(dataStream: &dataStream, writerVersion: self.writerVersion2, overrideFlags: exceptionInfo[Int(i)].overrideFlags)
             extendedException.append(exception)

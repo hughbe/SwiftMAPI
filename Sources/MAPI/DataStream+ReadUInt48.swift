@@ -8,14 +8,27 @@
 import DataStream
 
 internal extension DataStream {
-    mutating func readUInt48() throws  -> UInt64 {
-        let b1: UInt8 = try read()
-        let b2: UInt8 = try read()
-        let b3: UInt8 = try read()
-        let b4: UInt8 = try read()
-        let b5: UInt8 = try read()
-        let b6: UInt8 = try read()
-        
-        return UInt64(b1) | (UInt64(b2) << 8) | (UInt64(b3) << 16) | (UInt64(b4) << 24) | (UInt64(b5) << 32) | (UInt64(b6) << 40)
+    /// Reads a 6-byte GLOBCNT. GLOBCNT values are stored most significant byte first: Exchange and Outlook
+    /// increment the last byte, and the GLOBSET encoding in [MS-OXCFXICS] 2.2.2.6 shares their leading
+    /// ("high-order") bytes.
+    mutating func readUInt48() throws -> UInt64 {
+        let high: UInt16 = try read(endianess: .bigEndian)
+        let low: UInt32 = try read(endianess: .bigEndian)
+        return UInt64(high) << 32 | UInt64(low)
+    }
+}
+
+internal extension OutputDataStream {
+    /// Writes a 6-byte GLOBCNT, most significant byte first.
+    mutating func writeUInt48(_ value: UInt64) {
+        write(UInt16(truncatingIfNeeded: value >> 32), endianess: .bigEndian)
+        write(UInt32(truncatingIfNeeded: value), endianess: .bigEndian)
+    }
+}
+
+internal extension UInt64 {
+    /// The GLOBCNT of a FID, MID or CN read as a little-endian UInt64: bytes 2 to 7, most significant first.
+    var globalCounterOfLittleEndianId: UInt64 {
+        return (self >> 16).byteSwapped >> 16
     }
 }

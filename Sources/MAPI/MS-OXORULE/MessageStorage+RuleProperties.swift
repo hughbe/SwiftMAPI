@@ -182,8 +182,18 @@ public extension MessageStorage {
     /// relationship operator, which is specified in the RelOp field of the PropertyRestriction
     /// structure, is set to RELOP_NE.
     /// For more details about restrictions, see [MS-OXCDATA] section 2.12.
-    var ruleCondition: Data? {
-        return getProperty(id: .tagRuleCondition)
+    var ruleCondition: Restriction? {
+        if let restriction: Restriction = getProperty(id: .tagRuleCondition) {
+            return restriction
+        }
+
+        // Stores that keep PtypRestriction values as their serialized bytes.
+        guard let data: Data = getProperty(id: .tagRuleCondition) else {
+            return nil
+        }
+
+        var dataStream = DataStream(data)
+        return try? Restriction(dataStream: &dataStream, standard: true)
     }
     
     /// [MS-OXORULE] 2.2.1.3.1.10 PidTagRuleActions Property
@@ -200,8 +210,20 @@ public extension MessageStorage {
     /// specified in [MS-OXORULE] section 2.2.5.1.2.7.
     /// Sections 3.1.4.3.2.1 and 3.1.4.3.5 specify when these actions are specified in the delegate rule. For
     /// more details about rule actions, see [MS-OXORULE] section 2.2.5.
-    var ruleActions: Data? {
-        return getProperty(id: .tagRuleActions)
+    var ruleActions: RuleAction? {
+        if let actions: RuleAction = getProperty(id: .tagRuleActions) {
+            return actions
+        }
+
+        // Stores that keep PtypRuleAction values as their serialized bytes: one RuleAction structure, whose
+        // 16-bit NoOfActions field is the count of the ActionBlocks that follow ([MS-OXCDATA] 2.11.1,
+        // [MS-OXORULE] 2.2.5, 4.1.1).
+        guard let data: Data = getProperty(id: .tagRuleActions) else {
+            return nil
+        }
+
+        var dataStream = DataStream(data)
+        return try? RuleAction(dataStream: &dataStream, standard: true)
     }
     
     /// [MS-OXORULE] 2.2.4.1.1 PidTagRuleMessageName Property

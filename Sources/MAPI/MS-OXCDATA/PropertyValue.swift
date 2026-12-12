@@ -21,12 +21,16 @@ import WindowsDataTypes
 public struct PropertyValue {
     public let propertyValue: Any?
     
+    /// `standard` selects the count widths ([MS-OXCDATA] 2.11.1, 2.11.1.1): `true` for ROP buffers (standard rules,
+    /// RopRestrict and so on), where byte counts for PtypBinary values are 16 bits wide, and `false` for extended rules
+    /// ([MS-OXORULE] 2.2.4), where they are 32 bits wide. Value counts for PtypMultiple values are 32 bits wide in both.
     public init(dataStream: inout DataStream, type: PropertyType, standard: Bool) throws {
-        
+        /// [MS-OXCDATA] 2.11.1: "In the context of ROP buffers ... byte counts for PtypBinary property values are 16 bits
+        /// wide and value counts for all PtypMultiple property values are 32 bits wide."
         func readMultipleValues<T>(readFunc: (inout DataStream) throws -> T) throws -> [T] {
-            let count = try dataStream.readCOUNT(standard: standard)
+            let count: UInt32 = try dataStream.read(endianess: .littleEndian)
             var results: [T] = []
-            results.reserveCapacity(Int(count))
+            results.reserveCapacity(min(Int(count), dataStream.remainingCount))
             for _ in 0..<count {
                 let result = try readFunc(&dataStream)
                 results.append(result)
@@ -49,7 +53,8 @@ public struct PropertyValue {
         case .floating64:
             self.propertyValue = try dataStream.readDouble(endianess: .littleEndian)
         case .currency:
-            self.propertyValue = Double(currency: try dataStream.read(endianess: .littleEndian))
+            /// PtypCurrency: 8 bytes; a 64-bit signed, scaled integer with four decimal places.
+            self.propertyValue = try dataStream.readCurrency()
         case .floatingTime:
             self.propertyValue = Date(floatingTime: try dataStream.readDouble(endianess: .littleEndian))
         case .errorCode:
@@ -69,12 +74,24 @@ public struct PropertyValue {
         case .guid:
             self.propertyValue = try GUID(dataStream: &dataStream)
         case .serverId:
-            let _ = try dataStream.readCOUNT(standard: standard)
-            self.propertyValue = try ServerId(dataStream: &dataStream)
+            /// PtypServerId: a COUNT field followed by that many bytes, which hold a structure as specified in section
+            /// 2.11.1.4 when its Ours field is 0x01 and a client-defined value of any size when Ours is 0x00.
+            let count = try dataStream.readCOUNT(standard: standard)
+            var serverIdData = try dataStream.readDataStream(count: Int(count))
+            if count > 0, try serverIdData.peek() as UInt8 == 0x01 {
+                self.propertyValue = try ServerId(dataStream: &serverIdData)
+                guard serverIdData.remainingCount == 0 else {
+                    throw MAPIError.corrupted
+                }
+            } else {
+                self.propertyValue = Data(try serverIdData.readBytes(count: Int(count)))
+            }
         case .restriction:
             self.propertyValue = try Restriction(dataStream: &dataStream, standard: standard)
         case .ruleAction:
-            self.propertyValue = try readMultipleValues { try RuleAction(dataStream: &$0, standard: standard) }
+            /// PtypRuleAction: "a 16-bit COUNT field followed by that many rule action structures": that is a single
+            /// RuleAction structure ([MS-OXORULE] 2.2.5), whose NoOfActions field is the count.
+            self.propertyValue = try RuleAction(dataStream: &dataStream, standard: standard)
         case .binary:
             let count = try dataStream.readCOUNT(standard: standard)
             self.propertyValue = Data(try dataStream.readBytes(count: Int(count)))
@@ -87,7 +104,7 @@ public struct PropertyValue {
         case .multipleFloating64:
             self.propertyValue = try readMultipleValues { try $0.readDouble(endianess: .littleEndian) }
         case .multipleCurrency:
-            self.propertyValue = try readMultipleValues { Double(currency: try $0.read(endianess: .littleEndian)) }
+            self.propertyValue = try readMultipleValues { try $0.readCurrency() }
         case .multipleFloatingTime:
             self.propertyValue = try readMultipleValues { Date(floatingTime: try $0.readDouble(endianess: .littleEndian)) }
         case .multipleInteger64:
@@ -106,12 +123,20 @@ public struct PropertyValue {
                 return Data(try dataStream.readBytes(count: Int(count)))
             }
         case .unknown:
-            self.propertyValue = nil
+            /// The size of a value of an unrecognised type is unknown, so nothing after it could be read.
+            throw MAPIError.corrupted
         }
     }
 }
 
 fileprivate extension DataStream {
+    /// PtypCurrency ([MS-OXCDATA] 2.11.1) is signed: a negative amount has the top bit set.
+    mutating func readCurrency() throws -> Double {
+        let value: Int64 = try read(endianess: .littleEndian)
+        return Double(value) / 10000
+    }
+
+    /// A COUNT field ([MS-OXCDATA] 2.11.1.1): 16 bits wide in ROP buffers, 32 bits wide in extended rules.
     mutating func readCOUNT(standard: Bool) throws -> UInt32 {
         if standard {
             return UInt32(try read(endianess: .littleEndian) as UInt16)

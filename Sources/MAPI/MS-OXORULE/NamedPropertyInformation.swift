@@ -29,7 +29,7 @@ public struct NamedPropertyInformation {
         /// uniquely identifies the named property within an extended rule. There MUST be one property ID
         /// in this array for each PropertyName structure in the NamedProperties field.
         var propIds: [UInt16] = []
-        propIds.reserveCapacity(Int(self.noOfNamedProps))
+        propIds.reserveCapacity(min(Int(self.noOfNamedProps), dataStream.remainingCount))
         for _ in 0..<self.noOfNamedProps {
             let propId: UInt16 = try dataStream.read(endianess: .littleEndian)
             propIds.append(propId)
@@ -48,10 +48,13 @@ public struct NamedPropertyInformation {
         /// NamedProperties (variable): An array of PropertyName structures, each of which contains details about a named
         /// property. The format of the PropertyName structure is specified in [MSOXCDATA] section 2.6.1. The PropertyName
         /// structures in this field MUST coincide with the property IDs in the PropIds field.
+        /// The PropertyName structures are read from exactly NamedPropertiesSize bytes, so the structure that follows starts
+        /// where that size says it does.
+        var namedPropertiesData = try dataStream.readDataStream(count: Int(self.namedPropertiesSize))
         var namedProperties: [PropertyName] = []
-        namedProperties.reserveCapacity(Int(self.noOfNamedProps))
+        namedProperties.reserveCapacity(min(Int(self.noOfNamedProps), namedPropertiesData.remainingCount))
         for _ in 0..<self.noOfNamedProps {
-            let namedProperty = try PropertyName(dataStream: &dataStream)
+            let namedProperty = try PropertyName(dataStream: &namedPropertiesData)
             namedProperties.append(namedProperty)
         }
         

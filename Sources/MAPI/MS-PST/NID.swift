@@ -30,7 +30,8 @@ public struct NID {
         if let type = NIDType(rawValue: rawType) {
             self.type = type
         } else {
-            self.type = .internal
+            /// 0x09 and 0x14 to 0x1E are not assigned; don't report them as NID_TYPE_INTERNAL. `rawValue & 0x1F` keeps the bits.
+            self.type = .unknown
         }
         
         /// nidIndex (27 bits): The identification portion of the NID.
@@ -38,7 +39,7 @@ public struct NID {
     }
     
     public init(type: NIDType, nid: NID) {
-        self.init(rawValue: (nid.rawValue & 0xffffffe0) | UInt32(type.rawValue))
+        self.init(rawValue: (nid.rawValue & 0xffffffe0) | (UInt32(type.rawValue) & 0x1F))
     }
     
     /// [MS-PST] 2.4.1 Special Internal NIDs

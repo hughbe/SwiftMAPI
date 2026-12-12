@@ -6,6 +6,7 @@
 //
 
 import DataStream
+import MAPI
 import Foundation
 import WindowsDataTypes
 

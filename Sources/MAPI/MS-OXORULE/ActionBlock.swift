@@ -30,6 +30,10 @@ public struct ActionBlock {
         } else {
             self.actionLength = try dataStream.read(endianess: .littleEndian)
         }
+
+        /// The fields that follow are read from exactly ActionLength bytes, so the next ActionBlock starts in the right
+        /// place whatever the ActionData holds.
+        var dataStream = try dataStream.readDataStream(count: Int(self.actionLength))
         
         /// ActionType (1 byte): An integer that specifies the type of action (2). The valid actions (2) are listed in the following table.
         let actionTypeRaw: UInt8 = try dataStream.read()
@@ -81,7 +85,9 @@ public struct ActionBlock {
             /// DAM and places the entire content of the ActionBlocks field of the RuleAction structure in the
             /// PidTagClientActions property (section 2.2.6.6) on the DAM as specified in sections 3.2.5.1.2, 2.2.6,
             /// and 2.2.6.6.
-            self.actionData = try dataStream.readBytes(count: Int(self.actionLength))
+            /// ActionLength also covers the ActionType, ActionFlavor and ActionFlags fields, so the client data is what
+            /// remains of the block.
+            self.actionData = try dataStream.readBytes(count: dataStream.remainingCount)
         case .forward, .delegate:
             /// [MS-OXORULE] 2.2.5.1.2.4 OP_FORWARD and OP_DELEGATE ActionData Structure
             /// The ActionData structure that MUST be used with the "OP_FORWARD" and "OP_DELEGATE" action (2)
@@ -160,27 +166,27 @@ public struct ActionBlock {
         
         /// PR (Bitmask 0x00000001): Preserves the sender information and indicates that the message was autoforwarded.
         /// Can be combined with the NC ActionFlavor flag.
-        public static let pr = Flavor(rawValue: 0x00000080)
+        public static let pr = Flavor(rawValue: 0x00000001)
         
         /// NC (Bitmask 0x00000002): Forwards the message without making any changes to the message.
         /// Can be combined with the PR ActionFlavor flag.
-        public static let nc = Flavor(rawValue: 0x00000040)
+        public static let nc = Flavor(rawValue: 0x00000002)
         
         /// AT (Bitmask 0x00000004): Forwards the message as an attachment. This value MUST NOT be combined with other
         /// ActionFlavor flags.
-        public static let at = Flavor(rawValue: 0x00000020)
+        public static let at = Flavor(rawValue: 0x00000004)
         
         /// TM (Bitmask 0x00000008): Indicates that the message SHOULD<5> be forwarded as a Short Message Service (SMS)
         /// text message. This value MUST NOT be combined with other ActionFlavor flags.
-        public static let tm = Flavor(rawValue: 0x00000010)
+        public static let tm = Flavor(rawValue: 0x00000008)
         
         /// NS (Bitmask 0x00000001): The server SHOULD NOT<6> send the message to the message sender (the reply template
         /// MUST contain recipients (2) in this case).
-        public static let ns = Flavor(rawValue: 0x00000080)
+        public static let ns = Flavor(rawValue: 0x00000001)
         
         /// ST (Bitmask 0x00000002): Server will use fixed, server-defined text in the reply message and ignore the text in the
         /// reply template. This text is an implementation detail.
-        public static let st = Flavor(rawValue: 0x00000040)
+        public static let st = Flavor(rawValue: 0x00000002)
         
         public static let all: Flavor = [.pr, .nc, .at, .tm, .ns, .st]
     }
@@ -242,7 +248,11 @@ public struct ActionBlock {
             if self.folderInThisStore == 0x00 {
                 self.folderEID = try dataStream.readBytes(count: Int(self.folderEIDSize))
             } else {
-                self.folderEID = try ServerEid(dataStream: &dataStream)
+                var folderEIDData = try dataStream.readDataStream(count: Int(self.folderEIDSize))
+                self.folderEID = try ServerEid(dataStream: &folderEIDData)
+                guard folderEIDData.remainingCount == 0 else {
+                    throw MAPIError.corrupted
+                }
             }
         }
     }
@@ -344,9 +354,15 @@ public struct ActionBlock {
         public let recipientBlocks: [RecipientBlockData]
         
         public init(dataStream: inout DataStream, standard: Bool) throws {
-            /// RecipientCount (4 bytes): An integer that specifies the number of RecipientBlockData structures, as specified
+            /// RecipientCount (2 bytes or 4 bytes): An integer that specifies the number of RecipientBlockData structures, as specified
             /// in section 2.2.5.1.2.4.1, contained in the RecipientBlocks field. This number MUST be greater than zero.
-            self.recipientCount = try dataStream.read(endianess: .littleEndian)
+            /// The packet diagram gives the width as "2 bytes or 4 bytes": 2 bytes in standard rules, like the other counts in
+            /// a RuleAction, and 4 bytes in extended rules ([MS-OXODLGT] 4.1.4 shows a standard rule's count as 0x0001).
+            if standard {
+                self.recipientCount = UInt32(try dataStream.read(endianess: .littleEndian) as UInt16)
+            } else {
+                self.recipientCount = try dataStream.read(endianess: .littleEndian)
+            }
             if self.recipientCount == 0 {
                 throw MAPIError.corrupted
             }
@@ -354,7 +370,7 @@ public struct ActionBlock {
             /// RecipientBlocks (variable): An array of RecipientBlockData structures, each of which specifies
             /// information about one recipient (2).
             var recipientBlocks: [RecipientBlockData] = []
-            recipientBlocks.reserveCapacity(Int(self.recipientCount))
+            recipientBlocks.reserveCapacity(min(Int(self.recipientCount), dataStream.remainingCount))
             for _ in 0..<self.recipientCount {
                 let recipientBlock = try RecipientBlockData(dataStream: &dataStream, standard: standard)
                 recipientBlocks.append(recipientBlock)
@@ -386,7 +402,7 @@ public struct ActionBlock {
                 /// that provides some information about the recipient (2). The format of the TaggedPropertyValue structure
                 /// is specified in [MS-OXCDATA] section 2.11.4.
                 var propertyValues: [TaggedPropertyValue] = []
-                propertyValues.reserveCapacity(Int(self.noOfProperties))
+                propertyValues.reserveCapacity(min(Int(self.noOfProperties), dataStream.remainingCount))
                 for _ in 0..<self.noOfProperties {
                     let propertyValue = try TaggedPropertyValue(dataStream: &dataStream, standard: standard)
                     propertyValues.append(propertyValue)

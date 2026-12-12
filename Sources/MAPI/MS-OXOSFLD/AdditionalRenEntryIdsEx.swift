@@ -26,6 +26,10 @@ public struct AdditionalRenEntryIdsEx {
                 break
             }
         }
+
+        guard dataStream.position - position <= size else {
+            throw MAPIError.corrupted
+        }
         
         self.persistData = persistData
     }
@@ -56,16 +60,41 @@ public struct AdditionalRenEntryIdsEx {
             /// DataElements (variable): An array of PersistElement structures (section 2.2.5.2), each of which contains the data about the
             /// special folder. The last PersistElement structure in the array is indicated either by the ELEMENT_SENTINEL value in the
             /// ElementID field of the PersistElement structure or by the end of the data stream.
-            let position = dataStream.position
-            var dataElements: [PersistElement] = []
-            while dataStream.position - position < Int(self.dataElementsSize) {
-                let dataElement = try PersistElement(dataStream: &dataStream)
-                dataElements.append(dataElement)
-                if dataElement.elementID == .sentinel {
-                    break
-                }
+            guard Int(self.dataElementsSize) <= dataStream.remainingCount else {
+                throw MAPIError.corrupted
             }
-            
+
+            let position = dataStream.position
+            let endPosition = position + Int(self.dataElementsSize)
+            func readDataElements() throws -> [PersistElement] {
+                var dataElements: [PersistElement] = []
+                while dataStream.position < endPosition {
+                    let dataElement = try PersistElement(dataStream: &dataStream)
+                    dataElements.append(dataElement)
+                    if dataElement.elementID == .sentinel {
+                        break
+                    }
+                }
+
+                guard dataStream.position <= endPosition else {
+                    throw MAPIError.corrupted
+                }
+
+                return dataElements
+            }
+
+            let dataElements: [PersistElement]
+            if self.persistID == .unknown {
+                /// A PersistData structure with an unknown PersistID MUST be ignored, so its DataElements are read if they can be,
+                /// and otherwise skipped rather than failing the whole property.
+                dataElements = (try? readDataElements()) ?? []
+            } else {
+                dataElements = try readDataElements()
+            }
+
+            /// The next PersistData structure starts DataElementsSize bytes after this one's DataElements field, whether or not an
+            /// ELEMENT_SENTINEL came first.
+            dataStream.position = endPosition
             self.dataElements = dataElements
         }
         

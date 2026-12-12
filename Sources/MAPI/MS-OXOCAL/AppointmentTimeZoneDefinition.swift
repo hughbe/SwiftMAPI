@@ -77,7 +77,7 @@ public struct AppointmentTimeZoneDefinition {
         /// TZRule structure ends. For details on the TZRule structure, see section 2.2.1.41.1 (represented
         /// in little-endian byte order).
         var rules: [TZRule] = []
-        rules.reserveCapacity(Int(self.cRules))
+        rules.reserveCapacity(min(Int(self.cRules), dataStream.remainingCount))
         for _ in 0..<self.cRules {
             let rule = try TZRule(dataStream: &dataStream)
             rules.append(rule)

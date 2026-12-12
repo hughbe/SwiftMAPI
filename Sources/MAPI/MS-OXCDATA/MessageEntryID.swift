@@ -89,8 +89,10 @@ public struct MessageEntryID: EntryID {
         providerUid.write(to: &dataStream)
         dataStream.write(messageType.rawValue, endianess: .littleEndian)
         folderDatabaseGuid.write(to: &dataStream)
-        dataStream.write(folderGlobalCounter, endianess: .littleEndian)
+        dataStream.writeUInt48(folderGlobalCounter)
+        dataStream.write(pad1, endianess: .littleEndian)
         messageDatabaseGuid.write(to: &dataStream)
-        dataStream.write(messageGlobalCounter, endianess: .littleEndian)
+        dataStream.writeUInt48(messageGlobalCounter)
+        dataStream.write(pad2, endianess: .littleEndian)
     }
 }

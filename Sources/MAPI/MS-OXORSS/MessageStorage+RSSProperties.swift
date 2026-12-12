@@ -54,7 +54,7 @@ public extension MessageStorage {
     /// The PidLidPostRssItemHash property ([MS-OXPROPS] section 2.207) contains a hash of the XML
     /// from the RSS feed or the atom feed. The hash is computed by using an implementation-dependent
     /// algorithm and is used to quickly determine whether two items are different.
-    var postRssItemHash: String? {
+    var postRssItemHash: UInt32? {
         return getProperty(name: .lidPostRssItemHash)
     }
     

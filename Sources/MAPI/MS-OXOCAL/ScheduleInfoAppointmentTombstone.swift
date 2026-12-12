@@ -50,7 +50,7 @@ public struct ScheduleInfoAppointmentTombstone {
         
         /// Records (variable): An array of Record structures (section 2.2.12.5.1), each of which specifies a tombstone.
         var records: [Record] = []
-        records.reserveCapacity(Int(self.recordsCount))
+        records.reserveCapacity(min(Int(self.recordsCount), dataStream.remainingCount))
         for _ in 0..<recordsCount {
             let record = try Record(dataStream: &dataStream)
             records.append(record)

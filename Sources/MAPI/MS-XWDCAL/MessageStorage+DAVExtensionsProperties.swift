@@ -664,7 +664,7 @@ public extension MessageStorage {
     /// definition items are ignored. Each PidNameExchDatabaseSchema Folder object can then in turn
     /// define its own set of PidNameExchDatabaseSchema Folder objects. These Folder objects are
     /// searched in the order that they appear in the property.
-    var exchDatabaseSchema: String? {
+    var exchDatabaseSchema: [String]? {
         return getProperty(name: .nameExchDatabaseSchema)
     }
     
@@ -685,7 +685,7 @@ public extension MessageStorage {
     /// ([MS-OXPROPS] section 2.427), and PidNameExchDatabaseSchema ([MS-OXPROPS] section
     /// 2.425) properties SHOULD be used together to define a Folder object's schema. Folder objects can
     /// contain separate content class and property definitions specific to a particular application.
-    var exchDataExpectedContentClass: String? {
+    var exchDataExpectedContentClass: [String]? {
         return getProperty(name: .nameExchDataExpectedContentClass)
     }
     
@@ -1004,7 +1004,7 @@ public extension MessageStorage {
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)
     /// The PidNameExchangeIntendedBusyStatus property ([MS-OXPROPS] section 2.418) gets or sets
     /// the busy status of the user during an appointment or meeting.
-    var exchangeIntendedBusyStatus: UInt32? {
+    var exchangeIntendedBusyStatus: String? {
         return getProperty(name: .nameExchangeIntendedBusyStatus)
     }
     

@@ -1234,7 +1234,7 @@ public extension MessageStorage {
     /// Type: PtypBoolean ([MS-OXCDATA] section 2.11.1)
     /// The PidTagHasNamedProperties property ([MS-OXPROPS] section 2.718) specifies whether this
     /// Message object supports named properties.
-    var hasNamedProperties: UInt32? {
+    var hasNamedProperties: Bool? {
         return getProperty(id: .tagHasNamedProperties)
     }
     

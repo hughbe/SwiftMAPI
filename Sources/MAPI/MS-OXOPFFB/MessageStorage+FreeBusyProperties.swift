@@ -176,7 +176,7 @@ public extension MessageStorage {
     /// [MS-OXOPFFB] 2.2.1.4.3 PidTagScheduleInfoFreeBusy Property
     /// Type: PtypBinary ([MS-OXCDATA] section 2.11.1)
     /// The PidTagScheduleInfoFreeBusy property ([MS-OXPROPS] section 2.967) SHOULD NOT be set and MUST be ignored upon receipt.
-    var scheduleInfoFreeBusy: UInt32? {
+    var scheduleInfoFreeBusy: Data? {
         return getProperty(id: .tagScheduleInfoFreeBusy)
     }
 }

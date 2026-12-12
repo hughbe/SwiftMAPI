@@ -159,7 +159,7 @@ public struct RecurrencePattern {
         /// contain duplicate entries. Deleted instances for which there is no corresponding value in the
         /// ModifiedInstanceDates field imply that they have been completely removed from the pattern.
         var deletedInstanceDates: [Date] = []
-        deletedInstanceDates.reserveCapacity(Int(self.deletedInstanceCount))
+        deletedInstanceDates.reserveCapacity(min(Int(self.deletedInstanceCount), dataStream.remainingCount))
         for _ in 0..<self.deletedInstanceCount {
             let deletedInstanceDate = Date(minutesSince1601: try dataStream.read(endianess: .littleEndian))
             deletedInstanceDates.append(deletedInstanceDate)
@@ -181,7 +181,7 @@ public struct RecurrencePattern {
         /// represented. The array SHOULD NOT contain duplicate entries. Every modified instance also has to
         /// have an entry in the DeletedInstanceDates field with the original instance date.
         var modifiedInstanceDates: [Date] = []
-        modifiedInstanceDates.reserveCapacity(Int(self.modifiedInstanceCount))
+        modifiedInstanceDates.reserveCapacity(min(Int(self.modifiedInstanceCount), dataStream.remainingCount))
         for _ in 0..<self.modifiedInstanceCount {
             let modifiedInstanceDate = Date(minutesSince1601: try dataStream.read(endianess: .littleEndian))
             modifiedInstanceDates.append(modifiedInstanceDate)

@@ -37,7 +37,7 @@ public struct EMSMDBEntryIdData: StoreEntryIDWrappedProviderData {
         /// to %x0C.00.00.00. For a public message store, this value MUST be set to %x06.00.00.00.
         let wrappedTypeRaw: UInt32 = try dataStream.read(endianess: .littleEndian)
         self.wrappedType = OpenStoreFlags(rawValue: wrappedTypeRaw)
-        if (mailboxStore && wrappedTypeRaw != 0x0C0000) && (publicFolderStore && wrappedTypeRaw != 0x060000) {
+        if (mailboxStore && wrappedTypeRaw != 0x0000000C) || (publicFolderStore && wrappedTypeRaw != 0x00000006) {
             throw MAPIError.corrupted
         }
         
@@ -52,9 +52,10 @@ public struct EMSMDBEntryIdData: StoreEntryIDWrappedProviderData {
                 return true
             }
             
+            /// A public store's EntryID normally ends after ServerShortname. Read anything else that isn't a V2/V3 block as a MailboxDN.
             let remainingCount = size - (dataStream.position - startPosition)
             if remainingCount < 4 {
-                return true
+                return remainingCount > 0
             }
             
             let magic: UInt32 = try dataStream.peek(endianess: .littleEndian)

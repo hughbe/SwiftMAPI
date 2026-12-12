@@ -6,8 +6,8 @@
         "repositoryURL": "https://github.com/hughbe/DataStream",
         "state": {
           "branch": null,
-          "revision": "86b274a78586e94e08028ddfac4ec09f09a5492d",
-          "version": "2.1.0"
+          "revision": "7e222b4c11940549154db309d93398be2161636b",
+          "version": "2.1.1"
         }
       },
       {
@@ -24,8 +24,8 @@
         "repositoryURL": "https://github.com/hughbe/WindowsDataTypes",
         "state": {
           "branch": null,
-          "revision": "470932b721d9f2590aca2ed5850e58cf5b4f0492",
-          "version": "1.0.13"
+          "revision": "495a7269e3638e6d50f4879d8f682815a48e3f27",
+          "version": "1.1.0"
         }
       }
     ]

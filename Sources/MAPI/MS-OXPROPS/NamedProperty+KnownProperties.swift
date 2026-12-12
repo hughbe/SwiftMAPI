@@ -685,7 +685,7 @@ public extension NamedProperty {
     /// Defining reference: [MS-OXOCAL] section 2.2.6.2
     /// Consuming reference: [MS-OXORMDR]
     /// Alternate names: dispidChangeHighlight
-    static let lidChangeHighlight = NamedProperty(set: .common,
+    static let lidChangeHighlight = NamedProperty(set: .appointment,
                                                                lid: 0x00008204)
     
     /// [MS-OXPROPS] 2.52 PidLidClassification
@@ -3536,7 +3536,7 @@ public extension NamedProperty {
     /// Area: Sharing
     /// Defining reference: [MS-OXSHARE] section 2.2.6
     static let lidSharingRangeEnd = NamedProperty(set: .sharing,
-                                                                lid: 0x00000008)
+                                                                lid: 0x00008A47)
 
     /// [MS-OXPROPS] 2.270 PidLidSharingRangeStart
     /// Canonical name: PidLidSharingRangeStart
@@ -5328,7 +5328,7 @@ public extension NamedProperty {
     /// Area: Common
     /// Defining reference: [MS-OXODOC] section 2.2.1.5
     /// Alternate names: urn:schemas-microsoft-com:office:office#Comments
-    static let nameComments = NamedProperty(set: .common,
+    static let nameComments = NamedProperty(set: .publicStrings,
                                                           name: "Comments")
 
     /// [MS-OXPROPS] 2.411 PidNameCompany
@@ -5340,7 +5340,7 @@ public extension NamedProperty {
     /// Area: Common
     /// Defining reference: [MS-OXODOC] section 2.2.1.21
     /// Alternate names: urn:schemas-microsoft-com:office:office#Company
-    static let nameCompany = NamedProperty(set: .common,
+    static let nameCompany = NamedProperty(set: .publicStrings,
                                                          name: "Company")
     
     /// [MS-OXPROPS] 2.412 PidNameContentBase

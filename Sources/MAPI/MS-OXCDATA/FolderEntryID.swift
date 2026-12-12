@@ -73,6 +73,7 @@ public struct FolderEntryID: EntryID {
         providerUid.write(to: &dataStream)
         dataStream.write(folderType.rawValue, endianess: .littleEndian)
         databaseGuid.write(to: &dataStream)
-        dataStream.write(globalCounter, endianess: .littleEndian)
+        dataStream.writeUInt48(globalCounter)
+        dataStream.write(pad, endianess: .littleEndian)
     }
 }

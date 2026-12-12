@@ -41,7 +41,7 @@ public struct TRowSet {
         /// ...
         /// RowN TRow structure 36 Last of cRows TRow structures.
         var rows: [TRow] = []
-        rows.reserveCapacity(Int(self.cRows))
+        rows.reserveCapacity(min(Int(self.cRows), dataStream.remainingCount))
         for _ in 0..<self.cRows {
             let row = try TRow(dataStream: &dataStream, rowSetBasePosition: position)
             rows.append(row)

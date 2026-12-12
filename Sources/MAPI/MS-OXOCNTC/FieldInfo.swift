@@ -37,7 +37,7 @@ public struct FieldInfo {
         /// FontSize (1 byte): An integer that specifies the font size, in points, of the text field. The font size MUST be between 3 and 32.
         /// The font size MUST zero if the text field is displayed as an empty line.
         let fontSize: UInt8 = try dataStream.read()
-        if fontSize < 3 || fontSize > 32 {
+        if fontSize != 0 && (fontSize < 3 || fontSize > 32) {
             throw MAPIError.corrupted
         }
         
@@ -69,17 +69,20 @@ public struct FieldInfo {
             self.rawValue = rawValue
         }
 
-        public static let centerAlign = TextFormat(rawValue: 0x02)
+        // Figure 1 numbers bits from the most significant: bits 0-1 MUST be 0, bit 2 is center align and
+        // bit 7 is multiline. Outlook writes values such as 0x0E, which would set both of the mutually
+        // exclusive align bits if bit 0 were the least significant.
+        public static let centerAlign = TextFormat(rawValue: 0x20)
         
-        public static let rightAlign = TextFormat(rawValue: 0x04)
+        public static let rightAlign = TextFormat(rawValue: 0x10)
         
         public static let underline = TextFormat(rawValue: 0x08)
         
-        public static let italic = TextFormat(rawValue: 0x10)
+        public static let italic = TextFormat(rawValue: 0x04)
         
-        public static let bold = TextFormat(rawValue: 0x20)
+        public static let bold = TextFormat(rawValue: 0x02)
 
-        public static let multiline = TextFormat(rawValue: 0x40)
+        public static let multiline = TextFormat(rawValue: 0x01)
 
         public static let all: TextFormat = [.centerAlign, .rightAlign, .underline, .italic, .bold, .multiline]
     }
@@ -93,11 +96,13 @@ public struct FieldInfo {
             self.rawValue = rawValue
         }
         
-        public static let rightToLeftReadingOrder = LabelFormat(rawValue: 0x20)
+        // Figure 2 numbers bits from the most significant: bits 0-4 MUST be 0, then right-to-left reading
+        // order, label to the left and label to the right.
+        public static let rightToLeftReadingOrder = LabelFormat(rawValue: 0x04)
         
-        public static let toTheLeft = LabelFormat(rawValue: 0x40)
+        public static let toTheLeft = LabelFormat(rawValue: 0x02)
         
-        public static let toTheRight = LabelFormat(rawValue: 0x80)
+        public static let toTheRight = LabelFormat(rawValue: 0x01)
 
         public static let all: LabelFormat = [.rightToLeftReadingOrder, .toTheLeft, .toTheRight]
     }

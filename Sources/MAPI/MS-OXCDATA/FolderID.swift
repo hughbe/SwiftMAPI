@@ -21,7 +21,7 @@ public struct FolderID {
     
     /// GlobalCounter (6 bytes): An unsigned integer identifying the folder within its Store object.
     public var globalCounter: UInt64 {
-        return rawValue >> 16
+        return rawValue.globalCounterOfLittleEndianId
     }
     
     public init(rawValue: UInt64) {

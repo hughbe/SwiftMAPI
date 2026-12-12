@@ -34,6 +34,11 @@ public struct AdditionalRenEntryIds {
     
     public init(data: [Data]) throws {
         func getEntryId(index: Int) throws -> EntryID? {
+            // A shorter array means the later folders don't exist.
+            guard index < data.count else {
+                return nil
+            }
+
             var dataStream = DataStream(data[index])
             if dataStream.count == 0 {
                 return nil
@@ -47,6 +52,6 @@ public struct AdditionalRenEntryIds {
         self.localFailuresEntryId = try getEntryId(index: 2)
         self.serverFailuresEntryId = try getEntryId(index: 3)
         self.junkEmailEntryId = try getEntryId(index: 4)
-        self.remainingData = [Data](data.suffix(from: 5))
+        self.remainingData = [Data](data.dropFirst(5))
     }
 }

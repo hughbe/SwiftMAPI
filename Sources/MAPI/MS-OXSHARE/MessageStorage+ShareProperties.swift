@@ -372,7 +372,7 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingDetail ([MS-OXPROPS] section 2.241)
-    var sharingDetail: String? {
+    var sharingDetail: UInt32? {
         return getProperty(name: .lidSharingDetail)
     }
 
@@ -393,14 +393,14 @@ public extension MessageStorage {
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingFilter ([MS-OXPROPS] section 2.243)
-    var sharingFilter: String? {
+    var sharingFilter: Data? {
         return getProperty(name: .lidSharingFilter)
     }
     
     /// [MS-OXSHARE] 2.2.6 Ignored Properties
     /// The following properties SHOULD NOT<10> be set and MUST be ignored upon receipt:
     ///  PidLidSharingFlags ([MS-OXPROPS] section 2.244)
-    var sharingFlags: UInt16? {
+    var sharingFlags: UInt32? {
         return getProperty(name: .lidSharingFlags)
     }
     

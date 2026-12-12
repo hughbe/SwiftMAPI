@@ -24,9 +24,26 @@ public struct ENTRYID {
     public var uid: GUID
     public var nid: NID
 
+    /// The ENTRYID structure is always 24 bytes: rgbFlags (4 bytes) + uid (16 bytes) + nid (4 bytes).
+    public static let size = 24
+
+    /// Reads an ENTRYID stored in a binary property of `size` bytes. Throws unless the value is exactly 24 bytes with zero
+    /// rgbFlags, so that another kind of EntryID (for example a 46-byte Folder EntryID in an OST or .msg file) isn't
+    /// mistaken for one.
+    public init(dataStream: inout DataStream, size: Int) throws {
+        guard size == ENTRYID.size else {
+            throw MAPIError.corrupted
+        }
+
+        try self.init(dataStream: &dataStream)
+        guard self.rgbFlags == 0x00000000 else {
+            throw MAPIError.corrupted
+        }
+    }
+
     public init(dataStream: inout DataStream) throws {
         /// rgbFlags (4 bytes): Flags; each of these bytes MUST be initialized to zero.
-        self.rgbFlags = try dataStream.read()
+        self.rgbFlags = try dataStream.read(endianess: .littleEndian)
         
         /// uid (16 bytes): The provider UID of this PST, which is the value of the PidTagRecordKey property in the message store.
         /// If this property does not exist, the PST client MAY generate a new unique ID, or reject the PST as invalid.

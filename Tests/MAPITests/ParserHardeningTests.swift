@@ -12,7 +12,7 @@ import XCTest
 
 final class ParserHardeningTests: XCTestCase {
     /// SplitMix64, so the inputs are the same on every run.
-    private struct SeededGenerator: RandomNumberGenerator {
+    struct SeededGenerator: RandomNumberGenerator {
         var state: UInt64
 
         mutating func next() -> UInt64 {
@@ -24,45 +24,54 @@ final class ParserHardeningTests: XCTestCase {
         }
     }
 
+    /// Every top-level parser an accessor can reach, with the arguments accessors pass.
+    static let parsers: [(String, (inout DataStream) throws -> Void)] = [
+        ("AppointmentRecurrencePattern", { _ = try AppointmentRecurrencePattern(dataStream: &$0) }),
+        ("AppointmentTimeZoneDefinition", { _ = try AppointmentTimeZoneDefinition(dataStream: &$0) }),
+        ("BusinessCardDisplayDefinition", { _ = try BusinessCardDisplayDefinition(dataStream: &$0) }),
+        ("ChangeHighlightStructure", { _ = try ChangeHighlightStructure(dataStream: &$0) }),
+        ("ContactLinkEntry", { _ = try ContactLinkEntry(dataStream: &$0) }),
+        ("DistListMemberInfo", { _ = try DistListMemberInfo(dataStream: &$0) }),
+        ("DistributionListStream", { _ = try DistributionListStream(dataStream: &$0) }),
+        ("EntryList", { _ = try EntryList(dataStream: &$0) }),
+        ("ExtendedFolderFlags", { _ = try ExtendedFolderFlags(dataStream: &$0) }),
+        ("ExtendedRuleMessageActions", { _ = try ExtendedRuleMessageActions(dataStream: &$0) }),
+        ("ExtendedRuleMessageCondition", { _ = try ExtendedRuleMessageCondition(dataStream: &$0) }),
+        ("FieldInfo", { _ = try FieldInfo(dataStream: &$0) }),
+        ("FlatEntryList", { _ = try FlatEntryList(dataStream: &$0) }),
+        ("GlobalObjectId", { _ = try GlobalObjectId(dataStream: &$0) }),
+        ("NamedPropertyInformation", { _ = try NamedPropertyInformation(dataStream: &$0) }),
+        ("PredecessorChangeList", { _ = try PredecessorChangeList(dataStream: &$0) }),
+        ("PropertyName", { _ = try PropertyName(dataStream: &$0) }),
+        ("RecurrencePattern", { _ = try RecurrencePattern(dataStream: &$0) }),
+        ("ReportTag", { _ = try ReportTag(dataStream: &$0) }),
+        ("ScheduleInfoAppointmentTombstone", { _ = try ScheduleInfoAppointmentTombstone(dataStream: &$0) }),
+        ("SearchFolderDefinition", { _ = try SearchFolderDefinition(dataStream: &$0) }),
+        ("SerializedReplidGuidMap", { _ = try SerializedReplidGuidMap(dataStream: &$0) }),
+        ("TimeZoneStruct", { _ = try TimeZoneStruct(dataStream: &$0) }),
+        ("TRowSet", { _ = try TRowSet(dataStream: &$0) }),
+        ("VerbStream", { _ = try VerbStream(dataStream: &$0) }),
+        ("Restriction-std", { _ = try Restriction(dataStream: &$0, standard: true) }),
+        ("Restriction-ext", { _ = try Restriction(dataStream: &$0, standard: false) }),
+        ("RuleAction-std", { _ = try RuleAction(dataStream: &$0, standard: true) }),
+        ("RuleAction-ext", { _ = try RuleAction(dataStream: &$0, standard: false) }),
+        ("TaggedPropertyValue", { _ = try TaggedPropertyValue(dataStream: &$0, standard: false) }),
+        ("ConversationIndex", { _ = try ConversationIndex(dataStream: &$0, size: $0.count) }),
+        ("XID", { _ = try XID(dataStream: &$0, size: $0.count) }),
+        ("AdditionalRenEntryIdsEx", { _ = try AdditionalRenEntryIdsEx(dataStream: &$0, size: $0.count) }),
+        ("ServerId", { _ = try ServerId(dataStream: &$0) }),
+        ("StartDateEtc", { _ = try StartDateEtc(dataStream: &$0) }),
+        ("TaggedPropertyValue-std", { _ = try TaggedPropertyValue(dataStream: &$0, standard: true) }),
+        ("TypedPropertyValue-std", { _ = try TypedPropertyValue(dataStream: &$0, standard: true) }),
+        ("TypedPropertyValue-ext", { _ = try TypedPropertyValue(dataStream: &$0, standard: false) }),
+        ("getEntryID", { _ = try getEntryID(dataStream: &$0, size: $0.count) }),
+    ]
+
     /// Random inputs, mostly built from small counts and boundary values so they get past the
     /// first few fields. Before DataStream 2.1.0, ChangeHighlightStructure, PredecessorChangeList
     /// and the extended RuleAction hung allocating gigabytes for a corrupt length.
     func testParsersThrowOnRandomInput() {
-        let parsers: [(String, (inout DataStream) throws -> Void)] = [
-            ("AppointmentRecurrencePattern", { _ = try AppointmentRecurrencePattern(dataStream: &$0) }),
-            ("AppointmentTimeZoneDefinition", { _ = try AppointmentTimeZoneDefinition(dataStream: &$0) }),
-            ("BusinessCardDisplayDefinition", { _ = try BusinessCardDisplayDefinition(dataStream: &$0) }),
-            ("ChangeHighlightStructure", { _ = try ChangeHighlightStructure(dataStream: &$0) }),
-            ("ContactLinkEntry", { _ = try ContactLinkEntry(dataStream: &$0) }),
-            ("DistListMemberInfo", { _ = try DistListMemberInfo(dataStream: &$0) }),
-            ("DistributionListStream", { _ = try DistributionListStream(dataStream: &$0) }),
-            ("EntryList", { _ = try EntryList(dataStream: &$0) }),
-            ("ExtendedFolderFlags", { _ = try ExtendedFolderFlags(dataStream: &$0) }),
-            ("ExtendedRuleMessageActions", { _ = try ExtendedRuleMessageActions(dataStream: &$0) }),
-            ("ExtendedRuleMessageCondition", { _ = try ExtendedRuleMessageCondition(dataStream: &$0) }),
-            ("FieldInfo", { _ = try FieldInfo(dataStream: &$0) }),
-            ("FlatEntryList", { _ = try FlatEntryList(dataStream: &$0) }),
-            ("GlobalObjectId", { _ = try GlobalObjectId(dataStream: &$0) }),
-            ("NamedPropertyInformation", { _ = try NamedPropertyInformation(dataStream: &$0) }),
-            ("PredecessorChangeList", { _ = try PredecessorChangeList(dataStream: &$0) }),
-            ("PropertyName", { _ = try PropertyName(dataStream: &$0) }),
-            ("RecurrencePattern", { _ = try RecurrencePattern(dataStream: &$0) }),
-            ("ReportTag", { _ = try ReportTag(dataStream: &$0) }),
-            ("ScheduleInfoAppointmentTombstone", { _ = try ScheduleInfoAppointmentTombstone(dataStream: &$0) }),
-            ("SearchFolderDefinition", { _ = try SearchFolderDefinition(dataStream: &$0) }),
-            ("SerializedReplidGuidMap", { _ = try SerializedReplidGuidMap(dataStream: &$0) }),
-            ("TimeZoneStruct", { _ = try TimeZoneStruct(dataStream: &$0) }),
-            ("TRowSet", { _ = try TRowSet(dataStream: &$0) }),
-            ("VerbStream", { _ = try VerbStream(dataStream: &$0) }),
-            ("Restriction-std", { _ = try Restriction(dataStream: &$0, standard: true) }),
-            ("Restriction-ext", { _ = try Restriction(dataStream: &$0, standard: false) }),
-            ("RuleAction-std", { _ = try RuleAction(dataStream: &$0, standard: true) }),
-            ("RuleAction-ext", { _ = try RuleAction(dataStream: &$0, standard: false) }),
-            ("TaggedPropertyValue", { _ = try TaggedPropertyValue(dataStream: &$0, standard: false) }),
-            ("ConversationIndex", { _ = try ConversationIndex(dataStream: &$0, size: $0.count) }),
-            ("XID", { _ = try XID(dataStream: &$0, size: $0.count) }),
-            ("getEntryID", { _ = try getEntryID(dataStream: &$0, size: $0.count) }),
-        ]
+        let parsers = Self.parsers
 
         let interesting: [UInt8] = [0, 1, 2, 3, 4, 5, 8, 0x10, 0x7F, 0x80, 0xFE, 0xFF]
         for (seed, (name, parse)) in parsers.enumerated() {

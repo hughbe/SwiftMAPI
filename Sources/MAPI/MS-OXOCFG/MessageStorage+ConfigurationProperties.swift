@@ -151,7 +151,7 @@ public extension MessageStorage {
     /// The PidLidConversationActionLastAppliedTime property ([MS-OXPROPS] section 2.82)
     /// SHOULD<20> be the time (in UTC) that an E-mail object was last received in the conversation or
     /// the last time that the user modified the conversation action, whichever occurs later.
-    var conversationActionLastAppliedTime: Data? {
+    var conversationActionLastAppliedTime: Date? {
         return getProperty(name: .lidConversationActionLastAppliedTime)
     }
     
@@ -162,7 +162,7 @@ public extension MessageStorage {
     /// section 2.2.3.9) of all the E-mail objects modified in response to the last time the user changed a
     /// conversation action on the client. If no E-mail objects were changed, this property SHOULD be set to
     /// 00:00:00 Apr 1, 1601 (UTC).
-    var conversationActionMaxDeliveryTime: Data? {
+    var conversationActionMaxDeliveryTime: Date? {
         return getProperty(name: .lidConversationActionMaxDeliveryTime)
     }
     

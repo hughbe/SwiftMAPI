@@ -29,7 +29,12 @@ public struct Record {
         self.globalObjectIdSize = try dataStream.read(endianess: .littleEndian)
         
         /// GlobalObjectId (variable): The value of the PidLidGlobalObjectId property (section 2.2.1.27) of the meeting that this record represents.
-        self.globalObjectId = try GlobalObjectId(dataStream: &dataStream)
+        // Parse the GlobalObjectId within its declared size so a mismatched size can't misalign the following fields.
+        var globalObjectIdDataStream = try dataStream.readDataStream(count: Int(self.globalObjectIdSize))
+        self.globalObjectId = try GlobalObjectId(dataStream: &globalObjectIdDataStream)
+        if globalObjectIdDataStream.remainingCount != 0 {
+            throw MAPIError.corrupted
+        }
         
         /// UsernameSize (2 bytes): The size, in bytes, of the Username field.
         self.usernameSize = try dataStream.read(endianess: .littleEndian)

@@ -15,6 +15,11 @@ public struct XID: CustomStringConvertible {
     public var localId: [UInt8]
     
     public init(dataStream: inout DataStream, size: Int) throws {
+        // A 16-byte NamespaceGuid and a LocalId of 1 to 8 bytes.
+        guard size >= 17 && size <= 24 else {
+            throw MAPIError.corrupted
+        }
+        
         /// NamespaceGuid (16 bytes): A 128-bit GUID. This field identifies the namespace of the LocalId field.
         self.namespaceGuid = try GUID(dataStream: &dataStream)
         

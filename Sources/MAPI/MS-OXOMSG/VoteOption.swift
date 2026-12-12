@@ -30,7 +30,7 @@ public struct VoteOption {
     public let internal4: UInt32
     public let sendBehavior: VoteOptionSendBehavior
     public let internal5: UInt32
-    public let id: UInt16
+    public let id: UInt32
     public let internal6: UInt32
 
     public init(dataStream: inout DataStream) throws {

@@ -17,6 +17,11 @@ public struct FreeBusyEntryIds {
     
     public init(data: [Data]) throws {
         func getEntryId(index: Int) throws -> EntryID? {
+            // A shorter array means the later folders don't exist.
+            guard index < data.count else {
+                return nil
+            }
+
             var dataStream = DataStream(data[index])
             if dataStream.count == 0 {
                 return nil
@@ -25,10 +30,10 @@ public struct FreeBusyEntryIds {
             return try getEntryID(dataStream: &dataStream, size: dataStream.count)
         }
         
-        self.firstValue = data[0]
+        self.firstValue = data.first ?? Data()
         self.delegateInformationEntryId = try getEntryId(index: 1)
         self.freeBusyMessageEntryId = try getEntryId(index: 2)
         self.freeBusyDataEntryId = try getEntryId(index: 3)
-        self.remainingData = [Data](data.suffix(from: 4))
+        self.remainingData = [Data](data.dropFirst(4))
     }
 }

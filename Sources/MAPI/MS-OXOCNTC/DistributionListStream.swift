@@ -77,7 +77,7 @@ public struct DistributionListStream {
         /// DistListMemberInfoArray (variable): An array of DistListMemberInfo structures (section 2.2.2.2.4.1), each of which contains
         /// information about one member of the personal distribution list.
         var distListMemberInfoArray: [DistListMemberInfo] = []
-        distListMemberInfoArray.reserveCapacity(Int(self.countOfEntries))
+        distListMemberInfoArray.reserveCapacity(min(Int(self.countOfEntries), dataStream.remainingCount))
         for _ in 0..<self.countOfEntries {
             let distListMemberInfo = try DistListMemberInfo(dataStream: &dataStream)
             distListMemberInfoArray.append(distListMemberInfo)
@@ -111,7 +111,9 @@ public struct DistributionListStream {
             self.rawValue = rawValue
         }
         
-        public static let alwaysUseStream = Flags(rawValue: 0x00000001)
+        // Figure 3 puts Always Use Stream at bit 0, and these diagrams number bits from the most
+        // significant (compare [MS-OXOCFG] 2.2.7.1.4, where bits 12 and 13 are 0x000C0000).
+        public static let alwaysUseStream = Flags(rawValue: 0x80000000)
 
         public static let all: Flags = [.alwaysUseStream]
     }

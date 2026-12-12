@@ -95,7 +95,7 @@ public struct BusinessCardDisplayDefinition {
         /// Each text field is associated with a user-customized label that is listed in the ExtraInfo field. The number of FieldInfo structures
         /// contained in this field is specified by the CountOfFields field.
         var fieldInfoN: [FieldInfo] = []
-        fieldInfoN.reserveCapacity(Int(self.countOfFields))
+        fieldInfoN.reserveCapacity(min(Int(self.countOfFields), dataStream.remainingCount))
         for _ in 0..<self.countOfFields {
             let fieldInfo = try FieldInfo(dataStream: &dataStream)
             fieldInfoN.append(fieldInfo)
@@ -107,10 +107,11 @@ public struct BusinessCardDisplayDefinition {
         /// Each business card label SHOULD be limited to 16 Unicode characters, including the terminating null character. Each business card label is
         /// associated with a text field of the business card and is referenced by the LabelOffset field of one of the FieldInfo structures contained in the FieldInfoN field.
         /// The total size, in bytes, of the ExtraInfo field is specified by the ExtraInfoSize field.
+        // Read exactly ExtraInfoSize bytes, so a label missing its terminator can't run past the field.
+        var extraInfoStream = DataStream(try dataStream.readBytes(count: Int(self.extraInfoSize)))
         var extraInfo: [String] = []
-        let position = dataStream.position
-        while dataStream.position - position < self.extraInfoSize {
-            let string = try dataStream.readNullTerminatedUTF16String()
+        while extraInfoStream.remainingCount > 0 {
+            let string = try extraInfoStream.readNullTerminatedUTF16String()
             extraInfo.append(string)
         }
         
