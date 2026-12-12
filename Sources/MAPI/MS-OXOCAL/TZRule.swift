@@ -18,9 +18,10 @@ public struct TZRule {
     public let flags: TZRuleFlags
     public let wYear: UInt16
     public let x: [UInt8]
-    public let lBias: UInt32
-    public let lStandardBias: UInt32
-    public let lDaylightBias: UInt32
+    /// lBias, lStandardBias and lDaylightBias are LONG (signed) values: [MS-OXOCAL] 4.1.4 shows lDaylightBias = -60 (0xFFFFFFC4).
+    public let lBias: Int32
+    public let lStandardBias: Int32
+    public let lDaylightBias: Int32
     public let stStandardDate: SYSTEMTIME
     public let stDaylightDate: SYSTEMTIME
     

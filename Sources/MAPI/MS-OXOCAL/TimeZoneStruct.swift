@@ -13,9 +13,10 @@ import WindowsDataTypes
 /// The PidLidTimeZoneStruct property ([MS-OXPROPS] section 2.343) is set on a recurring series to specify time zone information.
 /// This property specifies how to convert time fields between local time and UTC. The fields in this BLOB are encoded in little-endian byte order.
 public struct TimeZoneStruct {
-    public let lBias: UInt32
-    public let lStandardBias: UInt32
-    public let lDaylightBias: UInt32
+    /// lBias, lStandardBias and lDaylightBias are LONG (signed) values: [MS-OXOCAL] 4.1.4 shows lDaylightBias = -60 (0xFFFFFFC4).
+    public let lBias: Int32
+    public let lStandardBias: Int32
+    public let lDaylightBias: Int32
     public let wStandardYear: UInt16
     public let stStandardDate: SYSTEMTIME
     public let wDaylightYear: UInt16

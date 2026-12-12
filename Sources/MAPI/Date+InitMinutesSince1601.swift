@@ -7,10 +7,12 @@
 
 import Foundation
 
-internal extension Date {
+public extension Date {
+    /// A date stored as minutes since 1601-01-01 00:00 UTC, as in recurrence patterns
+    /// ([MS-OXOCAL] 2.2.1.44.1) and free/busy data.
     init(minutesSince1601: UInt32) {
-        let secondsToUnixEpoch: UInt64 = 11644473600
-        let unixTimestamp = UInt64(minutesSince1601) * 60 + secondsToUnixEpoch
-        self = Date(timeIntervalSince1970: TimeInterval(unixTimestamp))
+        // 1601-01-01 is 11,644,473,600 seconds before 1970-01-01.
+        let secondsFrom1601To1970: Int64 = 11_644_473_600
+        self = Date(timeIntervalSince1970: TimeInterval(Int64(minutesSince1601) * 60 - secondsFrom1601To1970))
     }
 }

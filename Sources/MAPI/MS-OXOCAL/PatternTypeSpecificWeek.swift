@@ -22,28 +22,28 @@ public struct PatternTypeSpecificWeek: OptionSet {
     }
 
     /// X (1 bit): This bit is not used. MUST be zero and MUST be ignored.
-    public static let x = PatternTypeSpecificWeek([])
+    public static let x = PatternTypeSpecificWeek(rawValue: 0x00000080)
     
     /// Sa (1 bit): (0x00000040) The event occurs on Saturday.
-    public static let sa = PatternTypeSpecificWeek(rawValue: 0x00000001)
+    public static let sa = PatternTypeSpecificWeek(rawValue: 0x00000040)
     
     /// F (1 bit): (0x00000020) The event occurs on Friday.
-    public static let f = PatternTypeSpecificWeek(rawValue: 0x00000002)
+    public static let f = PatternTypeSpecificWeek(rawValue: 0x00000020)
     
     /// Th (1 bit): (0x00000010) The event occurs on Thursday.
-    public static let th = PatternTypeSpecificWeek(rawValue: 0x00000004)
+    public static let th = PatternTypeSpecificWeek(rawValue: 0x00000010)
     
     /// W (1 bit): (0x00000008) The event occurs on Wednesday.
     public static let w = PatternTypeSpecificWeek(rawValue: 0x00000008)
     
     /// Tu (1 bit): (0x00000004) The event occurs on Tuesday.
-    public static let tu = PatternTypeSpecificWeek(rawValue: 0x00000010)
+    public static let tu = PatternTypeSpecificWeek(rawValue: 0x00000004)
     
     /// M (1 bit): (0x00000002) The event occurs on Monday.
-    public static let m = PatternTypeSpecificWeek(rawValue: 0x00000020)
+    public static let m = PatternTypeSpecificWeek(rawValue: 0x00000002)
     
     /// Su (1 bit): (0x00000001) The event occurs on Sunday.
-    public static let su = PatternTypeSpecificWeek(rawValue: 0x00000040)
+    public static let su = PatternTypeSpecificWeek(rawValue: 0x00000001)
     
     /// unused (3 bytes): These bits are not used. MUST be zero and MUST be ignored.
     /// Nth Weekday of month: (bits M, Tu, W, Th, F are set)
