@@ -10,6 +10,10 @@ let package = Package(
         .library(
             name: "MAPI",
             targets: ["MAPI"]),
+        // Generates XCTest assertions from a parsed object's properties. For tests only.
+        .library(
+            name: "MAPITestSupport",
+            targets: ["MAPITestSupport"]),
     ],
     dependencies: [
         .package(url: "https://github.com/hughbe/DataStream", from: "2.1.0"),
@@ -21,6 +25,9 @@ let package = Package(
         .target(
             name: "MAPI",
             dependencies: ["DataStream", "WindowsDataTypes"]),
+        .target(
+            name: "MAPITestSupport",
+            dependencies: ["MAPI", "DataStream", "WindowsDataTypes"]),
         .testTarget(
             name: "MAPITests",
             dependencies: ["MAPI"],
