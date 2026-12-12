@@ -33,7 +33,7 @@ public struct FlatEntryList {
         }
 
         var flatEntries: [FlatEntry] = []
-        flatEntries.reserveCapacity(Int(self.count))
+        flatEntries.reserveCapacity(min(Int(self.count), dataStream.remainingCount))
         for i in 0..<self.count {
             let flatEntry = try FlatEntry(dataStream: &dataStream)
             flatEntries.append(flatEntry)

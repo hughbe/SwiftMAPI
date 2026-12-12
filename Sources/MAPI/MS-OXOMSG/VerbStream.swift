@@ -34,7 +34,7 @@ public struct VerbStream {
         /// where the ‘N’ in the field name represents the count of all the VoteOption structures in the
         /// PidLidVerbStream.
         var voteOptions: [VoteOption] = []
-        voteOptions.reserveCapacity(Int(self.count))
+        voteOptions.reserveCapacity(min(Int(self.count), dataStream.remainingCount))
         for _ in 0..<self.count {
             let voteOption = try VoteOption(dataStream: &dataStream)
             voteOptions.append(voteOption)
@@ -52,7 +52,7 @@ public struct VerbStream {
         /// VoteOptionExtrasN (variable length): The last VoteOptionExtras structure specified in section 2.2.1.74.2,
         /// where the ‘N’ in the field name represents the count of all the VoteOptionExtras structures in the PidLidVerbStream.
         var voteOptionsExtras: [VoteOptionExtra] = []
-        voteOptionsExtras.reserveCapacity(Int(self.count))
+        voteOptionsExtras.reserveCapacity(min(Int(self.count), dataStream.remainingCount))
         for _ in 0..<self.count {
             let voteOptionExtra = try VoteOptionExtra(dataStream: &dataStream)
             voteOptionsExtras.append(voteOptionExtra)

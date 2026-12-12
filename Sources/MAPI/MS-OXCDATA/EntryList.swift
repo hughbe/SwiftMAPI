@@ -36,7 +36,7 @@ public struct EntryList {
         }
 
         var entryLengths: [(length: UInt32, pad: UInt32)] = []
-        entryLengths.reserveCapacity(Int(self.entryCount))
+        entryLengths.reserveCapacity(min(Int(self.entryCount), dataStream.remainingCount))
         for _ in 0..<self.entryCount {
             let length: UInt32 = try dataStream.read(endianess: .littleEndian)
             let pad: UInt32 = try dataStream.read(endianess: .littleEndian)
@@ -50,7 +50,7 @@ public struct EntryList {
         /// element of the EntryID field is specified by the first 32 bits of the second element of the
         /// EntryLength field.
         var entryIDs: [EntryID] = []
-        entryIDs.reserveCapacity(Int(self.entryCount))
+        entryIDs.reserveCapacity(min(Int(self.entryCount), dataStream.remainingCount))
         for i in 0..<self.entryCount {
             let entryID = try getEntryID(dataStream: &dataStream, size: Int(entryLengths[Int(i)].length))
             entryIDs.append(entryID)

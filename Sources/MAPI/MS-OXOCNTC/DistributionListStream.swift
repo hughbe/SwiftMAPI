@@ -77,7 +77,7 @@ public struct DistributionListStream {
         /// DistListMemberInfoArray (variable): An array of DistListMemberInfo structures (section 2.2.2.2.4.1), each of which contains
         /// information about one member of the personal distribution list.
         var distListMemberInfoArray: [DistListMemberInfo] = []
-        distListMemberInfoArray.reserveCapacity(Int(self.countOfEntries))
+        distListMemberInfoArray.reserveCapacity(min(Int(self.countOfEntries), dataStream.remainingCount))
         for _ in 0..<self.countOfEntries {
             let distListMemberInfo = try DistListMemberInfo(dataStream: &dataStream)
             distListMemberInfoArray.append(distListMemberInfo)

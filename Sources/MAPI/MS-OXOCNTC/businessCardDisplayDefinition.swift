@@ -95,7 +95,7 @@ public struct BusinessCardDisplayDefinition {
         /// Each text field is associated with a user-customized label that is listed in the ExtraInfo field. The number of FieldInfo structures
         /// contained in this field is specified by the CountOfFields field.
         var fieldInfoN: [FieldInfo] = []
-        fieldInfoN.reserveCapacity(Int(self.countOfFields))
+        fieldInfoN.reserveCapacity(min(Int(self.countOfFields), dataStream.remainingCount))
         for _ in 0..<self.countOfFields {
             let fieldInfo = try FieldInfo(dataStream: &dataStream)
             fieldInfoN.append(fieldInfo)
