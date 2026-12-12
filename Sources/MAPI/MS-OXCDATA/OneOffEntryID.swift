@@ -24,6 +24,8 @@ public struct OneOffEntryID: EntryID {
     public static let providerUid = GUID(0xA41F2B81, 0xA3BE, 0x1910, 0x9d, 0x6e, 0x00, 0xdd, 0x01, 0x0f, 0x54, 0x02)
 
     public init(dataStream: inout DataStream, size: Int) throws {
+        let startPosition = dataStream.position
+
         /// Flags (4 bytes): This value is set to 0x00000000. Bits in this field indicate under what circumstances a short-term EntryID is valid.
         /// However, in any EntryID stored in a property value, these 4 bytes are zero, indicating a long-term EntryID.
         self.flags = try dataStream.read(endianess: .littleEndian)
@@ -94,6 +96,11 @@ public struct OneOffEntryID: EntryID {
             self.emailAddress = try dataStream.readNullTerminatedUTF16String()
         } else {
             self.emailAddress = try dataStream.readNullTerminatedString8()
+        }
+
+        /// [MS-OXCDATA] 2.2.3: the length of an EntryID is specified externally; the three strings fill it exactly.
+        guard dataStream.position - startPosition == size else {
+            throw MAPIError.corrupted
         }
     }
     

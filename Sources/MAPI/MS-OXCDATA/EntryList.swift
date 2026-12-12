@@ -30,6 +30,11 @@ public struct EntryList {
         
         /// EntryLength (variable): A series of EntryCount field pairs: an unsigned integer giving the size of
         /// one EntryID field, followed by 4-byte pad that can have any value.
+        /// Each entry needs at least its 8-byte EntryLength pair, so a larger count cannot be valid.
+        guard UInt64(self.entryCount) * 8 <= UInt64(dataStream.remainingCount) else {
+            throw MAPIError.corrupted
+        }
+
         var entryLengths: [(length: UInt32, pad: UInt32)] = []
         entryLengths.reserveCapacity(Int(self.entryCount))
         for _ in 0..<self.entryCount {

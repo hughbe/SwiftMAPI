@@ -923,7 +923,7 @@ public extension MessageStorage {
         }
         
         var dataStream = DataStream(data)
-        return try? ENTRYID(dataStream: &dataStream)
+        return try? ENTRYID(dataStream: &dataStream, size: dataStream.count)
     }
     
     /// PidTagIpmOutboxEntryId Canonical Property
@@ -936,7 +936,7 @@ public extension MessageStorage {
         }
         
         var dataStream = DataStream(data)
-        return try? ENTRYID(dataStream: &dataStream)
+        return try? ENTRYID(dataStream: &dataStream, size: dataStream.count)
     }
     
     /// PidTagIpmWastebasketEntryId Canonical Property
@@ -960,7 +960,7 @@ public extension MessageStorage {
         }
         
         var dataStream = DataStream(data)
-        return try? ENTRYID(dataStream: &dataStream)
+        return try? ENTRYID(dataStream: &dataStream, size: dataStream.count)
     }
 
     /// PidTagIpmSentMailEntryId Canonical Property
@@ -974,7 +974,7 @@ public extension MessageStorage {
         }
         
         var dataStream = DataStream(data)
-        return try? ENTRYID(dataStream: &dataStream)
+        return try? ENTRYID(dataStream: &dataStream, size: dataStream.count)
     }
     
     /// PidTagViewsEntryId Canonical Property
@@ -990,7 +990,7 @@ public extension MessageStorage {
         }
         
         var dataStream = DataStream(data)
-        return try? ENTRYID(dataStream: &dataStream)
+        return try? ENTRYID(dataStream: &dataStream, size: dataStream.count)
     }
     
     /// PidTagCommonViewsEntryId Canonical Property
@@ -1007,7 +1007,7 @@ public extension MessageStorage {
         }
         
         var dataStream = DataStream(data)
-        return try? ENTRYID(dataStream: &dataStream)
+        return try? ENTRYID(dataStream: &dataStream, size: dataStream.count)
     }
     
     /// PidTagFinderEntryId Canonical Property
@@ -1030,7 +1030,7 @@ public extension MessageStorage {
         }
         
         var dataStream = DataStream(data)
-        return try? ENTRYID(dataStream: &dataStream)
+        return try? ENTRYID(dataStream: &dataStream, size: dataStream.count)
     }
 
     /// PidTagCreateTemplates Canonical Property

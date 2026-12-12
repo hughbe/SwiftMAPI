@@ -26,7 +26,7 @@ public func getEntryID(dataStream: inout DataStream, size: Int) throws -> EntryI
 
     /// Flags (4 bytes): This value MUST be set to 0x00000000. Bits in this field indicate under what circumstances a short-term EntryID
     /// is valid. However, in any EntryID stored in a property value, these 4 bytes MUST be zero, indicating a long-term EntryID.
-    let flags: UInt32 = try dataStream.read()
+    let flags: UInt32 = try dataStream.read(endianess: .littleEndian)
     
     /// ProviderUID (16 bytes): The identifier for the provider that created the EntryID. This value is used
     /// to route EntryIDs to the correct provider. Values for this field appear in the following table.
@@ -38,6 +38,11 @@ public func getEntryID(dataStream: inout DataStream, size: Int) throws -> EntryI
     /// One-off recipient (1)                                                      | %x81.2B.1F.A4.BE.A3.10.19.9D.6E.00.DD.01.0F.54.02
     /// Contact address or personal distribution list recipient | %xFE.42.AA.0A.18.C7.1A.10.E8.85.0B.65.1C.24.00.00
     let providerUid = try GUID(dataStream: &dataStream)
+
+    /// [MS-OXCDATA] 2.2.2 and 2.2.4.3: the NNTP Newsgroup Folder EntryID and the Store Object EntryID share a ProviderUID.
+    /// A Store Object EntryID continues with Version (1 byte) and Flag (1 byte), both zero, while a newsgroup folder continues
+    /// with FolderType (2 bytes), which is 0x000C.
+    let nextWord: UInt16? = try size >= 22 ? dataStream.peek(endianess: .littleEndian) : nil
     dataStream.position = position
     switch providerUid {
     case AddressBookEntryID.providerUid:
@@ -55,13 +60,24 @@ public func getEntryID(dataStream: inout DataStream, size: Int) throws -> EntryI
             return try MessageEntryID(dataStream: &dataStream, size: size)
         }
     case StoreEntryID.providerUid:
+        if nextWord == NNTPNewsgroupFolderEntryID.folderType {
+            return try NNTPNewsgroupFolderEntryID(dataStream: &dataStream, size: size)
+        }
+
         return try StoreEntryID(dataStream: &dataStream, size: size)
     default:
-        if flags == 0x00000000 {
-            if size == 46 {
-                return try FolderEntryID(dataStream: &dataStream, size: size)
-            } else if size == 70 {
-                return try MessageEntryID(dataStream: &dataStream, size: size)
+        /// A private mailbox object's ProviderUID is the mailbox GUID ([MS-OXCDATA] 2.2.4.1, 2.2.4.2), so it cannot be recognised
+        /// by its value. Guess from the length, but an EntryID of that length from some other provider is still a valid General
+        /// EntryID ([MS-OXCDATA] 2.2.3), so fall back to that rather than failing.
+        if flags == 0x00000000 && (size == 46 || size == 70) {
+            do {
+                if size == 46 {
+                    return try FolderEntryID(dataStream: &dataStream, size: size)
+                } else {
+                    return try MessageEntryID(dataStream: &dataStream, size: size)
+                }
+            } catch {
+                dataStream.position = position
             }
         }
 

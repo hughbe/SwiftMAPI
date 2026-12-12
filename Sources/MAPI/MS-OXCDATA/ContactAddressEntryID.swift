@@ -106,7 +106,7 @@ public struct ContactAddressEntryID: EntryID {
         public init(dataStream: inout DataStream, type: ContactAddressBookType, size: Int) throws {
             switch type {
             case .distributionList, .user:
-                self = .distributionListOrUser(try ContactAddressBookDistributionListUserData(dataStream: &dataStream, size: size))
+                self = .distributionListOrUser(try ContactAddressBookDistributionListUserData(dataStream: &dataStream, size: size, type: type))
             case .root, .subRoot, .container:
                 self = .directory(try ContactAddressBookDirectoryData(dataStream: &dataStream, size: size))
             }
@@ -136,7 +136,7 @@ public struct ContactAddressEntryID: EntryID {
         public var entryIdCount: UInt32
         public var entryIdBytes: EntryID
 
-        public init(dataStream: inout DataStream, size: Int) throws {
+        public init(dataStream: inout DataStream, size: Int, type: ContactAddressBookType = .user) throws {
             guard size >= 8 else {
                 throw MAPIError.corrupted
             }
@@ -145,9 +145,16 @@ public struct ContactAddressEntryID: EntryID {
             /// represents which electronic address in the contact information to use. A value of 0, 1, or 2
             /// represents Email1, Email2, and Email3 respectively, and a value of 3, 4, or 5 represents Fax1,
             /// Fax2, and Fax3 respectively. For more details, see [MS-OXOCNTC] section 2.2.1.2.
+            /// [MS-OXCDATA] 2.2.5.4 Personal Distribution List EntryID: Index (4 bytes): This value MUST be set to %xFF.00.00.00.
             self.index = try dataStream.read(endianess: .littleEndian)
-            guard self.index <= 5 else {
-                throw MAPIError.corrupted
+            if type == .distributionList {
+                guard self.index == 0x000000FF else {
+                    throw MAPIError.corrupted
+                }
+            } else {
+                guard self.index <= 5 else {
+                    throw MAPIError.corrupted
+                }
             }
             
             /// EntryIdCount (4 bytes): An unsigned integer value representing the count of bytes in the EntryIdBytes field.
