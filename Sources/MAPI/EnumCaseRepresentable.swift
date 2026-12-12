@@ -124,6 +124,14 @@ extension ResolveMethod: EnumCaseRepresentable {
     ]
 }
 
+extension FolderType: EnumCaseRepresentable {
+    public static let caseNames: [(element: FolderType, name: String)] = [
+        (.root, ".root"),
+        (.generic, ".generic"),
+        (.search, ".search")
+    ]
+}
+
 extension ObjectType: EnumCaseRepresentable {
     public static let caseNames: [(element: ObjectType, name: String)] = [
         (.storeObject, ".storeObject"),
