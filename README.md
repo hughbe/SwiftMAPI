@@ -6,12 +6,24 @@ Swift definitions for structures, enumerations and functions defined in [MS-OXPR
 
 Add the following line to your project's SwiftPM dependencies:
 ```swift
-.package(name: "MAPI", url: "https://github.com/hughbe/SwiftMAPI", from: "2.1.0")
+.package(name: "MAPI", url: "https://github.com/hughbe/SwiftMAPI", from: "2.4.0")
 ```
 
 ```swift
 import MAPI
 ```
+
+### Message bodies
+
+Any `MessageStorage`, such as a message from MsgReader, can read its body as text:
+
+```swift
+message.htmlBody          // PidTagBodyHtml, or else the HTML its RTF body encapsulates
+message.rtfBody           // PidTagRtfCompressed, decompressed
+message.rtfEncapsulation  // .html or .text if the RTF encapsulates either ([MS-OXRTFEX])
+```
+
+Outlook usually stores an HTML message's body only as compressed RTF that encapsulates the HTML, so `bodyHtml`, the stored property, is nil for most HTML messages while `htmlBody` has the HTML. Decompression and extraction come from [CompressedRtf](https://github.com/hughbe/CompressedRtf).
 
 `MAPITestSupport` is a separate library for tests. It generates XCTest assertions from parsed values; don't link it into apps.
 

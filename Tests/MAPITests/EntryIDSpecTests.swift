@@ -876,43 +876,4 @@ final class EntryIDSpecTests: XCTestCase {
         var truncatedStream = DataStream(Data(truncated))
         XCTAssertThrowsError(try AdditionalRenEntryIdsEx(dataStream: &truncatedStream, size: truncated.count))
     }
-
-    static var allTests = [
-        ("testSpecExampleOneOffEntryIDs", testSpecExampleOneOffEntryIDs),
-        ("testSpecExampleWrappedEntryId", testSpecExampleWrappedEntryId),
-        ("testGeneralEntryID", testGeneralEntryID),
-        ("testGetEntryIDRejectsBadSizes", testGetEntryIDRejectsBadSizes),
-        ("testPublicFolderEntryID", testPublicFolderEntryID),
-        ("testPrivateFolderEntryID", testPrivateFolderEntryID),
-        ("testUnknownProviderEntryIDsOfFolderAndMessageLengthAreGeneral", testUnknownProviderEntryIDsOfFolderAndMessageLengthAreGeneral),
-        ("testMessageEntryID", testMessageEntryID),
-        ("testStoreObjectTypeValues", testStoreObjectTypeValues),
-        ("testMailboxStoreEntryID", testMailboxStoreEntryID),
-        ("testPublicStoreEntryID", testPublicStoreEntryID),
-        ("testStoreEntryIDWrappedTypeMustMatchStore", testStoreEntryIDWrappedTypeMustMatchStore),
-        ("testStoreEntryIDVersionAndFlagMustBeZero", testStoreEntryIDVersionAndFlagMustBeZero),
-        ("testStoreEntryIDV2AndV3", testStoreEntryIDV2AndV3),
-        ("testPSTStoreEntryIDs", testPSTStoreEntryIDs),
-        ("testNNTPNewsgroupFolderEntryID", testNNTPNewsgroupFolderEntryID),
-        ("testOneOffEntryIDFlags", testOneOffEntryIDFlags),
-        ("testOneOffEntryIDMustFillItsSize", testOneOffEntryIDMustFillItsSize),
-        ("testAddressBookEntryID", testAddressBookEntryID),
-        ("testContactAddressEntryID", testContactAddressEntryID),
-        ("testPersonalDistributionListEntryID", testPersonalDistributionListEntryID),
-        ("testContactAddressEntryIDTrailingBytes", testContactAddressEntryIDTrailingBytes),
-        ("testWrappedEntryIdTypes", testWrappedEntryIdTypes),
-        ("testEntryList", testEntryList),
-        ("testEntryListWithHugeCountThrows", testEntryListWithHugeCountThrows),
-        ("testFlatEntry", testFlatEntry),
-        ("testFlatEntryListPadding", testFlatEntryListPadding),
-        ("testFlatEntryListOfOneOffs", testFlatEntryListOfOneOffs),
-        ("testFlatEntryListWithHugeCountThrows", testFlatEntryListWithHugeCountThrows),
-        ("testFlatUID", testFlatUID),
-        ("testFolderIDAndMessageID", testFolderIDAndMessageID),
-        ("testGIDAndLongTermID", testGIDAndLongTermID),
-        ("testServerId", testServerId),
-        ("testNID", testNID),
-        ("testENTRYID", testENTRYID),
-        ("testAdditionalRenEntryIdsEx", testAdditionalRenEntryIdsEx),
-    ]
 }

@@ -72,6 +72,11 @@ final class FastDescriptionTests: XCTestCase {
 
         for interval in intervals {
             let date = Date(timeIntervalSince1970: interval)
+            // On Linux, Foundation describes no date from the year 4001 on: macOS checks those.
+            guard date.description != "<description unavailable>" else {
+                continue
+            }
+
             XCTAssertEqual(dateDescription(date), date.description, "\(interval)")
         }
     }

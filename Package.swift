@@ -18,19 +18,19 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/hughbe/DataStream", from: "2.1.2"),
         .package(url: "https://github.com/hughbe/WindowsDataTypes", from: "1.2.0"),
+        .package(url: "https://github.com/hughbe/CompressedRtf", from: "1.2.0"),
     ],
     targets: [
         // Targets are the basic building blocks of a package. A target can define a module or a test suite.
         // Targets can depend on other targets in this package, and on products in packages this package depends on.
         .target(
             name: "MAPI",
-            dependencies: ["DataStream", "WindowsDataTypes"]),
+            dependencies: ["DataStream", "WindowsDataTypes", "CompressedRtf"]),
         .target(
             name: "MAPITestSupport",
             dependencies: ["MAPI", "DataStream", "WindowsDataTypes"]),
         .testTarget(
             name: "MAPITests",
-            dependencies: ["MAPI"],
-            resources: [.process("Resources")]),
+            dependencies: ["MAPI", "CompressedRtf"]),
     ]
 )
