@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidServerProcessingActions property ([MS-OXPROPS] section 2.234) indicates what processing actions have been taken on the
 /// Meeting Request object or Meeting Update object. The following flags can be set.
-public struct ServerProcessingActions: OptionSet {
+public struct ServerProcessingActions: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

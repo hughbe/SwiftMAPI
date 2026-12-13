@@ -10,7 +10,7 @@ import Foundation
 
 /// [MS-OXOCAL] 2.2.1.44.1 RecurrencePattern Structure
 /// The RecurrencePattern structure specifies a recurrence pattern. The fields of this structure are stored in little-endian byte order.
-public struct RecurrencePattern {
+public struct RecurrencePattern: Sendable {
     public let readerVersion: UInt16
     public let writerVersion: UInt16
     public let recurFrequency: RecurFrequency
@@ -19,7 +19,11 @@ public struct RecurrencePattern {
     public let firstDateTime: UInt32
     public let period: UInt32
     public let slidingFlag: UInt32
-    public let patternTypeSpecific: Any?
+
+    /// The PatternTypeSpecific structure, as the case for `patternType`, or `nil` for a daily pattern.
+    public let patternTypeSpecific: PatternTypeSpecific?
+
+
     public let endType: EndType
     public let occurrenceCount: UInt32
     public let firstDOW: DayOfWeek
@@ -109,15 +113,15 @@ public struct RecurrencePattern {
             /// value of the PatternType field is 0x0000.
             self.patternTypeSpecific = nil
         case .week:
-            self.patternTypeSpecific = try PatternTypeSpecificWeek(dataStream: &dataStream)
+            self.patternTypeSpecific = .week(try PatternTypeSpecificWeek(dataStream: &dataStream))
         case .month,
              .monthEnd,
              .hjMonth,
              .hjMonthEnd:
-            self.patternTypeSpecific = try PatternTypeSpecificMonth(dataStream: &dataStream)
+            self.patternTypeSpecific = .month(try PatternTypeSpecificMonth(dataStream: &dataStream))
         case .monthNth,
              .hjMonthNth:
-            self.patternTypeSpecific = try PatternTypeSpecificMonthNth(dataStream: &dataStream)
+            self.patternTypeSpecific = .monthNth(try PatternTypeSpecificMonthNth(dataStream: &dataStream))
         }
         
         /// EndType (4 bytes): An integer that specifies the ending type for the recurrence. This field MUST be set to one of
@@ -202,7 +206,7 @@ public struct RecurrencePattern {
     
     /// RecurFrequency (2 bytes): An integer that specifies the frequency of the recurring series.
     /// Valid values are listed in the following table.
-    public enum RecurFrequency: UInt16 {
+    public enum RecurFrequency: UInt16, Sendable {
         /// Daily 0x200A
         case daily = 0x200A
         
@@ -218,7 +222,7 @@ public struct RecurrencePattern {
     
     /// PatternType (2 bytes): An integer that specifies the type of recurrence pattern.
     /// The valid recurrence pattern types are listed in the following table.
-    public enum PatternType: UInt16 {
+    public enum PatternType: UInt16, Sendable {
         /// Day 0x0000 The event has a daily recurrence.
         case day = 0x0000
 
@@ -251,7 +255,7 @@ public struct RecurrencePattern {
     
     /// CalendarType (2 bytes): An integer that specifies the type of calendar that is used.
     /// The acceptable values for the calendar type are listed in the following table.
-    public enum CalendarType: UInt16 {
+    public enum CalendarType: UInt16, Sendable {
         /// Default 0x0000 The default value for the calendar type is Gregorian. If the value of the PatternType field is HjMonth,
         /// HjMonthNth, or HjMonthEnd and the value of the CalendarType field is Default, this recurrence uses the Hijri calendar.
         case `default` = 0x0000
@@ -319,7 +323,7 @@ public struct RecurrencePattern {
     
     /// EndType (4 bytes): An integer that specifies the ending type for the recurrence. This field MUST be set to one of the
     /// values listed in the following table.
-    public enum EndType: UInt32 {
+    public enum EndType: UInt32, Sendable {
         /// End after date 0x00002021
         case endAfterDate = 0x00002021
 
@@ -334,7 +338,7 @@ public struct RecurrencePattern {
     
     /// FirstDOW (4 bytes): An integer that specifies the day on which the calendar week begins. The default value is Sunday (0x00000000).
     /// This field MUST be set to one of the values listed in the following table.
-    public enum DayOfWeek: UInt32 {
+    public enum DayOfWeek: UInt32, Sendable {
         /// Sunday 0x00000000
         case sunday = 0x00000000
         
@@ -355,5 +359,26 @@ public struct RecurrencePattern {
         
         /// Saturday 0x00000006
         case saturday = 0x00000006
+    }
+}
+
+extension RecurrencePattern {
+    /// The PatternTypeSpecific field ([MS-OXOCAL] 2.2.1.44.1), as the case for its PatternType.
+    public enum PatternTypeSpecific: Sendable {
+        /// Week (0x0001): the days of the week ([MS-OXOCAL] 2.2.1.44.1.4).
+        case week(PatternTypeSpecificWeek)
+        /// Month, MonthEnd, HjMonth and HjMonthEnd: the day of the month ([MS-OXOCAL] 2.2.1.44.1.5).
+        case month(PatternTypeSpecificMonth)
+        /// MonthNth and HjMonthNth: the nth weekday of the month ([MS-OXOCAL] 2.2.1.44.1.6).
+        case monthNth(PatternTypeSpecificMonthNth)
+
+        /// The associated value, whichever case this is.
+        public var payload: Sendable {
+            switch self {
+            case .week(let value): return value
+            case .month(let value): return value
+            case .monthNth(let value): return value
+            }
+        }
     }
 }

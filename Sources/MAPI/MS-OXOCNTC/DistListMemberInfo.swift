@@ -10,7 +10,7 @@ import DataStream
 /// [MS-OXOCNTC] 2.2.2.2.4.1 DistListMemberInfo Structure
 /// The DistListMemberInfo structure contains information about one member of the personal distribution list. The following table specifies
 /// the format of the DistListMemberInfo structure stored in the PidLidDistributionListStream property (section 2.2.2.2.4).
-public struct DistListMemberInfo {
+public struct DistListMemberInfo: Sendable {
     public let entryIdSize: UInt32
     public let entryIdData: EntryID
     public let oneOffEntryIdSize: UInt32

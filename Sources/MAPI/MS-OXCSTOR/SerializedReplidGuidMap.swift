@@ -8,7 +8,7 @@
 import DataStream
 import WindowsDataTypes
 
-public struct SerializedReplidGuidMap {
+public struct SerializedReplidGuidMap: Sendable {
     public let values: [(id: UInt16, guid: GUID)]
     
     public init(dataStream: inout DataStream) throws {

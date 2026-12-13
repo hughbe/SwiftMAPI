@@ -10,7 +10,7 @@ import WindowsDataTypes
 /// [MS-OXPROPS] 1.3.2 Commonly Used Property Sets
 /// Each named property specified in the list in section 2 is listed with the GUID that describes its property set.
 /// Several of the more common property sets and their functional areas are described in the following table.
-public enum CommonlyUsedPropertySet: CustomStringConvertible {
+public enum CommonlyUsedPropertySet: CustomStringConvertible, Sendable {
     /// Area: Common
     case publicStrings
     

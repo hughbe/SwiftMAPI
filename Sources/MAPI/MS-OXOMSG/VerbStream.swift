@@ -11,7 +11,7 @@ import DataStream
 /// Type: PtypBinary ([MS-OXCDATA] section 2.11.1)
 /// The PidLidVerbStream property ([MS-OXPROPS] section 2.350) specifies what voting responses the user can make
 /// in response to the message. The format is of this property is shown in the following diagram
-public struct VerbStream {
+public struct VerbStream: Sendable {
     public let version: UInt16
     public let count: UInt32
     public let voteOptions: [VoteOption]

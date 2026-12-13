@@ -10,7 +10,7 @@ import WindowsDataTypes
 
 /// [MS-OXCDATA] 2.2.2 NNTP Newsgroup Folder EntryID Structure
 /// The NNTP Newsgroup Folder EntryID structure identifies a newsgroup folder in a public message store.
-public struct NNTPNewsgroupFolderEntryID: EntryID {
+public struct NNTPNewsgroupFolderEntryID: EntryID, Sendable {
     public var flags: UInt32
     public var providerUid: GUID
     public var folderType: UInt16

@@ -9,7 +9,7 @@
 /// The flags field can be set to the following values:
 /// MAPI_ONE_OFF_NO_RICH_INFO
 /// MAPI_ONE_OFF_UNICODE
-public struct OneOffEntryFlags: OptionSet {
+public struct OneOffEntryFlags: OptionSet, Sendable {
     public let rawValue: UInt16
 
     public init(rawValue: UInt16) {

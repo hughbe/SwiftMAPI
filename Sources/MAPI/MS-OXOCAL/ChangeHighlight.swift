@@ -10,7 +10,7 @@
 /// The PidLidChangeHighlight property ([MS-OXPROPS] section 2.52) specifies a bit field that indicates
 /// how the Meeting object has changed.<27> This property is not required. The individual flags that
 /// can be set are as follows.
-public struct ChangeHighlight: OptionSet {
+public struct ChangeHighlight: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

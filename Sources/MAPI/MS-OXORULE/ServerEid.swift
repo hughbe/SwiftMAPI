@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-OXORULE] 2.2.5.1.2.1.1 ServerEid Structure
 /// The ServerEid structure contains details about the destination folder.
-public struct ServerEid {
+public struct ServerEid: Sendable {
     public let ours: UInt8
     public let folderId: FolderID
     public let messageId: UInt64

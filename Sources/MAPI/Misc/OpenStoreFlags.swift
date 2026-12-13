@@ -5,7 +5,7 @@
 //  Created by Hugh Bellamy on 29/10/2020.
 //
 
-public struct OpenStoreFlags: OptionSet {
+public struct OpenStoreFlags: OptionSet, Sendable {
     public let rawValue: UInt32
     
     public init(rawValue: UInt32) {

@@ -9,7 +9,7 @@ import DataStream
 import Foundation
 
 /// [MS-OXOCAL] 2.2.1.44.2 ExceptionInfo Structure
-public struct ExceptionInfo {
+public struct ExceptionInfo: Sendable {
     public let startDateTime: Date
     public let endDateTime: Date
     public let originalStartTime: Date
@@ -163,7 +163,7 @@ public struct ExceptionInfo {
         }
     }
 
-    public struct OverrideFlags: OptionSet {
+    public struct OverrideFlags: OptionSet, Sendable {
         public let rawValue: UInt16
 
         public init(rawValue: UInt16) {

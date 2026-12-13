@@ -12,7 +12,7 @@ import DataStream
 /// The PidTagScheduleInfoAppointmentTombstone property ([MS-OXPROPS] section 2.966) in a delegator's Delegate Information object contains a list of tombstones.
 /// This property is not required. If this property does not exist when a meeting is declined by the delegator or the delegate, it MUST be created.
 /// This property has the following structure, where the fields are stored in little-endian byte order.
-public struct ScheduleInfoAppointmentTombstone {
+public struct ScheduleInfoAppointmentTombstone: Sendable {
     public let identifier: UInt32
     public let headerSize: UInt32
     public let version: UInt32

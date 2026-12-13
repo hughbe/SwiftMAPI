@@ -15,7 +15,7 @@ import Foundation
 /// template definition.
 /// The flags are stored as a 4-byte integer. The following table shows the flags in big-endian order.
 /// (The flags are in network byte order within the PidTagSearchFolderDefinition property.)
-public struct SearchFolderStorageType: OptionSet {
+public struct SearchFolderStorageType: OptionSet, Sendable {
     public let rawValue: UInt32
     
     public init(rawValue: UInt32) {

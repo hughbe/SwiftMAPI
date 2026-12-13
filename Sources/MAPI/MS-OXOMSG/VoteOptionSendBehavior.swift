@@ -9,7 +9,7 @@
 /// SendBehavior specifies whether the user is to be prompted to edit the response mail or whether
 /// the client automatically sends it on behalf of the user. The value of this field is one of the values
 /// defined in the following table.
-public enum VoteOptionSendBehavior: UInt32 {
+public enum VoteOptionSendBehavior: UInt32, Sendable {
     case unknown = 0x00000000
     
     /// 0x00000001 Automatically send the voting response message.

@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidTagRuleState property ([MS-OXPROPS] section 2.959) contains a value interpreted as a Bitmask combination of flags that
 /// specify the state of the rule (2). The value of the PidTagRuleState property is defined as follows.
-public struct RuleState: OptionSet {
+public struct RuleState: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

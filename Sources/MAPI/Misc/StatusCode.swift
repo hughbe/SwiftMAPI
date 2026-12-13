@@ -9,7 +9,7 @@
 /// One or more of the following flags can be set for the PR_SUBMIT_FLAGS bitmask:
 /// Transport providers can also set their status objects' PR_STATUS_CODE properties to the following values:
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagsubmitflags-canonical-property
-public struct StatusCode: OptionSet {
+public struct StatusCode: OptionSet, Sendable {
     public let rawValue: Int32
     
     public init(rawValue: Int32) {

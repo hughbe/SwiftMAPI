@@ -5,7 +5,7 @@
 //  Created by Hugh Bellamy on 03/09/2020.
 //
 
-public enum RuleActionType: UInt8 {
+public enum RuleActionType: UInt8, Sendable {
     ///
     case error = 0x00
 

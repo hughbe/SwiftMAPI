@@ -10,7 +10,7 @@
 /// The PidLidSideEffects property ([MS-OXPROPS] section 2.299) controls how a Message object is handled by the client in relation
 /// to certain user interface actions by the user, such as deleting a message. This property is set to a bitwise OR of zero or more of
 /// the following flags.
-public struct MessageSideEffects: OptionSet {
+public struct MessageSideEffects: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

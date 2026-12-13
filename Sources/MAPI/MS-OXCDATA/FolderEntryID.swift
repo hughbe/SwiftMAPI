@@ -13,7 +13,7 @@ import WindowsDataTypes
 /// structures differ from that of EntryIDs used in ROPs. For folders, the ReplicaId field, as specified in section 2.2.1.1, is mapped
 /// to a DatabaseGuid by using the RopLongTermIdFromId ROP ([MS-OXCROPS] section 2.2.3.8).This less compact format is
 /// necessary because no assumptions can be made about the Store object context in which a Folder EntryID structure is used.
-public struct FolderEntryID: EntryID {
+public struct FolderEntryID: EntryID, Sendable {
     public let flags: UInt32
     public let providerUid: GUID
     public let folderType: StoreObjectType

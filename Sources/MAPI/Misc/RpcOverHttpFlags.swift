@@ -10,7 +10,7 @@ import Foundation
 /// The PR_ROH_FLAGS property is stored in the Global Profile Section of a Messaging Application Programming Interface (MAPI)
 /// profile. The value of PR_ROH_FLAGS is a bitmask that is made up of one or more of the following flags.
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagrpcoverhttpflags-canonical-property
-public struct RpcOverHttpFlags: OptionSet {
+public struct RpcOverHttpFlags: OptionSet, Sendable {
     public let rawValue: Int32
     
     public init(rawValue: Int32) {

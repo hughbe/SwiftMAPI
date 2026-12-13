@@ -7,7 +7,7 @@
 
 import WindowsDataTypes
 
-public struct NamedProperty: Hashable, CustomStringConvertible {
+public struct NamedProperty: Hashable, CustomStringConvertible, Sendable {
     public let guid: GUID
     public let lid: UInt32?
     public let name: String?
@@ -51,7 +51,7 @@ public struct NamedProperty: Hashable, CustomStringConvertible {
         }
     }
 
-    public enum Kind {
+    public enum Kind: Sendable {
         case numericalNamed
         case stringNamed
     }

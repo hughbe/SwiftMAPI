@@ -12,7 +12,7 @@ import WindowsDataTypes
 /// In the context of an EntryID, a Message EntryID structure, as specified in section 2.2.1.2, differs from the structure in the context of a ROP.
 /// The ReplicaId field, as specified in section 2.2.1.2, is mapped to a MessageDatabaseGuid field, and the whole ID is prefixed with flags and a provider
 /// UID field. In addition, the Folder ID structure, as specified in section 2.2.1.1, of the folder in which the message resides is included.
-public struct MessageEntryID: EntryID {
+public struct MessageEntryID: EntryID, Sendable {
     public var flags: UInt32
     public var providerUid: GUID
     public var messageType: StoreObjectType

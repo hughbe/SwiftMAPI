@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-OXOCNTC] 2.2.1.7.1.1 FieldInfo Structure
 /// The FieldInfo structure contains details about a text field on the business card. The following diagram specifies the buffer format of the FieldInfo structure.
-public struct FieldInfo {
+public struct FieldInfo: Sendable {
     public let textPropertyID: UInt16
     public let textFormat: TextFormat
     public let labelFormat: LabelFormat
@@ -62,7 +62,7 @@ public struct FieldInfo {
     
     /// TextFormat (1 byte): An 8-bit value that specifies the alignment and formatting for the text field. The following diagram shows the bits and their meanings.
     /// If none of the bits are set, the text field is displayed as a single line, left-aligned. The Right align and Center align bits MUST be mutually exclusive.
-    public struct TextFormat: OptionSet {
+    public struct TextFormat: OptionSet, Sendable {
         public let rawValue: UInt8
 
         public init(rawValue: UInt8) {
@@ -89,7 +89,7 @@ public struct FieldInfo {
     
     /// LabelFormat (1 byte): An 8-bit value that specifies the alignment of a user-provided label that is associated with the text field. The following diagram shows the bits and their meanings.
     /// If none of the bits are set, the text field has no label. The Label to the right and Label to the left bits MUST be mutually exclusive.
-    public struct LabelFormat: OptionSet {
+    public struct LabelFormat: OptionSet, Sendable {
         public let rawValue: UInt8
 
         public init(rawValue: UInt8) {

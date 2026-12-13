@@ -14,7 +14,7 @@ import DataStream
 /// of the same node MUST have different NIDs.
 ///
 /// Two NIDs are equal when their 32-bit values are: `type` and `nidIndex` are read from it.
-public struct NID: Hashable {
+public struct NID: Hashable, Sendable {
     public let rawValue: UInt32
     public let type: NIDType
     public let nidIndex: UInt32
@@ -62,7 +62,7 @@ public struct NID: Hashable {
     /// uses NID_TYPE_INTERNAL to define special NIDs that have special functions.
     /// Because top-level NIDs are globally-unique within a PST, it follows that each instance of a special NID
     /// can only appear once in a PST. The following table lists all predefined internal NIDs.
-    public struct SpecialInternal {
+    public struct SpecialInternal: Sendable {
         /// Message store node (section 2.4.3).
         public static let messageStore = NID(rawValue: 0x21)
         

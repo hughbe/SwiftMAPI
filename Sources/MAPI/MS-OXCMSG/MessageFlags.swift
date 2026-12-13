@@ -12,7 +12,7 @@
 /// tables.
 /// After the first successful call to the RopSaveChangesMessage ROP ([MS-OXCROPS] section
 /// 2.2.6.3), as described in section 2.2.3.3, these flags are read-only for the client.
-public struct MessageFlags: OptionSet {
+public struct MessageFlags: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

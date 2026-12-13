@@ -8,7 +8,7 @@
 import DataStream
 import WindowsDataTypes
 
-public struct MSPSTEntryIdData: StoreEntryIDWrappedProviderData {
+public struct MSPSTEntryIdData: StoreEntryIDWrappedProviderData, Sendable {
     public let providerUid: GUID
     public let bReserved: UInt8
     public let pathAscii: String

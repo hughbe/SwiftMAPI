@@ -12,7 +12,7 @@ import WindowsDataTypes
 /// [MS-OXCDATA] 2.2.5.3 Contact Address EntryID Structure
 /// A Contact Address EntryID structure specifies a set of data representing recipients whose information is stored in a Contact object, as
 /// specified in [MS-OXOCNTC].
-public struct ContactAddressEntryID: EntryID {
+public struct ContactAddressEntryID: EntryID, Sendable {
     public var flags: UInt32
     public var providerUid: GUID
     public var version: UInt32
@@ -82,7 +82,7 @@ public struct ContactAddressEntryID: EntryID {
         data.write(to: &dataStream)
     }
     
-    public enum ContactAddressBookType: UInt32 {
+    public enum ContactAddressBookType: UInt32, Sendable {
         /// #define CONTAB_ROOT       0x00000001
         case root = 0x00000001
         
@@ -99,7 +99,7 @@ public struct ContactAddressEntryID: EntryID {
         case distributionList = 0x00000005
     }
     
-    public enum ContactAddressBookData {
+    public enum ContactAddressBookData: Sendable {
         case distributionListOrUser(_: ContactAddressBookDistributionListUserData)
         case directory(_: ContactAddressBookDirectoryData)
         
@@ -131,7 +131,7 @@ public struct ContactAddressEntryID: EntryID {
         }
     }
     
-    public struct ContactAddressBookDistributionListUserData {
+    public struct ContactAddressBookDistributionListUserData: Sendable {
         public var index: UInt32
         public var entryIdCount: UInt32
         public var entryIdBytes: EntryID
@@ -180,7 +180,7 @@ public struct ContactAddressEntryID: EntryID {
         }
     }
     
-    public struct ContactAddressBookDirectoryData {
+    public struct ContactAddressBookDirectoryData: Sendable {
         public let guid: GUID
         public let entryId: EntryID
         

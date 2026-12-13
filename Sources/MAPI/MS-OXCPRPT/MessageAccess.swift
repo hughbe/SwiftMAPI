@@ -10,7 +10,7 @@
 /// The PidTagAccess property ([MS-OXPROPS] section 2.499) indicates the operations available to the
 /// client for the object. The value is a bitwise OR of zero or more values from the following table. This
 /// property is read-only for the client.
-public struct MessageAccess: OptionSet {
+public struct MessageAccess: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

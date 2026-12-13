@@ -10,7 +10,7 @@
 /// The PidTagWlinkFlags property ([MS-OXPROPS] section 2.1062) is a bit field in which each bit SHOULD be set to 1 if the associated
 /// condition in the following table applies and to 0 otherwise. The possible bit values are as follows.
 /// All bits not specified in the above table are reserved. They MUST be ignored, but if set, they are to be preserved.
-public struct WlinkFlags: OptionSet {
+public struct WlinkFlags: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

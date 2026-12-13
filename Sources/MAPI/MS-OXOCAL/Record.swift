@@ -10,7 +10,7 @@ import Foundation
 
 /// [MS-OXOCAL] 2.2.12.5.1 Record Structure
 /// The Record structure specifies a tombstone within the Records field of the PidTagScheduleInfoAppointmentTombstone property (section 2.2.12.5).
-public struct Record {
+public struct Record: Sendable {
     public let startTime: Date
     public let endTime: Date
     public let globalObjectIdSize: UInt32

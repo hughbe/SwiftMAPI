@@ -11,7 +11,7 @@ import WindowsDataTypes
 /// [MS-OXOCNTC] 2.2.2.2.4.1.1 WrappedEntryId Structure
 /// The WrappedEntryId structure specifies the EntryID of a member of a personal distribution list. The following diagram specifies the format
 /// of the WrappedEntryId structure.
-public struct WrappedEntryId: EntryID {
+public struct WrappedEntryId: EntryID, Sendable {
     public let flags: UInt32
     public let providerUid: GUID
     public let type: UInt8

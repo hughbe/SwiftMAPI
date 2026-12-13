@@ -16,7 +16,7 @@ import DataStream
 /// of values in the PropertyValue_r structure exceeds that of the PropertyValue data structure. The semantic meaning is otherwise
 /// unchanged from the PropertyValue data structure.
 /// [MS-OXCDATA] 2.11.2.2 PropertyValue_r Structure
-public struct PropertyValue_r    {
+public struct PropertyValue_r: Sendable {
     public let propertyTag: PropertyTag
     public let reserved: UInt32
     public let propertyValue: PropertyValue

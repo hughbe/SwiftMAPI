@@ -9,7 +9,7 @@ import Foundation
 
 /// ObjectType (2 bytes): An unsigned integer indicating the type of Store object to which the EntryID corresponds.
 /// The object types and their associated values are specified in the following table.
-public enum StoreObjectType: UInt16 {
+public enum StoreObjectType: UInt16, Sendable {
     /// PrivateFolder (eitLTPrivateFolder) 0x0001 %x01.00
     case privateFolder = 0x0001
     

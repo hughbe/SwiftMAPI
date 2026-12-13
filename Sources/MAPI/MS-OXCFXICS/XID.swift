@@ -10,7 +10,7 @@ import WindowsDataTypes
 
 /// [MS-OXCFXICS] 2.2.2.2 XID Structure
 /// An XID structure contains an external identifier for an entity within a message store.
-public struct XID: CustomStringConvertible {
+public struct XID: CustomStringConvertible, Sendable {
     public var namespaceGuid: GUID
     public var localId: [UInt8]
     

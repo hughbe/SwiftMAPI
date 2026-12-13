@@ -12,7 +12,7 @@
 /// only the STORE_UNICODE_OK flag is valid. All other bits MUST be ignored. The settings for this
 /// property are summarized in the following table.
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagstoresupportmask-canonical-property
-public struct StoreSupportMask: OptionSet {
+public struct StoreSupportMask: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

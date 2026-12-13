@@ -14,7 +14,7 @@ import DataStream
 /// deserialization. The set of XIDs MUST be serialized without padding as an array of SizedXid
 /// structures binary-sorted by the value of NamespaceGuid field of the XID structure in the ascending
 /// order.
-public struct PredecessorChangeList: Collection, CustomStringConvertible {
+public struct PredecessorChangeList: Collection, CustomStringConvertible, Sendable {
     public var values: [XID]
     
     public init(dataStream: inout DataStream) throws {
@@ -56,7 +56,7 @@ public struct PredecessorChangeList: Collection, CustomStringConvertible {
     }
     
     /// [MS-OXCFXICS] 2.2.2.3.1 SizedXid Structure
-    public struct SizedXid {
+    public struct SizedXid: Sendable {
         public var size: UInt8
         public var xid: XID
         

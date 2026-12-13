@@ -10,7 +10,7 @@
 /// The PidTagWlinkROGroupType property ([MS-OXPROPS] section 2.1069) specifies the type of
 /// group header. If the property does not exist, the client SHOULD<33> assume a value of -1. The
 /// possible values are listed in the following table.
-public enum WlinkGroupType: Int32 {
+public enum WlinkGroupType: Int32, Sendable {
     /// None.
     case undefined = -1
     

@@ -19,7 +19,7 @@ import DataStream
 /// be greater than 15,000 bytes. If this property is set, the PidLidDistributionListMembers, PidLidDistributionListOneOffMembers, and
 /// PidLidDistributionListChecksum (section 2.2.2.2.3) properties SHOULD<17> be ignored.
 /// The following diagram specifies the buffer format of the PidLidDistributionListStream property.
-public struct DistributionListStream {
+public struct DistributionListStream: Sendable {
     public let streamVersion: UInt16
     public let reserved: UInt16
     public let buildVersion: UInt32
@@ -104,7 +104,7 @@ public struct DistributionListStream {
     /// would normally fit in the PidLidDistributionListMembers and PidLidDistributionListOneOffMembers properties.
     /// When modifying the personal distribution list, a client MUST preserve any data in the Reserved
     /// portion of this field. When creating a new personal distribution list, this value MUST set the reserved bits to 0.
-    public struct Flags: OptionSet {
+    public struct Flags: OptionSet, Sendable {
         public let rawValue: UInt32
         
         public init(rawValue: UInt32) {

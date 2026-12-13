@@ -10,7 +10,7 @@ import DataStream
 /// [MS-OXCDATA] 2.3 EntryID Lists
 /// [MS-OXCDATA] 2.3.3 FlatEntryList Structure
 /// A FlatEntryList structure gives the number of EntryIDs and their total size, followed by a series of FlatEntry structures.
-public struct FlatEntryList {
+public struct FlatEntryList: Sendable {
     public let count: UInt32
     public let size: UInt32
     public let flatEntries: [FlatEntry]

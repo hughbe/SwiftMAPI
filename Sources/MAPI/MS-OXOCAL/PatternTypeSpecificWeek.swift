@@ -10,7 +10,7 @@ import DataStream
 /// [MS-OXOCAL] 2.2.1.44.1.4 PatternTypeSpecific Week
 /// For a weekly recurrence pattern (value of the PatternType field is 0x0001), the structure of the PatternTypeSpecific
 /// field is as follows.
-public struct PatternTypeSpecificWeek: OptionSet {
+public struct PatternTypeSpecificWeek: OptionSet, Sendable {
     public let rawValue: UInt32
 
     public init(rawValue: UInt32) {

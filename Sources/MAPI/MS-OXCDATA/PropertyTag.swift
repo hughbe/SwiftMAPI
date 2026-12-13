@@ -12,7 +12,7 @@ import DataStream
 ///
 /// Two tags are equal when their IDs and their stored types are, so tags with different types that aren't known
 /// (both `.unknown`) stay different.
-public struct PropertyTag: Hashable, CustomStringConvertible {
+public struct PropertyTag: Hashable, CustomStringConvertible, Sendable {
     public let type: PropertyType
     public let id: UInt16
     /// The type as stored, which `type` can't give when it's `.unknown`.

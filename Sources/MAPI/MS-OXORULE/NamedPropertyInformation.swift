@@ -13,7 +13,7 @@ import DataStream
 /// one property ID – named property pair.
 /// The format of the NamedPropertyInformation structure is as follows. Note that if there are no named properties to be listed, the
 /// NamedPropertyInformation structure reduces to a 2-byte value of 0x0000.
-public struct NamedPropertyInformation {
+public struct NamedPropertyInformation: Sendable {
     public let noOfNamedProps: UInt16
     public let propIds: [UInt16]
     public let namedPropertiesSize: UInt32

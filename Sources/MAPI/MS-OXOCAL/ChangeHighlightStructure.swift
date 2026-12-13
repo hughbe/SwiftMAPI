@@ -10,7 +10,7 @@ import DataStream
 /// [MS-OXOCAL] 2.2.1.44.3 ChangeHighlight Structure
 /// The ChangeHighlight structure is present only when the value of the WriterVersion2 field in the associated AppointmenRecurrencePattern
 /// structure specified in section 2.2.1.44.5 is greater than or equal to 0x00003009.
-public struct ChangeHighlightStructure {
+public struct ChangeHighlightStructure: Sendable {
     public let changeHighlightSize: UInt32
     public let changeHighlightValue: ChangeHighlight
     public let reserved: [UInt8]

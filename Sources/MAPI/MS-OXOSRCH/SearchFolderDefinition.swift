@@ -15,7 +15,7 @@ import WindowsDataTypes
 /// The structure of this property is specified as follows. The presence and specific content of some fields are dependent upon the template that is
 /// used for the search. The template ID, specified in the PidTagSearchFolderTemplateId property (section 2.2.1.2.2), identifies the template to be
 /// used. For details about the templates and how they affect the fields of the PidTagSearchFolderDefinition property, see section 2.2.3.
-public struct SearchFolderDefinition {
+public struct SearchFolderDefinition: Sendable {
     public let version: UInt32
     public let flags: SearchFolderStorageType
     public let numericalSearch: UInt32
@@ -202,7 +202,7 @@ public struct SearchFolderDefinition {
     
     /// [MS-OXOSRCH] 2.2.1.2.8.1 AddressList
     /// The AddressList structure contains a list of addresses.
-    public struct AddressList {
+    public struct AddressList: Sendable {
         public let addressCount: UInt32
         public let addresses: [AddressEntry]
         
@@ -223,7 +223,7 @@ public struct SearchFolderDefinition {
         
         /// [MS-OXOSRCH] 2.2.1.2.8.1.1 AddressEntry
         /// The AddressEntry structure contains properties that represent an addressee.
-        public struct AddressEntry {
+        public struct AddressEntry: Sendable {
             public let propertyCount: UInt32
             public let pad: UInt32
             public let values: [PropertyValue]
@@ -257,9 +257,13 @@ public struct SearchFolderDefinition {
         }
     }
     
-    public struct PropertyValue {
+    public struct PropertyValue: Sendable {
         public let tag: PropertyTag
-        public let value: Any
+
+        /// The value, as the case for `tag.type`. Only PtypInteger32, PtypErrorCode, PtypBoolean, PtypString,
+        /// PtypString8, PtypTime, PtypBinary, PtypMultipleString8 and PtypMultipleBinary values occur.
+        public let value: MAPI.PropertyValue.Value
+
         
         public init(dataStream: inout DataStream) throws {
             /// PropertyType (2 bytes): An integer that specifies the type of data in the Value field. The data can be any of the following types.
@@ -280,24 +284,24 @@ public struct SearchFolderDefinition {
             /// PropertyType field.
             switch self.tag.type {
             case .integer32:
-                self.value = try dataStream.read(endianess: .littleEndian) as Int32
+                self.value = .integer32(try dataStream.read(endianess: .littleEndian))
             case .errorCode:
-                self.value = try dataStream.read(endianess: .littleEndian) as UInt32
+                self.value = .errorCode(try dataStream.read(endianess: .littleEndian))
             case .boolean:
-                self.value = (try dataStream.read(endianess: .littleEndian) as UInt16) != 0
+                self.value = .boolean((try dataStream.read(endianess: .littleEndian) as UInt16) != 0)
             case .string:
                 let count: UInt16 = try dataStream.read(endianess: .littleEndian)
-                self.value = try dataStream.readUTF16String(byteCount: Int(count) - 2)
+                self.value = .string(try dataStream.readUTF16String(byteCount: Int(count) - 2))
                 try dataStream.skipChecked(count: 2) // Skip null terminator
             case .string8:
                 let count: UInt16 = try dataStream.read(endianess: .littleEndian)
-                self.value = try dataStream.readString8(count: Int(count) - 1)
+                self.value = .string8(try dataStream.readString8(count: Int(count) - 1))
                 try dataStream.skipChecked(count: 1) // Skip null terminator
             case .time:
-                self.value = try FILETIME(dataStream: &dataStream).date
+                self.value = .time(try FILETIME(dataStream: &dataStream).date)
             case .binary:
                 let count: UInt16 = try dataStream.read(endianess: .littleEndian)
-                self.value = Data(try dataStream.readBytes(count: Int(count)))
+                self.value = .binary(Data(try dataStream.readBytes(count: Int(count))))
             case .multipleString8:
                 let count: UInt16 = try dataStream.read(endianess: .littleEndian)
                 var results: [String] = []
@@ -307,7 +311,7 @@ public struct SearchFolderDefinition {
                     results.append(result)
                 }
                 
-                self.value = results
+                self.value = .multipleString8(results)
             case .multipleBinary:
                 let count: UInt16 = try dataStream.read(endianess: .littleEndian)
                 var results: [Data] = []
@@ -320,7 +324,7 @@ public struct SearchFolderDefinition {
                     results.append(result)
                 }
                 
-                self.value = results
+                self.value = .multipleBinary(results)
             default:
                 throw MAPIError.corrupted
             }
@@ -329,7 +333,7 @@ public struct SearchFolderDefinition {
     
     /// [MS-OXOSRCH] 2.2.1.2.8.2 Restriction
     /// The Restriction structure represents a filter that defines the search criteria in a search folder.
-    public struct Restriction {
+    public struct Restriction: Sendable {
         public let restrictionType: RestrictionType
         public let restrictionData: SearchRestrictionData
         
@@ -374,7 +378,7 @@ public struct SearchFolderDefinition {
 
         /// Variable size, a 32-bit count of subrestrictions, followed by the subrestrictions in Restriction format.
         /// An object satisfies this filter if and only if all subrestrictions are satisfied.
-        public struct AndRestriction: SearchRestrictionData {
+        public struct AndRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .and
             
             public let count: UInt32
@@ -396,7 +400,7 @@ public struct SearchFolderDefinition {
         
         /// Variable size, a 32-bit count of subrestrictions, followed by the subrestrictions in Restriction format.
         /// An object satisfies this filter if at least one subrestriction is satisfied.
-        public struct OrRestriction: SearchRestrictionData {
+        public struct OrRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .or
             
             public let count: UInt32
@@ -417,7 +421,7 @@ public struct SearchFolderDefinition {
         }
         
         /// Variable size, a subrestriction in Restriction format. An object satisfies this filter if and only if the subrestriction is not satisfied.
-        public struct NotRestriction: SearchRestrictionData {
+        public struct NotRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .not
 
             public let subrestriction: Restriction
@@ -430,7 +434,7 @@ public struct SearchFolderDefinition {
         /// Variable size, a 32-bit ulFuzzyLevel field, a specified in [MS-NSPI], followed by a 32-bit PropertyTag structure ([MS-OXCDATA]
         /// section 2.9), followed by the comparand in PropertyValue format (section 2.2.1.2.8.1.1.1). An object satisfies this filter if and only
         /// if the given property is equivalent to the given comparand at the specified value of the ulFuzzyLevel field.
-        public struct ContentRestriction: SearchRestrictionData {
+        public struct ContentRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .content
 
             public let ulFuzzyLevel: UInt32
@@ -447,7 +451,7 @@ public struct SearchFolderDefinition {
         /// Variable size, a 32-bit RelOp field, with the three highorder bytes set to zeroes, followed by a 32-bit PropertyTag structure, followed
         /// by the comparand in PropertyValue format. An object satisfies this filter if and only if the RelOp value describes the given property's
         /// relationship to the comparand, as specified in [MS-OXCDATA] section 2.12.5.1.
-        public struct PropertyRestriction: SearchRestrictionData {
+        public struct PropertyRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .property
 
             public let relOp: UInt32
@@ -464,7 +468,7 @@ public struct SearchFolderDefinition {
         /// 12 bytes, a 32-bit RelOp field, with the three high-order bytes set to zeroes, followed by two 32-bit PropertyTag structures. An
         /// object satisfies this filter if and only if the RelOp value describes the first property's relationship to the second property, as
         /// specified in [MS-OXCDATA] section 2.12.6.1.
-        public struct CompareRestriction: SearchRestrictionData {
+        public struct CompareRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .compare
 
             public let relOp: UInt32
@@ -481,7 +485,7 @@ public struct SearchFolderDefinition {
         /// 12 bytes, a 32-bit BitmapRelOp field, with the three high-order bytes set to zeroes, followed by a 32-bit PropertyTag structure,
         /// followed by the comparand as a 32-bit mask. An object satisfies this filter if and only if the bitwise AND of the property with the
         /// comparand satisfies the BitmapRelOp value, as specified in [MSOXCDATA] section 2.12.7.1.
-        public struct BitMaskRestriction: SearchRestrictionData {
+        public struct BitMaskRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .bitMask
 
             public let bitmapRelOp: UInt32
@@ -496,7 +500,7 @@ public struct SearchFolderDefinition {
         }
         
         /// 4 bytes, a 32-bit PropertyTag structure. An object satisfies this filter if and only if the given property is set on the object.
-        public struct ExistRestriction: SearchRestrictionData {
+        public struct ExistRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .exist
 
             public let tag: PropertyTag
@@ -509,7 +513,7 @@ public struct SearchFolderDefinition {
         /// Variable size, a 32-bit count of annotations, followed by a subrestriction in Restriction format, followed by the annotations in
         /// PropertyValue format. An object satisfies this filter if and only if the object satisfies the subrestriction. The annotations
         /// SHOULD be left intact and ignored.
-        public struct CommentRestriction: SearchRestrictionData {
+        public struct CommentRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .comment
 
             public let annotationsCount: UInt32
@@ -533,7 +537,7 @@ public struct SearchFolderDefinition {
         }
         
         /// Variable size, a subrestriction in Restriction format. An object satisfies this filter if and only if the object satisfies the subrestriction.
-        public struct CountRestriction: SearchRestrictionData {
+        public struct CountRestriction: SearchRestrictionData, Sendable {
             public let restrictionType: RestrictionType = .count
 
             public let subrestriction: Restriction
@@ -545,7 +549,7 @@ public struct SearchFolderDefinition {
         
         /// RestrictionType (4 bytes): An integer that specifies the type of structure in the RestrictionData field. It can have one of the
         /// following values.
-        public enum RestrictionType: UInt32 {
+        public enum RestrictionType: UInt32, Sendable {
             /// AndRestriction 0x00000000 Variable size, a 32-bit count of subrestrictions, followed by the subrestrictions in Restriction format.
             /// An object satisfies this filter if and only if all subrestrictions are satisfied.
             case and = 0x00000000
@@ -595,6 +599,6 @@ public struct SearchFolderDefinition {
     }
 }
 
-public protocol SearchRestrictionData {
+public protocol SearchRestrictionData: Sendable {
     var restrictionType: SearchFolderDefinition.Restriction.RestrictionType { get }
 }

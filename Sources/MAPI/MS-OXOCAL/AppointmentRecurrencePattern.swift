@@ -10,7 +10,7 @@ import DataStream
 /// [MS-OXOCAL] 2.2.1.44.5 AppointmentRecurrencePattern Structure
 /// The AppointmentRecurrencePattern structure specifies a recurrence pattern for a Calendar object, including information about exception property values.
 /// The fields of this structure are stored in little-endian byte order.
-public struct AppointmentRecurrencePattern {
+public struct AppointmentRecurrencePattern: Sendable {
     public let recurrencePattern: RecurrencePattern
     public let readerVersion2: UInt32
     public let writerVersion2: UInt32

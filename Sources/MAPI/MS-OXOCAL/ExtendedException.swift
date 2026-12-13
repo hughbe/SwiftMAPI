@@ -11,7 +11,7 @@ import Foundation
 /// [MS-OXOCAL] 2.2.1.44.4 ExtendedException Structure
 /// There is one ExtendedException structure per ExceptionInfo structure, as specified in section 2.2.1.44.2, and each one
 /// MUST be in the same order as its corresponding ExceptionInfo structure.
-public struct ExtendedException {
+public struct ExtendedException: Sendable {
     public let changeHighlight: ChangeHighlightStructure?
     public let reservedBlockEE1Size: UInt32
     public let reservedBlockEE1: [UInt8]

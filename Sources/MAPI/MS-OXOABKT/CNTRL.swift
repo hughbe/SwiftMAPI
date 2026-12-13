@@ -74,7 +74,7 @@ import DataStream
 /// dwType: Property for the multi-valued data that is displayed in this list box control.
 /// ulSize: MUST be ignored.
 /// ulString: MUST be a string that contains only the character "*" and MUST be ignored.
-public struct CNTRL {
+public struct CNTRL: Sendable {
     public let dwType: UInt32
     public let ulSize: UInt32
     public let ulString: UInt32

@@ -14,7 +14,7 @@ import WindowsDataTypes
 /// specified in section 2.2.1.2, or Folder ID structure, as specified in section 2.2.1.1, by using the RopLongTermIdFromId ROP
 /// ([MS-OXCROPS] section 2.2.3.8). Message ID structures and Folder ID structures can be generated from their associated LongTermID
 /// structures by using the RopIdFromLongTermId ROP ([MS-OXCROPS] section 2.2.3.9).
-public struct LongTermID {
+public struct LongTermID: Sendable {
     public let databaseGuid: GUID
     public let globalCounter: UInt64
     public let pad: UInt16

@@ -12,13 +12,16 @@ import WindowsDataTypes
 /// [MS-OXORULE] 2.2.5.1 ActionBlock Structure
 /// The ActionBlock structure has the following format for standard rules. The format for extended rules is the same except that
 /// the size of the ActionLength field is 4 bytes instead of 2 bytes.
-public struct ActionBlock {
+public struct ActionBlock: Sendable {
     public let standard: Bool
     public let actionLength: UInt32
     public let actionType: ActionType
     public let actionFlavor: Flavor
     public let actionFlags: UInt32
-    public let actionData: Any?
+
+    /// The ActionData structure, as the case for `actionType`, or `nil` for OP_DELETE and OP_MARK_AS_READ.
+    public let actionData: ActionData?
+
     
     public init(dataStream: inout DataStream, standard: Bool) throws {
         self.standard = standard
@@ -58,15 +61,15 @@ public struct ActionBlock {
         switch self.actionType {
         case .move, .copy:
             if standard {
-                self.actionData = try MoveCopyActionDataStandard(dataStream: &dataStream)
+                self.actionData = .moveCopyStandard(try MoveCopyActionDataStandard(dataStream: &dataStream))
             } else {
-                self.actionData = try MoveCopyActionDataExtended(dataStream: &dataStream)
+                self.actionData = .moveCopyExtended(try MoveCopyActionDataExtended(dataStream: &dataStream))
             }
         case .reply, .oofReply:
             if standard {
-                self.actionData = try ReplyOOFReplyActionDataStandard(dataStream: &dataStream)
+                self.actionData = .replyStandard(try ReplyOOFReplyActionDataStandard(dataStream: &dataStream))
             } else {
-                self.actionData = try ReplyOOFReplyActionDataExtended(dataStream: &dataStream)
+                self.actionData = .replyExtended(try ReplyOOFReplyActionDataExtended(dataStream: &dataStream))
             }
         case .deferAction:
             /// [MS-OXORULE]
@@ -87,21 +90,21 @@ public struct ActionBlock {
             /// and 2.2.6.6.
             /// ActionLength also covers the ActionType, ActionFlavor and ActionFlags fields, so the client data is what
             /// remains of the block.
-            self.actionData = try dataStream.readBytes(count: dataStream.remainingCount)
+            self.actionData = .deferAction(try dataStream.readBytes(count: dataStream.remainingCount))
         case .forward, .delegate:
             /// [MS-OXORULE] 2.2.5.1.2.4 OP_FORWARD and OP_DELEGATE ActionData Structure
             /// The ActionData structure that MUST be used with the "OP_FORWARD" and "OP_DELEGATE" action (2)
             /// types is formatted as follows.
-            self.actionData = try ForwardDelegateActionData(dataStream: &dataStream, standard: standard)
+            self.actionData = .forwardDelegate(try ForwardDelegateActionData(dataStream: &dataStream, standard: standard))
         case .bounce:
             /// [MS-OXORULE] 2.2.5.1.2.5 OP_BOUNCE ActionData Structure
             /// The OP_BOUNCE ActionData structure is specified as follows.
-            self.actionData = try BounceActionData(dataStream: &dataStream)
+            self.actionData = .bounce(try BounceActionData(dataStream: &dataStream))
         case .tag:
             /// [MS-OXORULE] 2.2.5.1.2.6 OP_TAG ActionData Structure
             /// An OP_TAG ActionData structure is a TaggedPropertyValue structure, packaged as specified in
             /// [MS-OXCDATA] section 2.11.4.
-            self.actionData = try TaggedPropertyValue(dataStream: &dataStream, standard: standard)
+            self.actionData = .tag(try TaggedPropertyValue(dataStream: &dataStream, standard: standard))
         case .delete, .markAsRead:
             /// [MS-OXORULE] 2.2.5.1.2.7 OP_DELETE or OP_MARK_AS_READ ActionData Structure
             /// For the OP_DELETE or OP_MARK_AS_READ action types, the incoming messages are deleted<9>
@@ -111,7 +114,7 @@ public struct ActionBlock {
         }
     }
     
-    public enum ActionType: UInt8 {
+    public enum ActionType: UInt8, Sendable {
         /// OP_MOVE 0x01 Moves the message to a folder. MUST NOT be used in a public folder rule (2).
         case move = 0x01
         
@@ -157,7 +160,7 @@ public struct ActionBlock {
     /// If the ActionType field value is "OP_REPLY" or "OP_OOF_REPLY", the ActionFlavor field MUST have one of the values
     /// specified in the following table or zero (0x00000000). A value of zero (0x00000000) indicates standard reply behavior, as
     /// specified in section 3.1.4.2.5.
-    public struct Flavor: OptionSet {
+    public struct Flavor: OptionSet, Sendable {
         public let rawValue: UInt32
         
         public init(rawValue: UInt32) {
@@ -202,12 +205,31 @@ public struct ActionBlock {
     /// Buffer Format for Standard Rules
     /// The OP_MOVE and OP_COPY ActionData structure MUST be in the following format for a standard rule. The destination
     /// folder for a Move/Copy action in a standard rule can be in the user's mailbox or a different mailbox.
-    public struct MoveCopyActionDataStandard {
+    public struct MoveCopyActionDataStandard: Sendable {
         public let folderInThisStore: UInt8
         public let storeEIDSize: UInt16
         public let storeEID: StoreEntryID?
         public let folderEIDSize: UInt16
-        public let folderEID: Any
+
+        /// The destination folder: a ServerEid when FolderInThisStore is nonzero, otherwise the client's own bytes.
+        public let folderEID: FolderEID
+
+
+        /// FolderEID ([MS-OXORULE] 2.2.5.1.2.1): its format depends on FolderInThisStore.
+        public enum FolderEID: Sendable {
+            /// FolderInThisStore is nonzero: a ServerEid structure ([MS-OXORULE] 2.2.5.1.2.1.1).
+            case serverEid(ServerEid)
+            /// FolderInThisStore is 0x00: any value the client finds useful for locating the folder.
+            case clientDefined([UInt8])
+
+            /// The associated value, whichever case this is.
+            public var payload: Sendable {
+                switch self {
+                case .serverEid(let value): return value
+                case .clientDefined(let value): return value
+                }
+            }
+        }
         
         public init(dataStream: inout DataStream) throws {
             /// FolderInThisStore (1 byte): A Boolean value that indicates whether the folder is in the user's
@@ -246,10 +268,10 @@ public struct ActionBlock {
             /// be any value that the client finds useful for locating the destination folder when the client
             /// processes a DAM that it receives from the server.
             if self.folderInThisStore == 0x00 {
-                self.folderEID = try dataStream.readBytes(count: Int(self.folderEIDSize))
+                self.folderEID = .clientDefined(try dataStream.readBytes(count: Int(self.folderEIDSize)))
             } else {
                 var folderEIDData = try dataStream.readDataStream(count: Int(self.folderEIDSize))
-                self.folderEID = try ServerEid(dataStream: &folderEIDData)
+                self.folderEID = .serverEid(try ServerEid(dataStream: &folderEIDData))
                 guard folderEIDData.remainingCount == 0 else {
                     throw MAPIError.corrupted
                 }
@@ -268,7 +290,7 @@ public struct ActionBlock {
     /// Buffer Format for Extended Rules
     /// The OP_MOVE and OP_COPY ActionData structure MUST be in the following format for an extended rule. The destination
     /// folder for a Move/Copy action in an extended rule MUST be in the user's mailbox.
-    public struct MoveCopyActionDataExtended {
+    public struct MoveCopyActionDataExtended: Sendable {
         public let storeEIDSize: UInt32
         public let storeEID: EntryID?
         public let folderEIDSize: UInt32
@@ -298,7 +320,7 @@ public struct ActionBlock {
     /// about creating a reply template, see section 3.1.4.2.5.
     /// Buffer Format for Standard Rules
     /// The OP_REPLY and OP_OOF_REPLY ActionData structure MUST be in the following format for a standard rule.
-    public struct ReplyOOFReplyActionDataStandard {
+    public struct ReplyOOFReplyActionDataStandard: Sendable {
         public let replyTemplateFID: FolderID
         public let replyTemplateMID: MessageID
         public let replyTemplateGUID: GUID
@@ -326,7 +348,7 @@ public struct ActionBlock {
     /// about creating a reply template, see section 3.1.4.2.5.
     /// Buffer Format for Extended Rules
     /// The OP_REPLY and OP_OOF_REPLY ActionData structure MUST be in the following format for an extended rule.
-    public struct ReplyOOFReplyActionDataExtended {
+    public struct ReplyOOFReplyActionDataExtended: Sendable {
         public let messageEIDSize: UInt32
         public let replyTemplateMessageEID: MessageEntryID
         public let replyTemplateGUID: GUID
@@ -349,7 +371,7 @@ public struct ActionBlock {
     /// [MS-OXORULE] 2.2.5.1.2.4 OP_FORWARD and OP_DELEGATE ActionData Structure
     /// The ActionData structure that MUST be used with the "OP_FORWARD" and "OP_DELEGATE" action (2) types is formatted
     /// as follows.
-    public struct ForwardDelegateActionData {
+    public struct ForwardDelegateActionData: Sendable {
         public let recipientCount: UInt32
         public let recipientBlocks: [RecipientBlockData]
         
@@ -385,7 +407,7 @@ public struct ActionBlock {
         /// ([MS-OXOABK] section 2.2.3.14), and PidTagRecipientType ([MS-OXOMSG] section 2.2.3.1) properties; some
         /// rules (2) MAY<7> require more.
         /// The RecipientBlockData structure has the following format.
-        public struct RecipientBlockData {
+        public struct RecipientBlockData: Sendable {
             public let reserved: UInt8
             public let noOfProperties: UInt32
             public let propertyValues: [TaggedPropertyValue]
@@ -415,7 +437,7 @@ public struct ActionBlock {
     
     /// [MS-OXORULE] 2.2.5.1.2.5 OP_BOUNCE ActionData Structure
     /// The OP_BOUNCE ActionData structure is specified as follows.
-    public struct BounceActionData {
+    public struct BounceActionData: Sendable {
         public let bounceCode: BounceCode
         
         public init(dataStream: inout DataStream) throws {
@@ -428,7 +450,7 @@ public struct ActionBlock {
             self.bounceCode = bounceCode
         }
         
-        public enum BounceCode: UInt32 {
+        public enum BounceCode: UInt32, Sendable {
             /// 0x0000000D The message was rejected because it was too large.
             case tooLarge = 0x0000000D
             
@@ -437,6 +459,42 @@ public struct ActionBlock {
             
             /// 0x00000026 The message delivery was denied for other reasons.
             case otherReasons = 0x00000026
+        }
+    }
+}
+
+extension ActionBlock {
+    /// An ActionData structure ([MS-OXORULE] 2.2.5.1.2), as the case for its ActionType and rule format.
+    public enum ActionData: Sendable {
+        /// OP_MOVE or OP_COPY in a standard rule.
+        case moveCopyStandard(MoveCopyActionDataStandard)
+        /// OP_MOVE or OP_COPY in an extended rule.
+        case moveCopyExtended(MoveCopyActionDataExtended)
+        /// OP_REPLY or OP_OOF_REPLY in a standard rule.
+        case replyStandard(ReplyOOFReplyActionDataStandard)
+        /// OP_REPLY or OP_OOF_REPLY in an extended rule.
+        case replyExtended(ReplyOOFReplyActionDataExtended)
+        /// OP_DEFER_ACTION: client-defined data, opaque to the server.
+        case deferAction([UInt8])
+        /// OP_FORWARD or OP_DELEGATE.
+        case forwardDelegate(ForwardDelegateActionData)
+        /// OP_BOUNCE.
+        case bounce(BounceActionData)
+        /// OP_TAG.
+        case tag(TaggedPropertyValue)
+
+        /// The associated value, whichever case this is.
+        public var payload: Sendable {
+            switch self {
+            case .moveCopyStandard(let value): return value
+            case .moveCopyExtended(let value): return value
+            case .replyStandard(let value): return value
+            case .replyExtended(let value): return value
+            case .deferAction(let value): return value
+            case .forwardDelegate(let value): return value
+            case .bounce(let value): return value
+            case .tag(let value): return value
+            }
         }
     }
 }

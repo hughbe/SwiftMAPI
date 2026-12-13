@@ -12,7 +12,7 @@ import WindowsDataTypes
 /// [MS-OXCDATA] 2.2.4.3 Store Object EntryID Structure
 /// A Store Object EntryID structure specifies a mailbox Store object or a public folder Store object itself, rather than a Message object or Folder
 /// object residing in such a database. It is used in certain property values.
-public struct StoreEntryID: EntryID {
+public struct StoreEntryID: EntryID, Sendable {
     public let flags: UInt32
     public let providerUid: GUID
     public let version: UInt8

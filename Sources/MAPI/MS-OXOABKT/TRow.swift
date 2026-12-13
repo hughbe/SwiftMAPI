@@ -28,7 +28,7 @@ import DataStream
 /// ignored.
 /// The ControlStructure field is a CNTRL structure that contains information that is relevant to the particular type of control. For details,
 /// see section 2.2.2.1.3.
-public struct TRow {
+public struct TRow: Sendable {
     public let xPos: UInt32
     public let deltaX: UInt32
     public let yPos: UInt32

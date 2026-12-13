@@ -13,7 +13,7 @@
 /// the PidLidAddressBookProviderEmailList property (section 2.2.1.2.11) MUST be set as well. These two properties MUST be kept
 /// in sync with each other. For example, if this property has the bit 0x00000001 set, then one of the values of the
 /// PidLidAddressBookProviderEmailList property would be 0x00000000.
-public struct AddressBookProviderArrayType: OptionSet {
+public struct AddressBookProviderArrayType: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

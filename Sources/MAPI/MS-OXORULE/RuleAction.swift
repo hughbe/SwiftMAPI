@@ -11,7 +11,7 @@ import DataStream
 /// The RuleAction structure MUST have one or more blocks of a binary data to specify various actions (2) of the rule (2). The
 /// RuleAction structure has the following format for standard rules. The format for extended rules is the same except that the
 /// size of the NoOfActions field is 4 bytes instead of 2 bytes.
-public struct RuleAction {
+public struct RuleAction: Sendable {
     public let noOfActions: UInt32
     public let actionBlocks: [ActionBlock]
 

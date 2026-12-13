@@ -16,7 +16,7 @@ import DataStream
 /// different from the PropertyName structure; PropertyName_r uses no string names, only long IDs (LIDs). The packet diagrams in
 /// sections 2.6.1 and 2.6.2 illustrate the differences between the two structures.
 /// [MS-OXCDATA] 2.6.1 PropertyName Structure
-public struct PropertyName {
+public struct PropertyName: Sendable {
     public let kind: Kind
     public let guid: FlatUID
     public let lid: UInt32?
@@ -63,7 +63,7 @@ public struct PropertyName {
         }
     }
     
-    public enum Kind: UInt8 {
+    public enum Kind: UInt8, Sendable {
         case identifiedByLIDField = 0x00
         case identifiedByNameField = 0x01
         case noAssociatedField = 0xFF

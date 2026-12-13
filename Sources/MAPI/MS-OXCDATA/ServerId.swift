@@ -8,7 +8,7 @@
 import DataStream
 
 /// [MS-OXCDATA] 2.11.1.4 PtypServerId Type
-public struct ServerId {
+public struct ServerId: Sendable {
     public let ours: UInt8
     public let folderID: FolderID
     public let messageID: MessageID

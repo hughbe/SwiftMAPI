@@ -26,7 +26,7 @@
 /// 16-bit integers. The Name Service Provider Interface (NSPI) Protocol, as specified in [MS-NSPI], uses
 /// the same numeric values but expresses them as 32-bit integers, with the high-order 16 bits of the 32-
 /// bit representation always set to 0x0000.
-public enum PropertyType: UInt16 {
+public enum PropertyType: UInt16, Sendable {
     /// Any: this property type value matches any type; a server MUST return the actual type in its response.
     /// Servers MUST NOT return this type in response to a client request other than NspiGetIDsFromNames or the
     /// RopGetPropertyIdsFromNames ROP request ([MS-OXCROPS] section 2.2.8.1).

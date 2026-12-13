@@ -8,7 +8,7 @@
 import DataStream
 import WindowsDataTypes
 
-public protocol EntryID {
+public protocol EntryID: Sendable {
     init(dataStream: inout DataStream, size: Int) throws
     var flags: UInt32 { get }
     var providerUid: GUID { get }

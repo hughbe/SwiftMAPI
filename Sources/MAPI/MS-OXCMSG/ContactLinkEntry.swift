@@ -11,7 +11,7 @@ import DataStream
 /// Type: PtypBinary ([MS-OXCDATA] section 2.11.1)
 /// The PidLidContactLinkEntry property ([MS-OXPROPS] section 2.70) contains the list of address book EntryIDs
 /// linked to by this Message object.
-public struct ContactLinkEntry {
+public struct ContactLinkEntry: Sendable {
     public let addrBookEntryIdCount: UInt32
     public let fieldSize: UInt32
     public let addrBookEntryIdData: [EntryID]

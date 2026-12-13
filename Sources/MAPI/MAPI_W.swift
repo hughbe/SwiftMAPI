@@ -5,7 +5,7 @@
 //  Created by Hugh Bellamy on 28/10/2020.
 //
 
-public enum MAPI_W: UInt32 {
+public enum MAPI_W: UInt32, Sendable {
     /* MAPI base function and status object specific errors and warnings */
     case NO_SERVICE = 0x00040203
     

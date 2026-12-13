@@ -8,7 +8,7 @@
 /// [MS-OXOCAL] 2.2.2.4 PidLidClientIntent Property
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidClientIntent property ([MS-OXPROPS] section 2.59) indicates what actions a user has taken on a Meeting object.
-public struct ClientIntent: OptionSet {
+public struct ClientIntent: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

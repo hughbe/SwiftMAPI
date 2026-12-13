@@ -12,7 +12,7 @@ import WindowsDataTypes
 /// [MS-OXCDATA] 2.2.5.1 One-Off EntryID Structure
 /// A One-Off EntryID structure specifies a set of data representing recipients (1) that do not exist in the directory. All information about a one-off recipient (1) is contained in the EntryID.
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/one-off-entry-identifiers
-public struct OneOffEntryID: EntryID {
+public struct OneOffEntryID: EntryID, Sendable {
     public var flags: UInt32
     public var providerUid: GUID
     public var version: UInt16

@@ -18,7 +18,7 @@
 /// on that remote server, as well as the type on the local server.
 /// The PidTagDisplayTypeEx property also includes information that indicates whether it is possible to
 /// share information from the user's own mailbox to the entity represented by an Address Book object.
-public struct DisplayTypeEx: OptionSet {
+public struct DisplayTypeEx: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {
