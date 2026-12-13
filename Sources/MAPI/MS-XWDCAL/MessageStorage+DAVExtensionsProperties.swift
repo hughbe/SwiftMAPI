@@ -100,20 +100,6 @@ public extension MessageStorage {
         return getProperty(id: .tagAttributeReadOnly)
     }
     
-    /// [MS-XWDCAl] 2.2.2.2 PidLidAppointmentSubType
-    /// DAV property names: urn:schemas:calendar:alldayevent,
-    /// http://schemas.microsoft.com/mapi/apptsubtype
-    /// Data type: PtypBoolean ([MS-OXCDATA] section 2.11.1.6)
-    /// The PidLidAppointmentSubType property ([MS-OXOCAL] section 2.2.1.9) gets or sets a value that
-    /// indicates whether the appointment or meeting is scheduled for an entire day. True if the appointment
-    /// or meeting is an all-day event; otherwise, false. Setting this property does not affect the start time or
-    /// the end time of the appointment or meeting.
-    /// For more details about the PidLidAppointmentSubType property, see [MS-OXPROPS] section 2.31.
-    @available(*, deprecated, renamed: "appointmentSubType")
-    var apppointmentSubType: Bool? {
-        return getProperty(name: .lidAppointmentSubType)
-    }
-    
     /// [MS-XWDCAL] 2.2.2.7 PidNameCalendarAttendeeRole
     /// DAV property name: urn:schemas:calendar:attendeerole
     /// Data type: PtypInteger32 ([MS-OXCDATA] section 2.11.1.6)

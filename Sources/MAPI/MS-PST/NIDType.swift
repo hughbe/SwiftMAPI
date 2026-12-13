@@ -45,10 +45,6 @@ public enum NIDType: UInt16, Sendable {
     /// Hierarchy table (TC)
     case hierarchyTable = 0x0D
 
-    /// The earlier, misspelled name of `hierarchyTable`.
-    @available(*, deprecated, renamed: "hierarchyTable")
-    public static let hierachyTable = NIDType.hierarchyTable
-    
     /// Contents table (TC)
     case contentsTable = 0x0E
     
