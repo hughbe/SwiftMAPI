@@ -43,7 +43,11 @@ public enum NIDType: UInt16 {
     case outgoingQueueTable = 0x0C
     
     /// Hierarchy table (TC)
-    case hierachyTable = 0x0D
+    case hierarchyTable = 0x0D
+
+    /// The earlier, misspelled name of `hierarchyTable`.
+    @available(*, deprecated, renamed: "hierarchyTable")
+    public static let hierachyTable = NIDType.hierarchyTable
     
     /// Contents table (TC)
     case contentsTable = 0x0E

@@ -11,15 +11,15 @@ import MAPI
 import WindowsDataTypes
 import XCTest
 
-/// NIDs and PST entry IDs can be compared, and used in sets and as dictionary keys.
+/// NIDs, PST entry IDs and property tags can be compared, and used in sets and as dictionary keys.
 final class PstIdentifierTests: XCTestCase {
     func testNIDsAreEqualWhenTheirValuesAre() {
         XCTAssertEqual(NID(rawValue: 0x200024), NID(rawValue: 0x200024))
         XCTAssertNotEqual(NID(rawValue: 0x200024), NID(rawValue: 0x200044))
         XCTAssertEqual(NID.SpecialInternal.messageStore, NID(rawValue: 0x21))
         // The same index with another type is another NID.
-        XCTAssertNotEqual(NID(rawValue: 0x8022), NID(type: .hierachyTable, nid: NID(rawValue: 0x8022)))
-        XCTAssertEqual(NID(rawValue: 0x802D), NID(type: .hierachyTable, nid: NID(rawValue: 0x8022)))
+        XCTAssertNotEqual(NID(rawValue: 0x8022), NID(type: .hierarchyTable, nid: NID(rawValue: 0x8022)))
+        XCTAssertEqual(NID(rawValue: 0x802D), NID(type: .hierarchyTable, nid: NID(rawValue: 0x8022)))
         // Types that aren't assigned all read as .unknown, but stay different NIDs.
         XCTAssertEqual(.unknown, NID(rawValue: 0x29).type)
         XCTAssertEqual(.unknown, NID(rawValue: 0x34).type)
@@ -28,6 +28,40 @@ final class PstIdentifierTests: XCTestCase {
         let set: Set<NID> = [NID(rawValue: 0x21), NID(rawValue: 0x122), NID(rawValue: 0x21)]
         XCTAssertEqual(2, set.count)
         XCTAssertEqual("store", [NID(rawValue: 0x21): "store"][NID.SpecialInternal.messageStore])
+    }
+
+    /// The misspelled name still compiles, and is the same type, in expressions and in switch patterns.
+    @available(*, deprecated)
+    func testTheMisspelledHierarchyTableNameStillWorks() {
+        XCTAssertEqual(NIDType.hierarchyTable, NIDType.hierachyTable)
+        XCTAssertEqual(0x0D, NIDType.hierachyTable.rawValue)
+        switch NID(rawValue: 0x802D).type {
+        case .hierachyTable:
+            break
+        default:
+            XCTFail("0x802D is a hierarchy table's NID")
+        }
+    }
+
+    func testPropertyTagsAreEqualWhenTheirIDsAndTypesAre() throws {
+        func tag(_ id: UInt16, _ type: UInt16) throws -> PropertyTag {
+            var bytes = Data()
+            withUnsafeBytes(of: type.littleEndian) { bytes += $0 }
+            withUnsafeBytes(of: id.littleEndian) { bytes += $0 }
+            var dataStream = DataStream(bytes)
+            return try PropertyTag(dataStream: &dataStream)
+        }
+        XCTAssertEqual(try tag(0x3001, 0x001F), try tag(0x3001, 0x001F))
+        XCTAssertNotEqual(try tag(0x3001, 0x001F), try tag(0x3001, 0x001E))
+        XCTAssertNotEqual(try tag(0x3001, 0x001F), try tag(0x3002, 0x001F))
+        XCTAssertEqual(2, Set([try tag(0x3001, 0x001F), try tag(0x3001, 0x001F), try tag(0x0037, 0x001F)]).count)
+
+        // Types that aren't known stay apart, and are written back as they were stored.
+        XCTAssertEqual(.unknown, try tag(0x3001, 0x0099).type)
+        XCTAssertNotEqual(try tag(0x3001, 0x0099), try tag(0x3001, 0x0098))
+        var output = OutputDataStream()
+        try tag(0x3001, 0x0099).write(to: &output)
+        XCTAssertEqual(Data([0x99, 0x00, 0x01, 0x30]), Data(output.data))
     }
 
     func testPstEntryIDsAreEqualWhenTheirFieldsAre() throws {
