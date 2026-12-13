@@ -65,11 +65,13 @@ public extension MessageStorage {
     /// The format of the message's best body: the stored body most like the original message, by [MS-OXBBODY] 2.1.3.1's Best
     /// Body Algorithm. Nil if the message has no body, or if the algorithm's result is undefined for it.
     ///
-    /// The algorithm is defined for a server that can generate a body format the message doesn't store, so here a body
-    /// property is found if the message stores it, and not found otherwise. One combination differs from MS-OXBBODY's table:
-    /// a message with PidTagBody and PidTagHtml but no PidTagRtfCompressed is HTML, not plain text (the table's last row). Outlook
-    /// 2003 and later store HTML messages this way in PST files, without RTF and with PidTagRtfInSync FALSE, so the last row
-    /// would show each as plain text.
+    /// The algorithm is defined for a server, which can give a body format the message doesn't store. Here a body is found if
+    /// the message stores it, with two exceptions, both for HTML messages as Outlook 2003 and later store them in PST files:
+    /// - HTML is found if PidTagHtml is stored, or if the RTF body encapsulates HTML ([MS-OXRTFEX]), which a server gives as
+    ///   PidTagHtml. Outlook stores many HTML messages as plain text and RTF that encapsulates the HTML, with PidTagRtfInSync
+    ///   FALSE, and the table's row 9.1 would make each plain text.
+    /// - A message with plain text and HTML but no RTF is HTML, not plain text (the table's last row). Outlook stores many HTML
+    ///   messages this way, also with PidTagRtfInSync FALSE.
     ///
     /// [MS-OXBBODY] 2.1.3.3 For an S/MIME message whose PidTagMessageClass is "IPM.Note.SMIME", which keeps its content
     /// encrypted in an attachment, the result is undefined and this is nil. 2.1.3.4 For a rights-managed message
@@ -96,7 +98,7 @@ public extension MessageStorage {
         let plain = body != nil
         let rtf = rtfCompressed != nil
         // PidTagHtml is PtypBinary, but a .msg file can store it as a string.
-        let html = bodyHtml != nil || (getProperty(id: .tagBodyHtml) as String?) != nil
+        let html = bodyHtml != nil || (getProperty(id: .tagBodyHtml) as String?) != nil || rtfEncapsulation == .html
         let rtfInSync = self.rtfInSync ?? false
 
         // Step 3, in the table's order. Rows 2 to 5 need NotEnoughMemory, which a stored property never is.

@@ -42,7 +42,7 @@ message.bestBodyFormat    // .plainText, .rtf or .html: the format MS-OXBBODY pi
 
 `bodyHtml` and `body` are the stored properties alone, so `bodyHtml` is nil for most HTML messages while `htmlBody` has the HTML. Decompression and extraction come from [CompressedRtf](https://github.com/hughbe/CompressedRtf).
 
-MS-OXBBODY is written for a server that can generate a body format the message doesn't store, so here a body is found if the message stores it. One combination differs from its table: a message with plain text and HTML but no RTF is HTML. Outlook 2003 and later store HTML messages this way in PST files, and the table's last row would make each plain text. `bestBody` is nil for an "IPM.Note.SMIME" message, whose content is encrypted in an attachment (MS-OXBBODY 2.1.3.3). If the best body can't be read, such as damaged RTF, it's the first of the others that can be: HTML, then plain text, then RTF.
+MS-OXBBODY is written for a server, which can give a body format the message doesn't store, so here a body is found if the message stores it, with two exceptions. Both are for HTML messages as Outlook 2003 and later store them in PST files, with PidTagRtfInSync FALSE, which the table would otherwise make plain text: HTML is found if the RTF body encapsulates it, as a server would give it as PidTagHtml; and a message with plain text and HTML but no RTF is HTML. `bestBody` is nil for an "IPM.Note.SMIME" message, whose content is encrypted in an attachment (MS-OXBBODY 2.1.3.3). If the best body can't be read, such as damaged RTF, it's the first of the others that can be: HTML, then plain text, then RTF.
 
 `MAPITestSupport` is a separate library for tests. It generates XCTest assertions from parsed values; don't link it into apps.
 

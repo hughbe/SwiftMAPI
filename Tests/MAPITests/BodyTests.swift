@@ -165,6 +165,15 @@ final class BodyTests: XCTestCase {
         // 10 would make plain text and HTML without RTF plain text. Outlook stores HTML messages in PST files this way.
         XCTAssertEqual(.html, storage(plain: true, html: true).bestBodyFormat)
         XCTAssertEqual(.html, storage(plain: true, html: true, rtfInSync: true).bestBodyFormat)
+        // RTF that encapsulates HTML is HTML a server would give as PidTagHtml, so with plain text and PidTagRtfInSync FALSE
+        // it is 7, not 9.1. Outlook stores HTML messages in PST files this way too.
+        XCTAssertEqual(.html, storage(plain: true, rtf: BodyTests.compressedHtmlRtf, rtfInSync: false).bestBodyFormat)
+        XCTAssertEqual(.html, storage(plain: true, rtf: BodyTests.compressedHtmlRtf).bestBodyFormat)
+        XCTAssertEqual(.rtf, storage(plain: true, rtf: BodyTests.compressedHtmlRtf, rtfInSync: true).bestBodyFormat)
+        XCTAssertEqual(.html("<div dir=\"auto\">Just a test to get an email with one cc recipient.</div>\r\n"),
+                       storage(plain: true, rtf: BodyTests.compressedHtmlRtf).bestBody)
+        // RTF made from plain text isn't HTML: 9.1 stands.
+        XCTAssertEqual(.plainText, storage(plain: true, rtf: uncompressed("{\\rtf1\\ansi\\fromtext \\deff0 hi}")).bestBodyFormat)
     }
 
     func testNativeBodyNamesTheBestBody() {
