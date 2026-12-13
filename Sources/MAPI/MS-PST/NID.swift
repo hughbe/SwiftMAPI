@@ -12,7 +12,9 @@ import DataStream
 /// Each node is identified using its NID. Each NID is unique within the namespace in which it is used. Each node referenced by
 /// the NBT MUST have a unique NID. However, wo subnodes of two different nodes can have identical NIDs, but two subnodes
 /// of the same node MUST have different NIDs.
-public struct NID {
+///
+/// Two NIDs are equal when their 32-bit values are: `type` and `nidIndex` are read from it.
+public struct NID: Hashable {
     public let rawValue: UInt32
     public let type: NIDType
     public let nidIndex: UInt32
@@ -40,6 +42,14 @@ public struct NID {
     
     public init(type: NIDType, nid: NID) {
         self.init(rawValue: (nid.rawValue & 0xffffffe0) | (UInt32(type.rawValue) & 0x1F))
+    }
+
+    public static func == (lhs: NID, rhs: NID) -> Bool {
+        return lhs.rawValue == rhs.rawValue
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(rawValue)
     }
     
     /// [MS-PST] 2.4.1 Special Internal NIDs
