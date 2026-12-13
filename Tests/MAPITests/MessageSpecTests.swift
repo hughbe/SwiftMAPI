@@ -170,7 +170,7 @@ final class MessageSpecTests: XCTestCase {
         XCTAssertEqual(100, bytes.count)
         var dataStream = DataStream(bytes)
         let tag = try ReportTag(dataStream: &dataStream)
-        XCTAssertEqual("PCDFEB09\0", tag.cookie)
+        XCTAssertEqual("PCDFEB09", tag.cookie)
         XCTAssertEqual(0x0002_0001, tag.version)
         XCTAssertEqual(0, tag.storeEntryIdSize)
         XCTAssertNil(tag.storeEntryId)
@@ -189,13 +189,59 @@ final class MessageSpecTests: XCTestCase {
         XCTAssertEqual(hexBytes("fd 02 6f a5 55 15 2a 41 ab 1f 64 5d 1b da 0c 38"), tag.messageSearchKey)
         // ANSITextSize counts the terminating null; the example's subject is empty.
         XCTAssertEqual(1, tag.ansiTextSize)
-        XCTAssertEqual("\0", tag.ansiText)
+        XCTAssertEqual("", tag.ansiText)
         XCTAssertEqual(0, dataStream.remainingCount)
     }
 
     func testReportTagRejectsBadCookie() {
         var dataStream = DataStream(Array("PCDFEB10\0".utf8) + [UInt8](repeating: 0, count: 28))
         XCTAssertThrowsError(try ReportTag(dataStream: &dataStream))
+    }
+
+    /// A ReportTag with no entry IDs or search key, built from the [MS-OXOMSG] 2.2.2.22 field table.
+    private func reportTagBytes(cookie: [UInt8] = Array("PCDFEB09".utf8) + [0], ansiText: [UInt8]) -> [UInt8] {
+        // Version, then the sizes of StoreEntryId, FolderEntryId, MessageEntryId, SearchFolderEntryId and MessageSearchKey.
+        return cookie + le32(0x0001_0001) + [UInt8](repeating: 0, count: 20) + le32(UInt32(ansiText.count)) + ansiText
+    }
+
+    /// Cookie is a nine-byte null-terminated string whose value is "PCDFEB09".
+    func testReportTagCookieHasNoTerminator() throws {
+        var dataStream = DataStream(reportTagBytes(ansiText: []))
+        let tag = try ReportTag(dataStream: &dataStream)
+        XCTAssertEqual("PCDFEB09", tag.cookie)
+        XCTAssertEqual(0x0001_0001, tag.version)
+        XCTAssertEqual(0, tag.ansiTextSize)
+        XCTAssertNil(tag.ansiText)
+        XCTAssertEqual(0, dataStream.remainingCount)
+    }
+
+    /// The ninth byte of Cookie is its null terminator.
+    func testReportTagRejectsUnterminatedCookie() {
+        var dataStream = DataStream(reportTagBytes(cookie: Array("PCDFEB09X".utf8), ansiText: []))
+        XCTAssertThrowsError(try ReportTag(dataStream: &dataStream))
+    }
+
+    /// An empty subject is a lone terminator: present, and empty.
+    func testReportTagEmptyANSIText() throws {
+        var dataStream = DataStream(reportTagBytes(ansiText: [0]))
+        let tag = try ReportTag(dataStream: &dataStream)
+        XCTAssertEqual(1, tag.ansiTextSize)
+        XCTAssertEqual("", tag.ansiText)
+        XCTAssertEqual(0, dataStream.remainingCount)
+    }
+
+    /// The subject ends at its terminator, and every byte ANSITextSize counts is consumed.
+    func testReportTagANSIText() throws {
+        // 0xE9 is "é" in Windows-1252.
+        var dataStream = DataStream(reportTagBytes(ansiText: Array("Caf".utf8) + [0xE9, 0]))
+        let tag = try ReportTag(dataStream: &dataStream)
+        XCTAssertEqual(5, tag.ansiTextSize)
+        XCTAssertEqual("Caf\u{E9}", tag.ansiText)
+        XCTAssertEqual(0, dataStream.remainingCount)
+
+        // Without a terminator, the text is every byte ANSITextSize counts.
+        var unterminated = DataStream(reportTagBytes(ansiText: Array("Hello".utf8)))
+        XCTAssertEqual("Hello", try ReportTag(dataStream: &unterminated).ansiText)
     }
 
     // MARK: - [MS-OXOMSG] 2.2.1.74 PidLidVerbStream
@@ -823,6 +869,10 @@ final class MessageSpecTests: XCTestCase {
         ("testConversationIndexRejectsBadSizes", testConversationIndexRejectsBadSizes),
         ("testReportTagSpecExample", testReportTagSpecExample),
         ("testReportTagRejectsBadCookie", testReportTagRejectsBadCookie),
+        ("testReportTagCookieHasNoTerminator", testReportTagCookieHasNoTerminator),
+        ("testReportTagRejectsUnterminatedCookie", testReportTagRejectsUnterminatedCookie),
+        ("testReportTagEmptyANSIText", testReportTagEmptyANSIText),
+        ("testReportTagANSIText", testReportTagANSIText),
         ("testVerbStreamSpecExample", testVerbStreamSpecExample),
         ("testVerbStreamHandBuilt", testVerbStreamHandBuilt),
         ("testVerbStreamRejectsBadVersions", testVerbStreamRejectsBadVersions),
