@@ -1,4 +1,5 @@
 import XCTest
+import CompressedRtf
 import MAPI
 
 /// Compiles only while `T` is `Sendable`.
@@ -34,9 +35,6 @@ final class SendableTests: XCTestCase {
         requireSendable((any EntryID).self)
         requireSendable((any StoreEntryIDWrappedProviderData).self)
         requireSendable((any SearchRestrictionData).self)
+        requireSendable(RtfEncapsulation.self)
     }
-
-    static var allTests = [
-        ("testKeyTypesAreSendable", testKeyTypesAreSendable),
-    ]
 }

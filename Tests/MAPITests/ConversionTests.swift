@@ -43,10 +43,4 @@ final class ConversionTests: XCTestCase {
         XCTAssertEqual(-0.0001, Double(currency: Int64(bitPattern: 0xFFFF_FFFF_FFFF_FFFF)))
         XCTAssertEqual(Double(Int64.max) / 10_000, Double(currency: .max))
     }
-
-    static var allTests = [
-        ("testMinutesSince1601", testMinutesSince1601),
-        ("testFloatingTime", testFloatingTime),
-        ("testCurrency", testCurrency),
-    ]
 }

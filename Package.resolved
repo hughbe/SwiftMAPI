@@ -2,6 +2,15 @@
   "object": {
     "pins": [
       {
+        "package": "CompressedRtf",
+        "repositoryURL": "https://github.com/hughbe/CompressedRtf",
+        "state": {
+          "branch": null,
+          "revision": "ad6e3d42e870ce5c679f8ce6a1f64132c32f62c7",
+          "version": "1.2.0"
+        }
+      },
+      {
         "package": "DataStream",
         "repositoryURL": "https://github.com/hughbe/DataStream",
         "state": {

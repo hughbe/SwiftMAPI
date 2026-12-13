@@ -92,8 +92,4 @@ final class MutationFuzzTests: XCTestCase {
         }
         XCTAssertGreaterThan(executions, 0)
     }
-
-    static var allTests = [
-        ("testParsersSurviveMutatedSpecExamples", testParsersSurviveMutatedSpecExamples),
-    ]
 }

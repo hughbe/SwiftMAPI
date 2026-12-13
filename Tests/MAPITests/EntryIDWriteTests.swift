@@ -102,13 +102,4 @@ final class EntryIDWriteTests: XCTestCase {
             + v2
         _ = try assertRoundTrips(bytes)
     }
-
-    static var allTests = [
-        ("testMSPSTStoreEntryID", testMSPSTStoreEntryID),
-        ("testMSPSTStoreEntryIDWithAsciiPathOnly", testMSPSTStoreEntryIDWithAsciiPathOnly),
-        ("testPSTPRXStoreEntryID", testPSTPRXStoreEntryID),
-        ("testEMSMDBStoreEntryIDWithoutEntryIDVersion", testEMSMDBStoreEntryIDWithoutEntryIDVersion),
-        ("testEMSMDBStoreEntryIDWithEntryIDV3", testEMSMDBStoreEntryIDWithEntryIDV3),
-        ("testEMSMDBStoreEntryIDWithEntryIDV2", testEMSMDBStoreEntryIDWithEntryIDV2),
-    ]
 }

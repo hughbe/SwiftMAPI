@@ -107,15 +107,4 @@ final class EntryIDHardeningTests: XCTestCase {
             }
         }
     }
-
-    static var allTests = [
-        ("testEveryFixtureRoundTrips", testEveryFixtureRoundTrips),
-        ("testNonASCIIPSTPathRoundTrips", testNonASCIIPSTPathRoundTrips),
-        ("testNonASCIIOneOffRoundTrips", testNonASCIIOneOffRoundTrips),
-        ("testUnrepresentableANSICharactersAreWrittenAsQuestionMarks", testUnrepresentableANSICharactersAreWrittenAsQuestionMarks),
-        ("testEveryANSIByteRoundTrips", testEveryANSIByteRoundTrips),
-        ("testUnpairedSurrogateThrows", testUnpairedSurrogateThrows),
-        ("testTooSmallSizeThrows", testTooSmallSizeThrows),
-        ("testCorruptedFixturesNeverCrash", testCorruptedFixturesNeverCrash),
-    ]
 }

@@ -146,11 +146,4 @@ final class ParserHardeningTests: XCTestCase {
         _ = try SearchFolderDefinition.Restriction(dataStream: &search)
         XCTAssertEqual(0, search.remainingCount)
     }
-
-    static var allTests = [
-        ("testParsersThrowOnRandomInput", testParsersThrowOnRandomInput),
-        ("testDeeplyNestedRestrictionsThrow", testDeeplyNestedRestrictionsThrow),
-        ("testDeeplyNestedRestrictionsThrowOnASmallStack", testDeeplyNestedRestrictionsThrowOnASmallStack),
-        ("testNestingWithinTheLimitParses", testNestingWithinTheLimitParses),
-    ]
 }
