@@ -10,7 +10,7 @@ import DataStream
 /// [MS-OXOCAL] 2.2.1.44.1.6 PatternTypeSpecific MonthNth
 /// For the MonthNth or HjMonthNth recurrence pattern (value of the PatternType field is 0x0003 or 0x000B, respectively),
 /// the structure of the PatternTypeSpecific field is as follows.
-public struct PatternTypeSpecificMonthNth {
+public struct PatternTypeSpecificMonthNth: Sendable {
     public let flags: Flags
     public let n: RecurrenceDays
 
@@ -28,7 +28,7 @@ public struct PatternTypeSpecificMonthNth {
         self.n = n
     }
     
-    public struct Flags: OptionSet {
+    public struct Flags: OptionSet, Sendable {
         public let rawValue: UInt32
 
         public init(rawValue: UInt32) {
@@ -88,7 +88,7 @@ public struct PatternTypeSpecificMonthNth {
     
     /// N (4 bytes): The occurrence of the recurrence's days in each month in which the recurrence falls. It
     /// MUST be equal to one of the values listed in the following table.
-    public enum RecurrenceDays: UInt32 {
+    public enum RecurrenceDays: UInt32, Sendable {
         /// First 0x00000001 The recurrence falls on the first occurrence of the days specified in every month.
         case first = 0x00000001
         

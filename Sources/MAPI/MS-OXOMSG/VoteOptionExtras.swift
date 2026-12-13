@@ -10,7 +10,7 @@ import DataStream
 /// [MS-OXOMSG] 2.2.1.74.2 VoteOptionExtras Structure
 /// Each element contains additional information about the corresponding VoteOption structure (section 2.2.1.74.1).
 /// The format is shown in the following diagram.
-public struct VoteOptionExtra {
+public struct VoteOptionExtra: Sendable {
     public let displayNameCount: UInt8
     public let displayName: String
     public let displayNameCountRepeat: UInt8

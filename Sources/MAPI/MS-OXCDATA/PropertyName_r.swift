@@ -18,7 +18,7 @@ import DataStream
 /// [MS-OXCDATA] 2.6.2 PropertyName_r Structure
 /// The PropertyName_r structure does not support string names for named properties. The PropertyName_r structure only
 /// supports LIDs.
-public struct PropertyName_r {
+public struct PropertyName_r: Sendable {
     public let guid: FlatUID
     public let reserved: UInt32
     public let lid: UInt32

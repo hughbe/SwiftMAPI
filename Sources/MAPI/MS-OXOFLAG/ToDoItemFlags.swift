@@ -10,7 +10,7 @@
 /// The PidTagToDoItemFlags property ([MS-OXPROPS] section 2.1042) specifies the type of flag that
 /// is set on a Message object.<6> The possible bit values are as follows. All bits not specified in the
 /// table are reserved. They MUST be ignored but SHOULD be preserved if they are set.
-public struct ToDoItemFlags: OptionSet {
+public struct ToDoItemFlags: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

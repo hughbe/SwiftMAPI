@@ -135,7 +135,7 @@ final class ParserHardeningTests: XCTestCase {
         var standard = nested(Self.notStandard, depth: RestrictionNesting.limit - 1, around: Self.andStandard)
         var restriction = try Restriction(dataStream: &standard, standard: true)
         var levels = 1
-        while let not = restriction.packet as? Restriction.NotRestriction {
+        while let not = restriction.packet.payload as? Restriction.NotRestriction {
             restriction = not.restriction
             levels += 1
         }

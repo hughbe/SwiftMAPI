@@ -11,7 +11,7 @@ import WindowsDataTypes
 /// [MS-OXOCAL] 2.2.1.41.1 TZRule Structure
 /// Type: PtypBinary ([MS-OXCDATA] section 2.11.1)
 /// Each TZRule structure is represented as shown in the following diagram.
-public struct TZRule {
+public struct TZRule: Sendable {
     public let majorVersion: UInt8
     public let minorVersion: UInt8
     public let reserved: UInt16

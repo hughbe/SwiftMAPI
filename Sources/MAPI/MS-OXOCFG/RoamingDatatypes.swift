@@ -12,7 +12,7 @@
 /// are not mutually exclusive.
 /// The bitmask is a bitwise OR of the following bits. Other bits MUST NOT be set and MUST be ignored if
 /// set.
-public struct RoamingDatatypes: OptionSet {
+public struct RoamingDatatypes: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

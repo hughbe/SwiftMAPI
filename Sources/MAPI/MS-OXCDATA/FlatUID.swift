@@ -15,7 +15,7 @@ import DataStream
 /// A FlatUID structure is a GUID structure put into little-endian byte order. That is, FlatUID and GUID structures have the same
 /// byte order when used on a little-endian processor. However, on a bigendian processor, the FlatUID structure has the same
 /// byte order as on the little-endian machine, but the GUID structure uses big-endian format for certain fields.
-public struct FlatUID {
+public struct FlatUID: Sendable {
     public let flatUID: [UInt8]
     
     public init(dataStream: inout DataStream) throws  {

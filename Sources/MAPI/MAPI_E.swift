@@ -5,7 +5,7 @@
 //  Created by Hugh Bellamy on 28/10/2020.
 //
 
-public enum MAPI_E: UInt32 {
+public enum MAPI_E: UInt32, Sendable {
     case CALL_FAILED = 0x80004005
     case NOT_ENOUGH_MEMORY = 0x8007000E
     case INVALID_PARAMETER = 0x80070057

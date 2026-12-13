@@ -11,7 +11,7 @@
 /// marked as private, meaning the PidTagSensitivity property ([MSOXCMSG] section 2.2.1.13) has a value of 0x00000002. Each entry
 /// of this property MUST be set to one of the following values.
 /// This property MUST be set on the Delegate Information object.
-public struct DelegateFlags: OptionSet {
+public struct DelegateFlags: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

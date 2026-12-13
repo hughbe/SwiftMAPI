@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidAppointmentStateFlags property ([MS-OXPROPS] section 2.30) is a bit field that specifies the appointment state of the object.
 /// This property is not required. The individual flags that can be set are as follows.
-public struct AppointmentStateFlags: OptionSet {
+public struct AppointmentStateFlags: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

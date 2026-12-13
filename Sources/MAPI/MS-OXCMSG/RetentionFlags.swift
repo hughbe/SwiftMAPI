@@ -12,7 +12,7 @@
 /// be present on both Message objects and folders and can be set by both client and server.
 /// The value of the PidTagRetentionFlags property is a bitwise OR of zero or more of the values from
 /// the following table.
-public struct RetentionFlags: OptionSet {
+public struct RetentionFlags: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

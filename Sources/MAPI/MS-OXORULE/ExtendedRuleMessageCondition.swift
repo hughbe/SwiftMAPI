@@ -17,7 +17,7 @@ import DataStream
 /// required to keep the size of the PidTagExtendedRuleMessageCondition property under the value specified by the
 /// PidTagExtendedRuleSizeLimit property.
 /// The format of the PidTagExtendedRuleMessageCondition property is as follows.
-public struct ExtendedRuleMessageCondition {
+public struct ExtendedRuleMessageCondition: Sendable {
     public let namedPropertyInformation: NamedPropertyInformation
     public let ruleRestriction: Restriction
     

@@ -12,6 +12,7 @@ public func allTests() -> [XCTestCaseEntry] {
         testCase(EntryIDSpecTests.allTests),
         testCase(MessageSpecTests.allTests),
         testCase(ValueAndRuleSpecTests.allTests),
+        testCase(SendableTests.allTests),
         testCase(MutationFuzzTests.allTests),
     ]
 }

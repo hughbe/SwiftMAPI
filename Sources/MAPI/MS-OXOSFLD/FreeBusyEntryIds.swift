@@ -8,7 +8,7 @@
 import DataStream
 import Foundation
 
-public struct FreeBusyEntryIds {
+public struct FreeBusyEntryIds: Sendable {
     public let firstValue: Data
     public let delegateInformationEntryId: EntryID?
     public let freeBusyMessageEntryId: EntryID?

@@ -12,7 +12,7 @@ import DataStream
 /// uniquely identify a service provider. It appears in EntryIDs. The FlatUID_r structure is an encoding of the FlatUID structure.
 /// The semantic meaning is unchanged from the FlatUID data structure.
 /// [MS-OXCDATA] 2.5.2 FlatUID_r Structure
-public struct FlatUID_r {
+public struct FlatUID_r: Sendable {
     public let flatUID: [UInt8]
     
     public init(dataStream: inout DataStream) throws  {

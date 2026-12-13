@@ -12,7 +12,7 @@ import WindowsDataTypes
 /// [MS-OXCDATA] 2.2.5 Recipient EntryID Structures
 /// [MS-OXCDATA] 2.2.5.2 Address Book EntryID Structure
 /// An Address Book EntryID structure specifies several types of Address Book objects, including individual users, distribution lists, containers, and templates.
-public struct AddressBookEntryID: EntryID {
+public struct AddressBookEntryID: EntryID, Sendable {
     public var flags: UInt32
     public var providerUid: GUID
     public var version: UInt32

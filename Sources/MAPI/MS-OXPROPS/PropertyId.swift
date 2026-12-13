@@ -5,7 +5,7 @@
 //  Created by Hugh Bellamy on 27/09/2020.
 //
 
-public enum PropertyId: UInt16 {
+public enum PropertyId: UInt16, Sendable {
     case unknown0x0000 = 0x0000
     
     /// [MS-OXPROPS] 2.1042 PidTagTemplateData

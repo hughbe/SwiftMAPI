@@ -12,7 +12,7 @@
 /// are set (for example, the value is 0x0003). If this is not the active time zone rule (2), neither of
 /// these flags are set. These flags are set on exactly one TZRule structure that is contained in the
 /// associated property, and the flags for all other rules (2) MUST be set to zero (0).
-public struct TZRuleFlags: OptionSet {
+public struct TZRuleFlags: OptionSet, Sendable {
     public let rawValue: UInt16
 
     public init(rawValue: UInt16) {

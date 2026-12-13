@@ -8,7 +8,7 @@
 /// [MS-OXOCAL] 2.2.4.10.1 PidTagRecipientFlags Property
 /// The PidTagRecipientFlags property ([MS-OXPROPS] section 2.901) specifies a bit field that describes the recipient (2) status.
 /// This property is not required. The following individual flags can be set.
-public struct RecipientFlags: OptionSet {
+public struct RecipientFlags: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

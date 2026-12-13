@@ -19,7 +19,7 @@ import DataStream
 /// set or is inconsistent with the associated PidLidTimeZoneStruct structure, the values in the PidLidTimeZoneStruct property are
 /// used to determine the effective time zone rule.<10>
 /// The fields in this structure are encoded in little-endian byte order.
-public struct AppointmentTimeZoneDefinition {
+public struct AppointmentTimeZoneDefinition: Sendable {
     public let majorVersion: UInt8
     public let minorVersion: UInt8
     public let cbHeader: UInt16

@@ -17,7 +17,7 @@ import DataStream
 /// a new tabbed page is added to the dialog, and the controls that follow the page control are placed on that page.
 /// [MS-OXOABKT] 2.2.2.1.1 TRowSet Structure
 /// A TRowSet structure is defined in the following table.
-public struct TRowSet {
+public struct TRowSet: Sendable {
     public let type: UInt32
     public let cRows: UInt32
     public let rows: [TRow]

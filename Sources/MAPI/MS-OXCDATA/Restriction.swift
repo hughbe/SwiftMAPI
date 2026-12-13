@@ -26,9 +26,12 @@ import DataStream
 /// RopSetSearchCriteria ROP, all count fields (such as the number of subrestrictions of an AndRestriction) are 16 bits wide. However, in
 /// the context of extended rules, as specified in [MS-OXORULE] section 2.2.4, or search folder definition messages, as specified in
 /// [MS-OXOSRCH] section 2.2.1, these counts are 32 bits wide. Such fields are identified as COUNT fields throughout section 2.12.
-public struct Restriction: RestrictionPacket {
+public struct Restriction: RestrictionPacket, Sendable {
     public let restrictType: RestrictType
-    public let packet: Any
+
+    /// The restriction packet, as the case for `restrictType`.
+    public let packet: Packet
+
     
     public init(dataStream: inout DataStream, standard: Bool) throws {
         try RestrictionNesting.enter()
@@ -43,33 +46,33 @@ public struct Restriction: RestrictionPacket {
         
         switch self.restrictType {
         case .and:
-            self.packet = try AndRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .and(try AndRestriction(dataStream: &dataStream, standard: standard))
         case .or:
-            self.packet = try OrRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .or(try OrRestriction(dataStream: &dataStream, standard: standard))
         case .not:
-            self.packet = try NotRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .not(try NotRestriction(dataStream: &dataStream, standard: standard))
         case .content:
-            self.packet = try ContentRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .content(try ContentRestriction(dataStream: &dataStream, standard: standard))
         case .property:
-            self.packet = try PropertyRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .property(try PropertyRestriction(dataStream: &dataStream, standard: standard))
         case .compareProperties:
-            self.packet = try ComparePropertiesRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .compareProperties(try ComparePropertiesRestriction(dataStream: &dataStream, standard: standard))
         case .bitMask:
-            self.packet = try BitMaskRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .bitMask(try BitMaskRestriction(dataStream: &dataStream, standard: standard))
         case .size:
-            self.packet = try SizeRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .size(try SizeRestriction(dataStream: &dataStream, standard: standard))
         case .exist:
-            self.packet = try ExistRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .exist(try ExistRestriction(dataStream: &dataStream, standard: standard))
         case .subObject:
-            self.packet = try SubObjectRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .subObject(try SubObjectRestriction(dataStream: &dataStream, standard: standard))
         case .comment:
-            self.packet = try CommentRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .comment(try CommentRestriction(dataStream: &dataStream, standard: standard))
         case .count:
-            self.packet = try CountRestriction(dataStream: &dataStream, standard: standard)
+            self.packet = .count(try CountRestriction(dataStream: &dataStream, standard: standard))
         }
     }
     
-    public enum RestrictType: UInt8 {
+    public enum RestrictType: UInt8, Sendable {
         /// AndRestriction AndRestriction_r 0x00 Logical AND operation applied to a list of subrestrictions. RES_AND
         case and = 0x00
         
@@ -116,7 +119,7 @@ public struct Restriction: RestrictionPacket {
     /// [MS-OXCDATA] 2.12.1.1 AndRestriction Structure
     /// The result of an AndRestriction is TRUE if all of its child restrictions (2) evaluate to TRUE, and it is FALSE if any child restriction (2)
     /// evaluates to FALSE.
-    public struct AndRestriction: RestrictionPacket {
+    public struct AndRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x00.
         public let restrictType: RestrictType = .and
         
@@ -148,7 +151,7 @@ public struct Restriction: RestrictionPacket {
     /// number of restriction structures in the AndRestriction_r data structure exceeds that for the AndRestriction structure. The semantic
     /// meaning is otherwise unchanged from the AndRestriction data structure.
     /// [MS-OXCDATA] 2.12.1.2 AndRestriction_r Structure
-    public struct AndRestriction_r: RestrictionPacket {
+    public struct AndRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x00.
         public let restrictType: RestrictType = .and
         
@@ -184,7 +187,7 @@ public struct Restriction: RestrictionPacket {
     /// [MS-OXCDATA] 2.12.2.1 OrRestriction Structure
     /// The result of an OrRestriction is TRUE if at least one of its child restrictions (2) evaluates to TRUE, and it is FALSE if all child
     /// restrictions (2) evaluate to FALSE.
-    public struct OrRestriction: RestrictionPacket {
+    public struct OrRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x01.
         public let restrictType: RestrictType = .or
         
@@ -217,7 +220,7 @@ public struct Restriction: RestrictionPacket {
     /// [MS-OXCDATA] 2.12.2.1 OrRestriction Structure
     /// The result of an OrRestriction is TRUE if at least one of its child restrictions (2) evaluates to TRUE, and it is FALSE if all child
     /// restrictions (2) evaluate to FALSE.
-    public struct OrRestriction_r: RestrictionPacket {
+    public struct OrRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x01.
         public let restrictType: RestrictType = .or
         
@@ -252,7 +255,7 @@ public struct Restriction: RestrictionPacket {
     /// [MS-OXCDATA] 2.12.3.1 NotRestriction Structure
     /// The result of a NotRestriction structure is TRUE if the child restriction (2) evaluates to FALSE, and it is FALSE if the child restriction (2)
     /// evaluates to TRUE.
-    public struct NotRestriction: RestrictionPacket {
+    public struct NotRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x02.
         public let restrictType: RestrictType = .not
 
@@ -270,7 +273,7 @@ public struct Restriction: RestrictionPacket {
     /// The NotRestriction_r structure, as specified in [MS-NSPI], is an encoding of the NotRestriction data structure. The semantic
     /// meaning is unchanged from the NotRestriction data structure.
     /// [MS-OXCDATA] 2.12.3.2 NotRestriction_r Structure
-    public struct NotRestriction_r: RestrictionPacket {
+    public struct NotRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x02.
         public let restrictType: RestrictType = .not
 
@@ -288,7 +291,7 @@ public struct Restriction: RestrictionPacket {
     /// The ContentRestriction_r structure, as specified in [MS-NSPI], is an encoding of the ContentRestriction data structure. The
     /// semantic meaning is unchanged from the ContentRestriction data structure.
     /// [MS-OXCDATA] 2.12.4.1 ContentRestriction Structure
-    public struct ContentRestriction: RestrictionPacket {
+    public struct ContentRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x03.
         public let restrictType: RestrictType = .content
 
@@ -347,7 +350,7 @@ public struct Restriction: RestrictionPacket {
         /// FuzzyLevelLow (2 bytes): An unsigned integer. This field specifies the level of precision that the server enforces when
         /// checking for a match against a ContentRestriction structure. The value of the FuzzyLevelLow field applies to both
         /// binary and string properties and MUST be set to one of the values in the following table.
-        public enum FuzzyLevelLow: UInt16 {
+        public enum FuzzyLevelLow: UInt16, Sendable {
             /// 0x0000 FL_FULLSTRING The value stored in the TaggedValue field and the value of the column property tag match one
             /// another in their entirety.
             case fullstring = 0x0000
@@ -364,7 +367,7 @@ public struct Restriction: RestrictionPacket {
         /// FuzzyLevelHigh (2 bytes): This field applies only to string-value properties and can be set to the bit values listed in the
         /// following table, in any combination. The values of the FuzzyLevelHigh field can be combined by using the bitwise
         /// OR operation.
-        public struct FuzzyLevelHigh: OptionSet {
+        public struct FuzzyLevelHigh: OptionSet, Sendable {
             public let rawValue: UInt16
             
             public init(rawValue: UInt16) {
@@ -390,7 +393,7 @@ public struct Restriction: RestrictionPacket {
     /// The ContentRestriction_r structure, as specified in [MS-NSPI], is an encoding of the ContentRestriction data structure. The
     /// semantic meaning is unchanged from the ContentRestriction data structure.
     /// [MS-OXCDATA] 2.12.4.2 ContentRestriction_r Structure
-    public struct ContentRestriction_r: RestrictionPacket {
+    public struct ContentRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x03.
         public let restrictType: RestrictType = .content
 
@@ -428,7 +431,7 @@ public struct Restriction: RestrictionPacket {
     /// PropertyRestriction data structure. The semantic meaning is unchanged from that of the
     /// PropertyRestriction data structure.
     /// [MS-OXCDATA] 2.12.5.1 PropertyRestriction Structure
-    public struct PropertyRestriction: RestrictionPacket {
+    public struct PropertyRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x04.
         public let restrictType: RestrictType = .property
 
@@ -457,7 +460,7 @@ public struct Restriction: RestrictionPacket {
         }
     }
     
-    public enum RelationalOperator: UInt8 {
+    public enum RelationalOperator: UInt8, Sendable {
         /// RelationalOperatorLessThan 0x00 TRUE if the value of the object's property is less than the specified value. RELOP_LT
         case lessThan = 0x00
         
@@ -493,7 +496,7 @@ public struct Restriction: RestrictionPacket {
     /// PropertyRestriction data structure. The semantic meaning is unchanged from that of the
     /// PropertyRestriction data structure.
     /// [MS-OXCDATA] 2.12.5.2 PropertyRestriction_r Structure
-    public struct PropertyRestriction_r: RestrictionPacket {
+    public struct PropertyRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x04.
         public let restrictType: RestrictType = .property
 
@@ -524,7 +527,7 @@ public struct Restriction: RestrictionPacket {
     /// The ComparePropsRestriction_r structure, as specified in [MS-NSPI], is an encoding of the ComparePropertiesRestriction data
     /// structure. The semantic meaning is unchanged from that of the ComparePropertiesRestriction data structure.
     /// [MS-OXCDATA] 2.12.6.1 ComparePropertiesRestriction Structure
-    public struct ComparePropertiesRestriction: RestrictionPacket {
+    public struct ComparePropertiesRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x05.
         public let restrictType: RestrictType = .compareProperties
 
@@ -564,7 +567,7 @@ public struct Restriction: RestrictionPacket {
     /// The ComparePropsRestriction_r structure, as specified in [MS-NSPI], is an encoding of the ComparePropertiesRestriction data
     /// structure. The semantic meaning is unchanged from that of the ComparePropertiesRestriction data structure.
     /// [MS-OXCDATA] 2.12.6.2 ComparePropertiesRestriction_r Structure
-    public struct ComparePropertiesRestriction_r: RestrictionPacket {
+    public struct ComparePropertiesRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x05.
         public let restrictType: RestrictType = .compareProperties
 
@@ -598,7 +601,7 @@ public struct Restriction: RestrictionPacket {
     /// The BitMaskRestriction structure performs a bitwise AND operation by using the bitmask from the Mask field and the value of
     /// the property PropTag field. If the result is 0 (zero), the BMR_EQZ operator is satisfied. If the result is not 0 (zero) — that is, if the
     /// property value has at least one of the same bits set as the Mask field — the BMR_NEZ operator is satisfied.
-    public struct BitMaskRestriction: RestrictionPacket {
+    public struct BitMaskRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x06.
         public let restrictType: RestrictType = .bitMask
 
@@ -629,7 +632,7 @@ public struct Restriction: RestrictionPacket {
         
         /// BitmapRelOp (1 byte): An unsigned integer. This value specifies how the server MUST perform the masking operation.
         /// The value MUST be one of the values listed in the following table.
-        public enum BitmapRelationalOperator: UInt8 {
+        public enum BitmapRelationalOperator: UInt8, Sendable {
             /// BMR_EQZ 0x00 Perform a bitwise AND operation on the value of the Mask field with the value of the property
             /// PropTag field, and test for being equal to 0 (zero).
             case eqz = 0x00
@@ -646,7 +649,7 @@ public struct Restriction: RestrictionPacket {
     /// The BitMaskRestriction_r structure, as specified in [MS-NSPI], is an encoding of the BitMaskRestriction data structure. The
     /// semantic meaning is unchanged from that of the BitMaskRestriction data structure.
     /// [MS-OXCDATA] 2.12.7.2 BitMaskRestriction_r Structure
-    public struct BitMaskRestriction_r: RestrictionPacket {
+    public struct BitMaskRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x06.
         public let restrictType: RestrictType = .bitMask
 
@@ -684,7 +687,7 @@ public struct Restriction: RestrictionPacket {
     /// the size restriction is evaluated for each row by using the size of the single instance value of the row. If the value of the PropTag
     /// field was not specified as a MultivalueInstance column in the table, the size restriction is evaluated for each multivalue. If one of
     /// the size restrictions succeeds, the restriction (2) is satisfied.
-    public struct SizeRestriction: RestrictionPacket {
+    public struct SizeRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x07.
         public let restrictType: RestrictType = .size
 
@@ -716,7 +719,7 @@ public struct Restriction: RestrictionPacket {
     /// The SizeRestriction_r structure, as specified in [MS-NSPI], is an encoding of the SizeRestriction data structure. The semantic
     /// meaning is unchanged from that of the SizeRestriction data structure.
     /// [MS-OXCDATA] 2.12.8.2 SizeRestriction_r Structure
-    public struct SizeRestriction_r: RestrictionPacket {
+    public struct SizeRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x07.
         public let restrictType: RestrictType = .size
 
@@ -750,7 +753,7 @@ public struct Restriction: RestrictionPacket {
     /// as property and content restrictions. The result of a restriction (2) that involves a property that does not exist on a row is undefined.
     /// By creating an AndRestriction structure that joins the property restriction with an ExistRestriction structure, a client can be guaranteed
     /// accurate results.
-    public struct ExistRestriction: RestrictionPacket {
+    public struct ExistRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x08.
         public let restrictType: RestrictType = .exist
 
@@ -767,7 +770,7 @@ public struct Restriction: RestrictionPacket {
     /// The ExistRestriction_r structure, as specified in [MS-NSPI], is an encoding of the ExistRestriction data structure. The semantic
     /// meaning is unchanged from that of the ExistRestriction data structure.
     /// [MS-OXCDATA] 2.12.9.2 ExistRestriction_r Structure
-    public struct ExistRestriction_r: RestrictionPacket {
+    public struct ExistRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x08.
         public let restrictType: RestrictType = .exist
 
@@ -800,7 +803,7 @@ public struct Restriction: RestrictionPacket {
     /// The SubRestriction_r structure, as specified in [MS-NSPI], is an encoding of the SubObjectRestriction data structure. The semantic
     /// meaning is unchanged from that of the SubObjectRestriction data structure.
     /// [MS-OXCDATA] 2.12.10.1 SubObjectRestriction Structure
-    public struct SubObjectRestriction: RestrictionPacket {
+    public struct SubObjectRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x09.
         public let restrictType: RestrictType = .subObject
 
@@ -835,7 +838,7 @@ public struct Restriction: RestrictionPacket {
     /// The SubRestriction_r structure, as specified in [MS-NSPI], is an encoding of the SubObjectRestriction data structure. The semantic
     /// meaning is unchanged from that of the SubObjectRestriction data structure.
     /// [MS-OXCDATA] 2.12.10.2 SubObjectRestriction_r Structure
-    public struct SubObjectRestriction_r: RestrictionPacket {
+    public struct SubObjectRestriction_r: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x09.
         public let restrictType: RestrictType = .subObject
 
@@ -863,7 +866,7 @@ public struct Restriction: RestrictionPacket {
     /// The comments are formatted as an arbitrary array of TaggedPropValue structures, and servers MUST store and retrieve this
     /// information for the client. If the Restriction field is present, servers MUST evaluate it; if it is not present, the CommentRestriction
     /// node will effectively evaluate as TRUE. In either case, the comments have no effect on the evaluation of the restriction (2).
-    public struct CommentRestriction: RestrictionPacket {
+    public struct CommentRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x0A.
         public let restrictType: RestrictType = .comment
 
@@ -907,7 +910,7 @@ public struct Restriction: RestrictionPacket {
     }
     
     /// [MS-OXCDATA] 2.12.12 CountRestriction Structure
-    public struct CountRestriction: RestrictionPacket {
+    public struct CountRestriction: RestrictionPacket, Sendable {
         /// RestrictType (1 byte): An unsigned integer. This value indicates the type of restriction (2) and MUST be set to 0x0B.
         public let restrictType: RestrictType = .count
 
@@ -921,6 +924,43 @@ public struct Restriction: RestrictionPacket {
             
             /// SubRestriction (variable): A restriction structure. This field specifies the restriction (2) to be limited.
             self.subRestriction = try Restriction(dataStream: &dataStream, standard: standard)
+        }
+    }
+}
+
+extension Restriction {
+    /// A restriction packet, as the case for its RestrictType ([MS-OXCDATA] 2.12). `indirect` because AND, OR, NOT,
+    /// SubObject, Comment and Count restrictions hold restrictions of their own.
+    public indirect enum Packet: Sendable {
+        case and(AndRestriction)
+        case or(OrRestriction)
+        case not(NotRestriction)
+        case content(ContentRestriction)
+        case property(PropertyRestriction)
+        case compareProperties(ComparePropertiesRestriction)
+        case bitMask(BitMaskRestriction)
+        case size(SizeRestriction)
+        case exist(ExistRestriction)
+        case subObject(SubObjectRestriction)
+        case comment(CommentRestriction)
+        case count(CountRestriction)
+
+        /// The packet structure, whichever case this is.
+        public var payload: RestrictionPacket {
+            switch self {
+            case .and(let packet): return packet
+            case .or(let packet): return packet
+            case .not(let packet): return packet
+            case .content(let packet): return packet
+            case .property(let packet): return packet
+            case .compareProperties(let packet): return packet
+            case .bitMask(let packet): return packet
+            case .size(let packet): return packet
+            case .exist(let packet): return packet
+            case .subObject(let packet): return packet
+            case .comment(let packet): return packet
+            case .count(let packet): return packet
+            }
         }
     }
 }

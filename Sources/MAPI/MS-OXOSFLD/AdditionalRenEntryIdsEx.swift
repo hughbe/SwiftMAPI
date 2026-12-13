@@ -13,7 +13,7 @@ import DataStream
 /// folders. If this property is present, its value is an array of PersistData structures (section 2.2.5.1), each of which pertains to a particular special
 /// folder. The last PersistData structure in the array is indicated either by the PERSIST_SENTINEL value in the PersistID field of the PersistData
 /// structure or by the end of the data stream.
-public struct AdditionalRenEntryIdsEx {
+public struct AdditionalRenEntryIdsEx: Sendable {
     public let persistData: [PersistData]
     
     public init(dataStream: inout DataStream, size: Int) throws {
@@ -37,7 +37,7 @@ public struct AdditionalRenEntryIdsEx {
     /// [MS-OXOSFLD] 2.2.5.1 PersistData Structure
     /// The PersistData structure contains the entry ID of a special folder and other data related to a special folder. The PersistData structure
     /// has the following format.
-    public struct PersistData {
+    public struct PersistData: Sendable {
         public let persistID: PersistID
         public let dataElementsSize: UInt16
         public let dataElements: [PersistElement]
@@ -102,7 +102,7 @@ public struct AdditionalRenEntryIdsEx {
         /// The value of the PersistID field SHOULD<2> be one of those listed in the following table. If a PersistData structure is
         /// encountered where the value of the PersistID field is not known to the implementation, the implementation MUST ignore
         /// that PersistData structure.
-        public enum PersistID: UInt16 {
+        public enum PersistID: UInt16, Sendable {
             /// RSF_PID_RSS_SUBSCRIPTION 0x8001 Indicates that the structure contains data for the RSS Feeds folder.
             case rssSubscription = 0x8001
 
@@ -142,10 +142,32 @@ public struct AdditionalRenEntryIdsEx {
     /// [MS-OXOSFLD] 2.2.5.2 PersistElement Structure
     /// The PersistElement structure contains either the entry ID of the special folder or other data related to the special folder. The PersistElement
     /// structure has the following format.
-    public struct PersistElement {
+    public struct PersistElement: Sendable {
         public let elementID: ElementID
         public let elementDataSize: UInt16
-        public let elementData: Any?
+
+        /// The ElementData field, as the case for `elementID`, or `nil` for ELEMENT_SENTINEL.
+        public let elementData: ElementData?
+
+
+        /// The ElementData field ([MS-OXOSFLD] 2.2.5.2), as the case for its ElementID.
+        public enum ElementData: Sendable {
+            /// RSF_ELID_HEADER: MUST be 0x00000000.
+            case header(UInt32)
+            /// RSF_ELID_ENTRYID: the special folder's entry ID.
+            case entryId(EntryID)
+            /// An ElementID this implementation doesn't know: the raw bytes.
+            case unknown([UInt8])
+
+            /// The associated value, whichever case this is.
+            public var payload: Sendable {
+                switch self {
+                case .header(let value): return value
+                case .entryId(let value): return value
+                case .unknown(let value): return value
+                }
+            }
+        }
         
         public init(dataStream: inout DataStream) throws {
             /// ElementID (2 bytes): An integer that identifies the type of data contained in the ElementData field. The value of the ElementID field
@@ -172,20 +194,20 @@ public struct AdditionalRenEntryIdsEx {
                     throw MAPIError.corrupted
                 }
 
-                self.elementData = try dataStream.read(endianess: .littleEndian) as UInt32
+                self.elementData = .header(try dataStream.read(endianess: .littleEndian))
             case .entryId:
-                self.elementData = try getEntryID(dataStream: &dataStream, size: Int(self.elementDataSize))
+                self.elementData = .entryId(try getEntryID(dataStream: &dataStream, size: Int(self.elementDataSize)))
             case .sentinel:
                 self.elementData = nil
             case .unknown:
-                self.elementData = try dataStream.readBytes(count: Int(self.elementDataSize))
+                self.elementData = .unknown(try dataStream.readBytes(count: Int(self.elementDataSize)))
             }
         }
         
         /// ElementID (2 bytes): An integer that identifies the type of data contained in the ElementData field. The value of the ElementID field
         /// SHOULD be one of those listed in the following table. If a PersistElement structure is encountered where the value of the ElementID
         /// field is not known to the implementation, the implementation MUST ignore that PersistElement structure.
-        public enum ElementID: UInt16 {
+        public enum ElementID: UInt16, Sendable {
             /// RSF_ELID_HEADER 0x0002 4 bytes Indicates that the ElementData field contains a 4-byte header value equal to 0x00000000.
             case header = 0x0002
             

@@ -10,7 +10,7 @@ import DataStream
 /// [MS-OXCDATA] 2.3 EntryID Lists
 /// [MS-OXCDATA] 2.3.2 FlatEntry Structure
 /// A FlatEntry structure is the size of an EntryID, followed by the EntryID itself, for ease of serialization.
-public struct FlatEntry {
+public struct FlatEntry: Sendable {
     public let size: UInt32
     public let entryID: EntryID
     

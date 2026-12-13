@@ -10,7 +10,7 @@
 /// identical in format to Folder ID structures ([MS-OXCDATA] section 2.2.1.1) and Message ID
 /// structures ([MS-OXCDATA] section 2.2.1.2), except the GlobalCounter field represents a change to a
 /// messaging object rather than a messaging object itself.
-public struct CN {
+public struct CN: Sendable {
     public let rawValue: UInt64
 
     /// ReplicaId (2 bytes): A 16-bit unsigned integer identifying the server replica in which the messaging object was last changed.

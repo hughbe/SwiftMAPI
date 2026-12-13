@@ -9,7 +9,7 @@ import DataStream
 import Foundation
 import WindowsDataTypes
 
-public struct StartDateEtc {
+public struct StartDateEtc: Sendable {
     public let defaultRetentionPeriod: UInt32
     public let startDate: Date
     

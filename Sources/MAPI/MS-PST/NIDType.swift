@@ -5,7 +5,7 @@
 //  Created by Hugh Bellamy on 16/09/2020.
 //
 
-public enum NIDType: UInt16 {
+public enum NIDType: UInt16, Sendable {
     /// Heap node
     case hid = 0x00
     
@@ -45,10 +45,6 @@ public enum NIDType: UInt16 {
     /// Hierarchy table (TC)
     case hierarchyTable = 0x0D
 
-    /// The earlier, misspelled name of `hierarchyTable`.
-    @available(*, deprecated, renamed: "hierarchyTable")
-    public static let hierachyTable = NIDType.hierarchyTable
-    
     /// Contents table (TC)
     case contentsTable = 0x0E
     

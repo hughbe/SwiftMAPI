@@ -15,7 +15,7 @@ import DataStream
 /// the PidTagResponseRequested property (section 2.2.1.46) set to 0x01 or the
 /// PidTagReplyRequested property (section 2.2.1.45) set to 0x01, then the property is set on the
 /// original E-mail object by using the following format.
-public struct ReportTag {
+public struct ReportTag: Sendable {
     /// "PCDFEB09" followed by its null terminator.
     private static let cookieBytes: [UInt8] = Array("PCDFEB09".utf8) + [0]
 

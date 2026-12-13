@@ -19,7 +19,7 @@ import WindowsDataTypes
 /// Objects in the message store are accessed externally using EntryIDs ([MS-OXCDATA] section 2.2),
 /// where within the PST, objects are accessed using their respective NIDs. The following explains the
 /// layout of the ENTRYID structure, which is used to map between an NID and its EntryID:
-public struct ENTRYID: Hashable {
+public struct ENTRYID: Hashable, Sendable {
     public var rgbFlags: UInt32
     public var uid: GUID
     public var nid: NID

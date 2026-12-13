@@ -13,7 +13,7 @@ import WindowsDataTypes
 /// Type: PtypBinary ([MS-OXCDATA] section 2.11.1)
 /// The PidLidGlobalObjectId property ([MS-OXPROPS] section 2.143) specifies the unique identifier of the Calendar object. After it is set for a Calendar object,
 /// the value of this property MUST NOT change. The fields in this binary large object (BLOB) are specified in the following table. All fields have little-endian byte order.
-public struct GlobalObjectId {
+public struct GlobalObjectId: Sendable {
     public let byteArrayID: [UInt8]
     public let yh: UInt8
     public let yl: UInt8

@@ -6,7 +6,7 @@
 //
 
 /// Type (4 bytes): An integer representing the type of the object. It MUST be one of the values from the following table.
-public enum AddressBookEntryType: UInt32 {
+public enum AddressBookEntryType: UInt32, Sendable {
     /// 0x00000000 %x00.00.00.00 Local mail user
     case localMailUser = 0x00000000
     

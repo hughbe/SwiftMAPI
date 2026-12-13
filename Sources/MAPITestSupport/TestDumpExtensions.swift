@@ -826,13 +826,13 @@ private func appointmentRecurrencePatternAssert(value: Any?, accessor: String, n
     s += "XCTAssertEqual(\(actual.recurrencePattern.period.hexString), \(accessor).\(name)!.recurrencePattern.period)\n"
     s += "XCTAssertEqual(\(actual.recurrencePattern.slidingFlag.hexString), \(accessor).\(name)!.recurrencePattern.slidingFlag)\n"
     
-    if let week = actual.recurrencePattern.patternTypeSpecific as? PatternTypeSpecificWeek {
-        s += "XCTAssertEqual(\(week.stringRepresentation), (\(accessor).\(name)!.recurrencePattern.patternTypeSpecific as! PatternTypeSpecificWeek))\n"
-    } else if let month = actual.recurrencePattern.patternTypeSpecific as? PatternTypeSpecificMonth {
-        s += "XCTAssertEqual(\(month.day), (\(accessor).\(name)!.recurrencePattern.patternTypeSpecific as! PatternTypeSpecificMonth).day)\n"
-    } else if let monthNth = actual.recurrencePattern.patternTypeSpecific as? PatternTypeSpecificMonthNth {
-        s += "XCTAssertEqual(\(monthNth.flags.stringRepresentation), (\(accessor).\(name)!.recurrencePattern.patternTypeSpecific as! PatternTypeSpecificMonthNth).flags)\n"
-        s += "XCTAssertEqual(\(monthNth.n.stringRepresentation), (\(accessor).\(name)!.recurrencePattern.patternTypeSpecific as! PatternTypeSpecificMonthNth).n)\n"
+    if let week = actual.recurrencePattern.patternTypeSpecific?.payload as? PatternTypeSpecificWeek {
+        s += "XCTAssertEqual(\(week.stringRepresentation), (\(accessor).\(name)!.recurrencePattern.patternTypeSpecific?.payload as! PatternTypeSpecificWeek))\n"
+    } else if let month = actual.recurrencePattern.patternTypeSpecific?.payload as? PatternTypeSpecificMonth {
+        s += "XCTAssertEqual(\(month.day), (\(accessor).\(name)!.recurrencePattern.patternTypeSpecific?.payload as! PatternTypeSpecificMonth).day)\n"
+    } else if let monthNth = actual.recurrencePattern.patternTypeSpecific?.payload as? PatternTypeSpecificMonthNth {
+        s += "XCTAssertEqual(\(monthNth.flags.stringRepresentation), (\(accessor).\(name)!.recurrencePattern.patternTypeSpecific?.payload as! PatternTypeSpecificMonthNth).flags)\n"
+        s += "XCTAssertEqual(\(monthNth.n.stringRepresentation), (\(accessor).\(name)!.recurrencePattern.patternTypeSpecific?.payload as! PatternTypeSpecificMonthNth).n)\n"
     } else {
         s += "XCTAssertNil(\(accessor).\(name)!.recurrencePattern.patternTypeSpecific)\n"
     }
@@ -1033,7 +1033,7 @@ private func taggedPropertyAssert(value: TaggedPropertyValue, accessor: String) 
     
     s += "XCTAssertEqual(\(value.propertyTag.type.stringRepresentation), \(accessor).propertyTag.type)\n"
     s += "XCTAssertEqual(\(value.propertyTag.id.hexString), \(accessor).propertyTag.id)\n"
-    s += propertyValueAssert(value: value.propertyValue.propertyValue, accessor: "\(accessor).propertyValue.propertyValue");
+    s += propertyValueAssert(value: value.propertyValue.propertyValue?.payload, accessor: "\(accessor).propertyValue.propertyValue?.payload");
     
     return s
 }
@@ -1074,46 +1074,46 @@ private func extendedRuleMessageConditionAssert(value: Any?, accessor: String, n
         
         s += "XCTAssertEqual(\(value.restrictType.stringRepresentation), \(accessor).restrictType)\n"
         
-        if let packet = value.packet as? Restriction.AndRestriction {
-            s += "XCTAssertEqual(\(packet.restrictCount), (\(accessor).packet as? Restriction.AndRestriction)!.restrictCount)\n"
-            s += "XCTAssertEqual(\(packet.restricts.count), (\(accessor).packet as? Restriction.AndRestriction)!.restricts.count)\n"
+        if let packet = value.packet.payload as? Restriction.AndRestriction {
+            s += "XCTAssertEqual(\(packet.restrictCount), (\(accessor).packet.payload as? Restriction.AndRestriction)!.restrictCount)\n"
+            s += "XCTAssertEqual(\(packet.restricts.count), (\(accessor).packet.payload as? Restriction.AndRestriction)!.restricts.count)\n"
             for (offset, element) in packet.restricts.enumerated() {
-                s += restrictionAssert(value: element, accessor: "(\(accessor).packet as? Restriction.AndRestriction)!.restricts[\(offset)]")
+                s += restrictionAssert(value: element, accessor: "(\(accessor).packet.payload as? Restriction.AndRestriction)!.restricts[\(offset)]")
             }
-        } else if let packet = value.packet as? Restriction.OrRestriction {
-            s += "XCTAssertEqual(\(packet.restrictCount), (\(accessor).packet as? Restriction.OrRestriction)!.restrictCount)\n"
-            s += "XCTAssertEqual(\(packet.restricts.count), (\(accessor).packet as? Restriction.OrRestriction)!.restricts.count)\n"
+        } else if let packet = value.packet.payload as? Restriction.OrRestriction {
+            s += "XCTAssertEqual(\(packet.restrictCount), (\(accessor).packet.payload as? Restriction.OrRestriction)!.restrictCount)\n"
+            s += "XCTAssertEqual(\(packet.restricts.count), (\(accessor).packet.payload as? Restriction.OrRestriction)!.restricts.count)\n"
             for (offset, element) in packet.restricts.enumerated() {
-                s += restrictionAssert(value: element, accessor: "(\(accessor).packet as? Restriction.OrRestriction)!.restricts[\(offset)]")
+                s += restrictionAssert(value: element, accessor: "(\(accessor).packet.payload as? Restriction.OrRestriction)!.restricts[\(offset)]")
             }
-        } else if let packet = value.packet as? Restriction.ExistRestriction {
-            s += "XCTAssertEqual(\(packet.propTag.type.stringRepresentation), (\(accessor).packet as? Restriction.ExistRestriction)!.propTag.type)\n"
-            s += "XCTAssertEqual(\(packet.propTag.id.hexString), (\(accessor).packet as? Restriction.ExistRestriction)!.propTag.id)\n"
-        } else if let packet = value.packet as? Restriction.PropertyRestriction {
-            s += "XCTAssertEqual(\(packet.relOp.stringRepresentation), (\(accessor).packet as? Restriction.PropertyRestriction)!.relOp)\n"
-            s += "XCTAssertEqual(\(packet.propTag.type.stringRepresentation), (\(accessor).packet as? Restriction.PropertyRestriction)!.propTag.type)\n"
-            s += "XCTAssertEqual(\(packet.propTag.id.hexString), (\(accessor).packet as? Restriction.PropertyRestriction)!.propTag.id)\n"
-            s += taggedPropertyAssert(value: packet.taggedValue, accessor: "(\(accessor).packet as? Restriction.PropertyRestriction)!.taggedValue")
-        } else if let packet = value.packet as? Restriction.NotRestriction {
-            s += restrictionAssert(value: packet.restriction, accessor: "(\(accessor).packet as? Restriction.NotRestriction)!.restriction")
-        } else if let packet = value.packet as? Restriction.SubObjectRestriction {
-            s += "XCTAssertEqual(\(packet.subobject.type.stringRepresentation), (\(accessor).packet as? Restriction.SubObjectRestriction)!.subobject.type)\n"
-            s += "XCTAssertEqual(\(packet.subobject.id.hexString), (\(accessor).packet as? Restriction.SubObjectRestriction)!.subobject.id)\n"
-            s += restrictionAssert(value: packet.restriction, accessor: "(\(accessor).packet as? Restriction.SubObjectRestriction)!.restriction")
-        } else if let packet = value.packet as? Restriction.CommentRestriction {
-            s += "XCTAssertEqual(\(packet.taggedValuesCount), (\(accessor).packet as? Restriction.CommentRestriction)!.taggedValuesCount)\n"
-            s += "XCTAssertEqual(\(packet.taggedValues.count), (\(accessor).packet as? Restriction.CommentRestriction)!.taggedValues.count)\n"
+        } else if let packet = value.packet.payload as? Restriction.ExistRestriction {
+            s += "XCTAssertEqual(\(packet.propTag.type.stringRepresentation), (\(accessor).packet.payload as? Restriction.ExistRestriction)!.propTag.type)\n"
+            s += "XCTAssertEqual(\(packet.propTag.id.hexString), (\(accessor).packet.payload as? Restriction.ExistRestriction)!.propTag.id)\n"
+        } else if let packet = value.packet.payload as? Restriction.PropertyRestriction {
+            s += "XCTAssertEqual(\(packet.relOp.stringRepresentation), (\(accessor).packet.payload as? Restriction.PropertyRestriction)!.relOp)\n"
+            s += "XCTAssertEqual(\(packet.propTag.type.stringRepresentation), (\(accessor).packet.payload as? Restriction.PropertyRestriction)!.propTag.type)\n"
+            s += "XCTAssertEqual(\(packet.propTag.id.hexString), (\(accessor).packet.payload as? Restriction.PropertyRestriction)!.propTag.id)\n"
+            s += taggedPropertyAssert(value: packet.taggedValue, accessor: "(\(accessor).packet.payload as? Restriction.PropertyRestriction)!.taggedValue")
+        } else if let packet = value.packet.payload as? Restriction.NotRestriction {
+            s += restrictionAssert(value: packet.restriction, accessor: "(\(accessor).packet.payload as? Restriction.NotRestriction)!.restriction")
+        } else if let packet = value.packet.payload as? Restriction.SubObjectRestriction {
+            s += "XCTAssertEqual(\(packet.subobject.type.stringRepresentation), (\(accessor).packet.payload as? Restriction.SubObjectRestriction)!.subobject.type)\n"
+            s += "XCTAssertEqual(\(packet.subobject.id.hexString), (\(accessor).packet.payload as? Restriction.SubObjectRestriction)!.subobject.id)\n"
+            s += restrictionAssert(value: packet.restriction, accessor: "(\(accessor).packet.payload as? Restriction.SubObjectRestriction)!.restriction")
+        } else if let packet = value.packet.payload as? Restriction.CommentRestriction {
+            s += "XCTAssertEqual(\(packet.taggedValuesCount), (\(accessor).packet.payload as? Restriction.CommentRestriction)!.taggedValuesCount)\n"
+            s += "XCTAssertEqual(\(packet.taggedValues.count), (\(accessor).packet.payload as? Restriction.CommentRestriction)!.taggedValues.count)\n"
             for (offset, element) in packet.taggedValues.enumerated() {
-                s += taggedPropertyAssert(value: element, accessor: "(\(accessor).packet as? Restriction.CommentRestriction)!.taggedValues[\(offset)]")
+                s += taggedPropertyAssert(value: element, accessor: "(\(accessor).packet.payload as? Restriction.CommentRestriction)!.taggedValues[\(offset)]")
             }
-            s += "XCTAssertEqual(\(packet.restrictionPresent.hexString), (\(accessor).packet as? Restriction.CommentRestriction)!.restrictionPresent)\n"
+            s += "XCTAssertEqual(\(packet.restrictionPresent.hexString), (\(accessor).packet.payload as? Restriction.CommentRestriction)!.restrictionPresent)\n"
             if let restriction = packet.restriction {
-                s += restrictionAssert(value: restriction, accessor: "(\(accessor).packet as? Restriction.CommentRestriction)!.restriction!")
+                s += restrictionAssert(value: restriction, accessor: "(\(accessor).packet.payload as? Restriction.CommentRestriction)!.restriction!")
             } else {
-                s += "XCTAssertNil(\(accessor).packet as? Restriction.CommentRestriction)!.restriction)\n"
+                s += "XCTAssertNil(\(accessor).packet.payload as? Restriction.CommentRestriction)!.restriction)\n"
             }
         } else {
-            fatalError("NYI: \(type(of: value.packet))")
+            fatalError("NYI: \(type(of: value.packet.payload))")
         }
 
         return s
@@ -1164,22 +1164,22 @@ private func extendedRuleMessageActionsAssert(value: Any?, accessor: String, nam
         s += "XCTAssertEqual(\(element.actionFlavor.stringRepresentation), \(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionFlavor)\n"
         s += "XCTAssertEqual(\(element.actionFlags.hexString), \(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionFlags)\n"
         
-        if let actionData = element.actionData {
+        if let actionData = element.actionData?.payload {
             if let actionData = actionData as? ActionBlock.MoveCopyActionDataExtended {
-                s += "XCTAssertEqual(\(actionData.storeEIDSize.hexString), (\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData as? ActionBlock.MoveCopyActionDataExtended)!.storeEIDSize)\n"
+                s += "XCTAssertEqual(\(actionData.storeEIDSize.hexString), (\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData?.payload as? ActionBlock.MoveCopyActionDataExtended)!.storeEIDSize)\n"
                 if let storeEID = actionData.storeEID {
-                    s += entryIdAssert(value: storeEID, accessor: "(\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData as? ActionBlock.MoveCopyActionDataExtended)!", name: "storeEID")
+                    s += entryIdAssert(value: storeEID, accessor: "(\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData?.payload as? ActionBlock.MoveCopyActionDataExtended)!", name: "storeEID")
                 } else {
-                    s += "XCTAssertNil((\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData as? ActionBlock.MoveCopyActionDataExtended)!.storeEID)\n"
+                    s += "XCTAssertNil((\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData?.payload as? ActionBlock.MoveCopyActionDataExtended)!.storeEID)\n"
                 }
-                s += "XCTAssertEqual(\(actionData.folderEIDSize.hexString), (\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData as? ActionBlock.MoveCopyActionDataExtended)!.folderEIDSize)\n"
+                s += "XCTAssertEqual(\(actionData.folderEIDSize.hexString), (\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData?.payload as? ActionBlock.MoveCopyActionDataExtended)!.folderEIDSize)\n"
                 if let folderEID = actionData.folderEID {
-                    s += entryIdAssert(value: folderEID, accessor: "(\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData as? ActionBlock.MoveCopyActionDataExtended)!", name: "folderEID")
+                    s += entryIdAssert(value: folderEID, accessor: "(\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData?.payload as? ActionBlock.MoveCopyActionDataExtended)!", name: "folderEID")
                 } else {
-                    s += "XCTAssertNil((\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData as? ActionBlock.MoveCopyActionDataExtended)!.folderEID)\n"
+                    s += "XCTAssertNil((\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData?.payload as? ActionBlock.MoveCopyActionDataExtended)!.folderEID)\n"
                 }
             } else if let actionData = actionData as? TaggedPropertyValue {
-                s += taggedPropertyAssert(value: actionData, accessor: "(\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData as? TaggedPropertyValue)!")
+                s += taggedPropertyAssert(value: actionData, accessor: "(\(accessor).\(name)!.ruleActionsBuffer.actionBlocks[\(offset)].actionData?.payload as? TaggedPropertyValue)!")
             } else {
                 fatalError("NYI: \(type(of: actionData))")
             }
@@ -1250,7 +1250,7 @@ private func searchFolderDefinitionAssert(value: Any?, accessor: String, name: S
             for (offset2, element2) in element.values.enumerated() {
                 s += "XCTAssertEqual(\(element2.tag.type.stringRepresentation), \(accessor).\(name)!.addresses!.addresses[\(offset)].values[\(offset2)].tag.type)\n"
                 s += "XCTAssertEqual(\(element2.tag.id.hexString), \(accessor).\(name)!.addresses!.addresses[\(offset)].values[\(offset2)].tag.id)\n"
-                s += propertyValueAssert(value: element2.value, accessor: "\(accessor).\(name)!.addresses!.addresses[\(offset)].values[\(offset2)].propertyValue")
+                s += propertyValueAssert(value: element2.value.payload, accessor: "\(accessor).\(name)!.addresses!.addresses[\(offset)].values[\(offset2)].value.payload")
             }
         }
     } else {
@@ -1278,7 +1278,7 @@ private func searchFolderDefinitionAssert(value: Any?, accessor: String, name: S
                 s += "XCTAssertEqual(\(restrictionData.tag.id.hexString), (\(accessor).restrictionData as? SearchFolderDefinition.Restriction.PropertyRestriction)!.tag.id)\n"
                 s += "XCTAssertEqual(\(restrictionData.value.tag.type.stringRepresentation), (\(accessor).restrictionData as? SearchFolderDefinition.Restriction.PropertyRestriction)!.value.tag.type)\n"
                 s += "XCTAssertEqual(\(restrictionData.value.tag.id.hexString), (\(accessor).restrictionData as? SearchFolderDefinition.Restriction.PropertyRestriction)!.value.tag.id)\n"
-                s += propertyValueAssert(value: restrictionData.value.value, accessor: "(\(accessor).restrictionData as? SearchFolderDefinition.Restriction.PropertyRestriction)!.value.value")
+                s += propertyValueAssert(value: restrictionData.value.value.payload, accessor: "(\(accessor).restrictionData as? SearchFolderDefinition.Restriction.PropertyRestriction)!.value.value.payload")
             } else if let restrictionData = value.restrictionData as? SearchFolderDefinition.Restriction.OrRestriction {
                 s += "XCTAssertEqual(\(restrictionData.count), (\(accessor).restrictionData as? SearchFolderDefinition.Restriction.OrRestriction)!.count)\n"
                 s += "XCTAssertEqual(\(restrictionData.restrictions.count), (\(accessor)restrictionData as? SearchFolderDefinition.Restriction.OrRestriction)!.restrictions.count)\n"
@@ -1297,7 +1297,7 @@ private func searchFolderDefinitionAssert(value: Any?, accessor: String, name: S
                 s += "XCTAssertEqual(\(restrictionData.ulFuzzyLevel.hexString), (\(accessor).restrictionData as? SearchFolderDefinition.Restriction.ContentRestriction)!.ulFuzzyLevel)\n"
                 s += "XCTAssertEqual(\(restrictionData.tag.type.stringRepresentation), (\(accessor).restrictionData as? SearchFolderDefinition.Restriction.ContentRestriction)!.tag.type)\n"
                 s += "XCTAssertEqual(\(restrictionData.tag.id.hexString), (\(accessor).restrictionData as? SearchFolderDefinition.Restriction.ContentRestriction)!.tag.id)\n"
-                s += propertyValueAssert(value: restrictionData.value.value, accessor: "(\(accessor).restrictionData as? SearchFolderDefinition.Restriction.ContentRestriction)!.value.value")
+                s += propertyValueAssert(value: restrictionData.value.value.payload, accessor: "(\(accessor).restrictionData as? SearchFolderDefinition.Restriction.ContentRestriction)!.value.value.payload")
             } else {
                 fatalError("NYI: \(type(of: value.restrictionData))")
             }
@@ -1380,13 +1380,13 @@ private func additionalRenEntryIdsExAssert(value: Any?, accessor: String, name: 
         for (elementOffset, elementElement) in element.dataElements.enumerated() {
             s += "XCTAssertEqual(\(elementElement.elementID.stringRepresentation), \(accessor).\(name)!.persistData[\(offset)].dataElements[\(elementOffset)].elementID)\n"
             s += "XCTAssertEqual(\(elementElement.elementDataSize.hexString), \(accessor).\(name)!.persistData[\(offset)].dataElements[\(elementOffset)].elementDataSize)\n"
-            if let elementData = elementElement.elementData {
+            if let elementData = elementElement.elementData?.payload {
                 if let header = elementData as? UInt32 {
-                    s += "XCTAssertEqual(\(header.hexString), \(accessor).\(name)!.persistData[\(offset)].dataElements[\(elementOffset)].elementData as UInt32)\n"
+                    s += "XCTAssertEqual(\(header.hexString), \(accessor).\(name)!.persistData[\(offset)].dataElements[\(elementOffset)].elementData?.payload as? UInt32)\n"
                 } else if let entryId = elementData as? EntryID {
                     s += entryIdAssert(value: entryId, accessor: accessor, name: "\(name)!.persistData[\(offset)].dataElements[\(elementOffset)].elementData")
                 } else if let unknown = elementData as? [UInt8] {
-                    s += "XCTAssertEqual(\(unknown.hexString), \(accessor).\(name)!.persistData[\(offset)].dataElements[\(elementOffset)].elementData as [UInt8])\n"
+                    s += "XCTAssertEqual(\(unknown.hexString), \(accessor).\(name)!.persistData[\(offset)].dataElements[\(elementOffset)].elementData?.payload as? [UInt8])\n"
                 } else {
                     fatalError("NYI: \(type(of: elementData))")
                 }

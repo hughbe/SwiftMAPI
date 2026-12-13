@@ -13,7 +13,7 @@ import WindowsDataTypes
 /// Type: PtypBinary ([MS-OXCDATA] section 2.11.1)
 /// The PidTagConversationIndex property ([MS-OXPROPS] section 2.644) indicates the relative position of this message within a
 /// conversation thread. It is set according to the description in the following diagram.
-public struct ConversationIndex {
+public struct ConversationIndex: Sendable {
     public let header: Header
     public let responseLevels: [ResponseLevel]
     
@@ -43,7 +43,7 @@ public struct ConversationIndex {
     }
 
     /// Conversation Index Header (22 bytes): Set according to the description in the following diagram.
-    public struct Header {
+    public struct Header: Sendable {
         public var reserved: UInt8
         public var currentFileTime: Date
         public var guid: GUID
@@ -89,7 +89,7 @@ public struct ConversationIndex {
     }
     
     /// Response Levels (5 bytes each): Set according to the description in the following diagram.
-    public struct ResponseLevel: Equatable {
+    public struct ResponseLevel: Equatable, Sendable {
         public let deltaCode: Bool
         public let deltaTime: UInt32
         /// Random (8 bits), the whole byte.

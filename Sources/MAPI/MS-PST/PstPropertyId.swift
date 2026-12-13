@@ -7,7 +7,7 @@
 
 import Foundation
 
-public enum PstPropertyId: UInt16 {
+public enum PstPropertyId: UInt16, Sendable {
     /// [MS-PST] 2.1.2 Properties
     /// This file format specification defines the property tags described in the following table. The
     /// PropertyTag structure is specified in [MS-OXCDATA] section 2.9.

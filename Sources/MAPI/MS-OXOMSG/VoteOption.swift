@@ -14,7 +14,7 @@ import DataStream
 /// Note that because the DisplayNameCount field (and the DisplayNameCountRepeat field) is 1 byte
 /// long and contains the COUNT of characters in the DisplayName field (and the DisplayNameRepeat
 /// field), this implies a length limit of 255 characters in the DisplayName field of any voting option.
-public struct VoteOption {
+public struct VoteOption: Sendable {
     public let verbType: UInt32
     public let displayNameCount: UInt8
     public let displayName: String

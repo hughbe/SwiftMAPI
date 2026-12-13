@@ -14,7 +14,7 @@ import WindowsDataTypes
 /// in that the ReplicaId field is replaced by the corresponding Store object's GUID. The last fields of a
 /// Folder ID structure or message EntryID structure, as specified in section 2.2.4.2 are effectively a
 /// Global Identifier structure.
-public struct GID {
+public struct GID: Sendable {
     public let databaseGuid: GUID
     public let globalCounter: UInt64
     

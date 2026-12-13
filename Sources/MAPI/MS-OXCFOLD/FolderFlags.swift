@@ -10,7 +10,7 @@
 /// The PidTagFolderFlags property ([MS-OXPROPS] section 2.695) contains a computed value that
 /// specifies the type or state of a folder. The value is a bitwise OR of zero or more values from the
 /// following table.
-public struct FolderFlags: OptionSet {
+public struct FolderFlags: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

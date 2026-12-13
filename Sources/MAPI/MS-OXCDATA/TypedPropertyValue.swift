@@ -9,7 +9,7 @@ import DataStream
 
 /// [MS-OXCDATA] 2.11.3 TypedPropertyValue Structure
 /// The TypedPropertyValue structure includes the property type with the value of the property.
-public struct TypedPropertyValue {
+public struct TypedPropertyValue: Sendable {
     public let propertyType: PropertyType
     public let propertyValue: PropertyValue
     

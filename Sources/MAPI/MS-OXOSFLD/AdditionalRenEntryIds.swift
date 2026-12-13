@@ -24,7 +24,7 @@ import Foundation
 /// The PidTagAdditionalRenEntryIds property ([MS-OXOSFLD] section 2.2.4) is persisted on the Inbox folder of a message store. The value
 /// at zero-based index five of this property is used to validate the PidNameExchangeJunkEmailMoveStamp property (section 2.2.1.2), as
 /// specified in section 3.1.4.1.
-public struct AdditionalRenEntryIds {
+public struct AdditionalRenEntryIds: Sendable {
     public let conflictsEntryId: EntryID?
     public let syncIssuesEntryId: EntryID?
     public let localFailuresEntryId: EntryID?

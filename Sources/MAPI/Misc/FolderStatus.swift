@@ -17,7 +17,7 @@
 /// Bits 16 through 31 ("0x10000" through "0x80000000") of this property are available for use by the IPM client application. All other
 /// bits are reserved for use by MAPI; those not defined in the preceding list should be initially set to zero and not altered.
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagstatus-canonical-property
-public struct FolderStatus: OptionSet {
+public struct FolderStatus: OptionSet, Sendable {
     public let rawValue: Int32
     
     public init(rawValue: Int32) {

@@ -9,7 +9,7 @@ import DataStream
 import Foundation
 import WindowsDataTypes
 
-public struct EMSMDBEntryIdData: StoreEntryIDWrappedProviderData {
+public struct EMSMDBEntryIdData: StoreEntryIDWrappedProviderData, Sendable {
     public let flags: UInt32
     public let providerUid: GUID
     public let wrappedType: OpenStoreFlags
@@ -90,7 +90,7 @@ public struct EMSMDBEntryIdData: StoreEntryIDWrappedProviderData {
         }
     }
     
-    public struct EntryIDV2 {
+    public struct EntryIDV2: Sendable {
         public let magic: UInt32
         public let size: UInt32
         public let version: UInt32
@@ -185,7 +185,7 @@ public struct EMSMDBEntryIdData: StoreEntryIDWrappedProviderData {
         }
     }
     
-    public struct EntryIDV3 {
+    public struct EntryIDV3: Sendable {
         public let magic: UInt32
         public let size: UInt32
         public let version: UInt32

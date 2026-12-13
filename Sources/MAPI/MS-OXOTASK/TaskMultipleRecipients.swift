@@ -9,7 +9,7 @@
 /// Type: PtypInteger32 ([MS-OXCDATA] section 2.11.1)
 /// The PidLidTaskMultipleRecipients property ([MS-OXPROPS] section 2.325) specifies optimization hints about the recipients of a Task object.
 /// This property can be left unset; if set, it MUST be set to a bitwise OR of zero or more of the following flags. Any other settings MUST be ignored.
-public struct TaskMultipleRecipients: OptionSet {
+public struct TaskMultipleRecipients: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

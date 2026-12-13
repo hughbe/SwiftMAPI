@@ -15,7 +15,7 @@ import DataStream
 /// that contains encoded subproperties for the folder. The format of the binary stream MUST be as follows.
 /// The binary stream is divided into variable-length subproperty fields. The subproperty fields are bytealigned within the binary stream. Each subproperty MUST be encoded as
 /// specified in section 2.2.7.1.
-public struct ExtendedFolderFlags {
+public struct ExtendedFolderFlags: Sendable {
     public let subProperties: [SubProperty]
     
     public init(dataStream: inout DataStream) throws {
@@ -30,7 +30,7 @@ public struct ExtendedFolderFlags {
     
     /// [MS-OXOCFG] 2.2.7.1 Sub-property
     /// The sub-property fields for folder flags specified in section 2.2.7.1 have the following format.
-    public struct SubProperty {
+    public struct SubProperty: Sendable {
         public let id: UInt8
         public let cb: UInt8
         public let data: [UInt8]

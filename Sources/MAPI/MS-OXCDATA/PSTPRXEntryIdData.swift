@@ -8,7 +8,7 @@
 import DataStream
 import WindowsDataTypes
 
-public struct PSTPRXEntryIdData: StoreEntryIDWrappedProviderData {
+public struct PSTPRXEntryIdData: StoreEntryIDWrappedProviderData, Sendable {
     public let flags: UInt32
     public let providerUid: GUID
     public let bReserved: UInt8

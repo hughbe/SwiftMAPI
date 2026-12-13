@@ -14,7 +14,7 @@ import DataStream
 ///  The count of entries in the list
 ///  COUNT structures (section 2.11.1.1) giving the length of individual entries
 ///  Data for each of the individual entries
-public struct EntryList {
+public struct EntryList: Sendable {
     public let entryCount: UInt32
     public let pad: UInt32
     public let entryLengths: [(length: UInt32, pad: UInt32)]

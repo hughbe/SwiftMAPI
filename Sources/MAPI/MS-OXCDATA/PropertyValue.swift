@@ -18,8 +18,10 @@ import WindowsDataTypes
 /// of values in the PropertyValue_r structure exceeds that of the PropertyValue data structure. The semantic meaning is otherwise
 /// unchanged from the PropertyValue data structure.
 /// [MS-OXCDATA] 2.11.2.1 PropertyValue Structure
-public struct PropertyValue {
-    public let propertyValue: Any?
+public struct PropertyValue: Sendable {
+    /// The value, as the case for its property type, or `nil` for PtypUnspecified and PtypNull.
+    public let propertyValue: Value?
+
     
     /// `standard` selects the count widths ([MS-OXCDATA] 2.11.1, 2.11.1.1): `true` for ROP buffers (standard rules,
     /// RopRestrict and so on), where byte counts for PtypBinary values are 16 bits wide, and `false` for extended rules
@@ -46,88 +48,191 @@ public struct PropertyValue {
             self.propertyValue = nil
         case .integer16:
             /// PtypInteger16: 2 bytes; a 16-bit signed integer ([MS-OXCDATA] 2.11.1).
-            self.propertyValue = try dataStream.read(endianess: .littleEndian) as Int16
+            self.propertyValue = .integer16(try dataStream.read(endianess: .littleEndian))
         case .integer32:
             /// PtypInteger32: 4 bytes; a 32-bit signed integer.
-            self.propertyValue = try dataStream.read(endianess: .littleEndian) as Int32
+            self.propertyValue = .integer32(try dataStream.read(endianess: .littleEndian))
         case .floating32:
-            self.propertyValue = try dataStream.readFloat(endianess: .littleEndian)
+            self.propertyValue = .floating32(try dataStream.readFloat(endianess: .littleEndian))
         case .floating64:
-            self.propertyValue = try dataStream.readDouble(endianess: .littleEndian)
+            self.propertyValue = .floating64(try dataStream.readDouble(endianess: .littleEndian))
         case .currency:
             /// PtypCurrency: 8 bytes; a 64-bit signed, scaled integer with four decimal places.
-            self.propertyValue = try dataStream.readCurrency()
+            self.propertyValue = .currency(try dataStream.readCurrency())
         case .floatingTime:
-            self.propertyValue = Date(floatingTime: try dataStream.readDouble(endianess: .littleEndian))
+            self.propertyValue = .floatingTime(Date(floatingTime: try dataStream.readDouble(endianess: .littleEndian)))
         case .errorCode:
-            self.propertyValue = try dataStream.read(endianess: .littleEndian) as UInt32
+            self.propertyValue = .errorCode(try dataStream.read(endianess: .littleEndian))
         case .boolean:
-            self.propertyValue = try dataStream.read(endianess: .littleEndian) as UInt8 != 0
+            self.propertyValue = .boolean(try dataStream.read(endianess: .littleEndian) as UInt8 != 0)
         case .objectOrEmbeddedTable:
             throw MAPIError.corrupted
         case .integer64:
             /// PtypInteger64: 8 bytes; a 64-bit signed integer.
-            self.propertyValue = try dataStream.read(endianess: .littleEndian) as Int64
+            self.propertyValue = .integer64(try dataStream.read(endianess: .littleEndian))
         case .string8:
-            self.propertyValue = try dataStream.readNullTerminatedString8()
+            self.propertyValue = .string8(try dataStream.readNullTerminatedString8())
         case .string:
-            self.propertyValue = try dataStream.readNullTerminatedUTF16String()
+            self.propertyValue = .string(try dataStream.readNullTerminatedUTF16String())
         case .time:
-            self.propertyValue = try FILETIME(dataStream: &dataStream).date
+            self.propertyValue = .time(try FILETIME(dataStream: &dataStream).date)
         case .guid:
-            self.propertyValue = try GUID(dataStream: &dataStream)
+            self.propertyValue = .guid(try GUID(dataStream: &dataStream))
         case .serverId:
             /// PtypServerId: a COUNT field followed by that many bytes, which hold a structure as specified in section
             /// 2.11.1.4 when its Ours field is 0x01 and a client-defined value of any size when Ours is 0x00.
             let count = try dataStream.readCOUNT(standard: standard)
             var serverIdData = try dataStream.readDataStream(count: Int(count))
             if count > 0, try serverIdData.peek() as UInt8 == 0x01 {
-                self.propertyValue = try ServerId(dataStream: &serverIdData)
+                self.propertyValue = .serverId(try ServerId(dataStream: &serverIdData))
                 guard serverIdData.remainingCount == 0 else {
                     throw MAPIError.corrupted
                 }
             } else {
-                self.propertyValue = Data(try serverIdData.readBytes(count: Int(count)))
+                self.propertyValue = .clientServerId(Data(try serverIdData.readBytes(count: Int(count))))
             }
         case .restriction:
-            self.propertyValue = try Restriction(dataStream: &dataStream, standard: standard)
+            self.propertyValue = .restriction(try Restriction(dataStream: &dataStream, standard: standard))
         case .ruleAction:
             /// PtypRuleAction: "a 16-bit COUNT field followed by that many rule action structures": that is a single
             /// RuleAction structure ([MS-OXORULE] 2.2.5), whose NoOfActions field is the count.
-            self.propertyValue = try RuleAction(dataStream: &dataStream, standard: standard)
+            self.propertyValue = .ruleAction(try RuleAction(dataStream: &dataStream, standard: standard))
         case .binary:
             let count = try dataStream.readCOUNT(standard: standard)
-            self.propertyValue = Data(try dataStream.readBytes(count: Int(count)))
+            self.propertyValue = .binary(Data(try dataStream.readBytes(count: Int(count))))
         case .multipleInteger16:
-            self.propertyValue = try readMultipleValues { try $0.read(endianess: .littleEndian) as Int16 }
+            self.propertyValue = .multipleInteger16(try readMultipleValues { try $0.read(endianess: .littleEndian) as Int16 })
         case .multipleInteger32:
-            self.propertyValue = try readMultipleValues { try $0.read(endianess: .littleEndian) as Int32 }
+            self.propertyValue = .multipleInteger32(try readMultipleValues { try $0.read(endianess: .littleEndian) as Int32 })
         case .multipleFloating32:
-            self.propertyValue = try readMultipleValues { try $0.readFloat(endianess: .littleEndian) }
+            self.propertyValue = .multipleFloating32(try readMultipleValues { try $0.readFloat(endianess: .littleEndian) })
         case .multipleFloating64:
-            self.propertyValue = try readMultipleValues { try $0.readDouble(endianess: .littleEndian) }
+            self.propertyValue = .multipleFloating64(try readMultipleValues { try $0.readDouble(endianess: .littleEndian) })
         case .multipleCurrency:
-            self.propertyValue = try readMultipleValues { try $0.readCurrency() }
+            self.propertyValue = .multipleCurrency(try readMultipleValues { try $0.readCurrency() })
         case .multipleFloatingTime:
-            self.propertyValue = try readMultipleValues { Date(floatingTime: try $0.readDouble(endianess: .littleEndian)) }
+            self.propertyValue = .multipleFloatingTime(try readMultipleValues { Date(floatingTime: try $0.readDouble(endianess: .littleEndian)) })
         case .multipleInteger64:
-            self.propertyValue = try readMultipleValues { try $0.read(endianess: .littleEndian) as Int64 }
+            self.propertyValue = .multipleInteger64(try readMultipleValues { try $0.read(endianess: .littleEndian) as Int64 })
         case .multipleString8:
-            self.propertyValue = try readMultipleValues { try $0.readNullTerminatedString8() }
+            self.propertyValue = .multipleString8(try readMultipleValues { try $0.readNullTerminatedString8() })
         case .multipleString:
-            self.propertyValue = try readMultipleValues { try $0.readNullTerminatedUTF16String() }
+            self.propertyValue = .multipleString(try readMultipleValues { try $0.readNullTerminatedUTF16String() })
         case .multipleTime:
-            self.propertyValue = try readMultipleValues { try FILETIME(dataStream: &$0).date }
+            self.propertyValue = .multipleTime(try readMultipleValues { try FILETIME(dataStream: &$0).date })
         case .multipleGuid:
-            self.propertyValue = try readMultipleValues { try GUID(dataStream: &$0) }
+            self.propertyValue = .multipleGuid(try readMultipleValues { try GUID(dataStream: &$0) })
         case .multipleBinary:
-            self.propertyValue = try readMultipleValues { (dataStream) -> Data in
+            self.propertyValue = .multipleBinary(try readMultipleValues { (dataStream) -> Data in
                 let count = try dataStream.readCOUNT(standard: standard)
                 return Data(try dataStream.readBytes(count: Int(count)))
-            }
+            })
         case .unknown:
             /// The size of a value of an unrecognised type is unknown, so nothing after it could be read.
             throw MAPIError.corrupted
+        }
+    }
+}
+
+extension PropertyValue {
+    /// A property value, as the case for its property type ([MS-OXCDATA] 2.11.1). `indirect` because a restriction or
+    /// rule action holds property values of its own.
+    public indirect enum Value: Sendable {
+        /// PtypInteger16: a 16-bit signed integer.
+        case integer16(Int16)
+        /// PtypInteger32: a 32-bit signed integer.
+        case integer32(Int32)
+        /// PtypFloating32: a 32-bit floating point number.
+        case floating32(Float)
+        /// PtypFloating64: a 64-bit floating point number.
+        case floating64(Double)
+        /// PtypCurrency: a 64-bit signed integer scaled by 10,000, as a `Double`.
+        case currency(Double)
+        /// PtypFloatingTime: an OLE Automation date, or `nil` if it is outside the range OLE Automation allows.
+        case floatingTime(Date?)
+        /// PtypErrorCode: a 32-bit error code.
+        case errorCode(UInt32)
+        /// PtypBoolean.
+        case boolean(Bool)
+        /// PtypInteger64: a 64-bit signed integer.
+        case integer64(Int64)
+        /// PtypString8: an 8-bit string.
+        case string8(String)
+        /// PtypString: a UTF-16 string.
+        case string(String)
+        /// PtypTime: a FILETIME.
+        case time(Date)
+        /// PtypGuid.
+        case guid(GUID)
+        /// PtypServerId whose Ours field is 0x01: a ServerId structure ([MS-OXCDATA] 2.11.1.4).
+        case serverId(ServerId)
+        /// PtypServerId whose Ours field is 0x00, or that is empty: a client-defined value.
+        case clientServerId(Data)
+        /// PtypRestriction ([MS-OXCDATA] 2.12).
+        case restriction(Restriction)
+        /// PtypRuleAction ([MS-OXORULE] 2.2.5).
+        case ruleAction(RuleAction)
+        /// PtypBinary.
+        case binary(Data)
+        /// PtypMultipleInteger16.
+        case multipleInteger16([Int16])
+        /// PtypMultipleInteger32.
+        case multipleInteger32([Int32])
+        /// PtypMultipleFloating32.
+        case multipleFloating32([Float])
+        /// PtypMultipleFloating64.
+        case multipleFloating64([Double])
+        /// PtypMultipleCurrency.
+        case multipleCurrency([Double])
+        /// PtypMultipleFloatingTime: each `nil` if it is outside the range OLE Automation allows.
+        case multipleFloatingTime([Date?])
+        /// PtypMultipleInteger64.
+        case multipleInteger64([Int64])
+        /// PtypMultipleString8.
+        case multipleString8([String])
+        /// PtypMultipleString.
+        case multipleString([String])
+        /// PtypMultipleTime.
+        case multipleTime([Date])
+        /// PtypMultipleGuid.
+        case multipleGuid([GUID])
+        /// PtypMultipleBinary.
+        case multipleBinary([Data])
+
+        /// The associated value, whichever case this is.
+        public var payload: Sendable {
+            switch self {
+            case .integer16(let value): return value
+            case .integer32(let value): return value
+            case .floating32(let value): return value
+            case .floating64(let value): return value
+            case .currency(let value): return value
+            case .floatingTime(let value): return value
+            case .errorCode(let value): return value
+            case .boolean(let value): return value
+            case .integer64(let value): return value
+            case .string8(let value): return value
+            case .string(let value): return value
+            case .time(let value): return value
+            case .guid(let value): return value
+            case .serverId(let value): return value
+            case .clientServerId(let value): return value
+            case .restriction(let value): return value
+            case .ruleAction(let value): return value
+            case .binary(let value): return value
+            case .multipleInteger16(let value): return value
+            case .multipleInteger32(let value): return value
+            case .multipleFloating32(let value): return value
+            case .multipleFloating64(let value): return value
+            case .multipleCurrency(let value): return value
+            case .multipleFloatingTime(let value): return value
+            case .multipleInteger64(let value): return value
+            case .multipleString8(let value): return value
+            case .multipleString(let value): return value
+            case .multipleTime(let value): return value
+            case .multipleGuid(let value): return value
+            case .multipleBinary(let value): return value
+            }
         }
     }
 }

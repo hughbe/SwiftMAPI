@@ -16,7 +16,7 @@ import DataStream
 /// and an optional customized label string provided by the user.
 /// The following diagram specifies the format of the PidLidBusinessCardDisplayDefinition property.
 /// Note that multiple-byte values are stored in little-endian format in the buffer.
-public struct BusinessCardDisplayDefinition {
+public struct BusinessCardDisplayDefinition: Sendable {
     public let majorVersion: UInt8
     public let minorVersion: UInt8
     public let templateID: TemplateID
@@ -120,7 +120,7 @@ public struct BusinessCardDisplayDefinition {
     
     /// TemplateID (1 byte): An 8-bit value that specifies the layout of the business card. The valid values
     /// for this field are specified in the following table.
-    public enum TemplateID: UInt8 {
+    public enum TemplateID: UInt8, Sendable {
         /// 0x00 The image area will be left aligned, stretching the full height of the card vertically; text fields will appear to the right of the image area.
         case imageLeftAligned = 0x00
         
@@ -143,7 +143,7 @@ public struct BusinessCardDisplayDefinition {
     
     /// ImageAlignment (1 byte): An 8-bit value that specifies the alignment of the image within the image area. If the value of the TemplateID field is 0x04, indicating a text-only card, this field is
     /// ignored. The valid values for this field are specified in the following table.
-    public enum ImageAlignment: UInt8 {
+    public enum ImageAlignment: UInt8, Sendable {
         /// 0x00 Image is stretched to fit.
         case stretchedToFit = 0x00
         

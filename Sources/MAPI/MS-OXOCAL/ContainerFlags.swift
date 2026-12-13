@@ -13,7 +13,7 @@
 /// MUST NOT contain any other flags. Because this property applies to a container in the hierarchy table, it is not present on objects in the
 /// offline address book (OAB). An OAB has its own structure for maintaining the hierarchy, using the OAB Retrieval File Format, as specified
 /// in [MS-OXWOAB], and the OAB Public Folder Retrieval Protocol, as specified in [MS-OXPFOAB].
-public struct ContainerFlags: OptionSet {
+public struct ContainerFlags: OptionSet, Sendable {
     public let rawValue: Int32
 
     public init(rawValue: Int32) {

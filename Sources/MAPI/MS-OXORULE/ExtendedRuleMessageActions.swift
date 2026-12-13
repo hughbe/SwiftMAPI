@@ -13,7 +13,7 @@ import DataStream
 /// property serves the same purpose for extended rules as the PidTagRuleActions property (section 2.2.1.3.1.10) serves for
 /// standard rules; however, it contains additional information about the version of the rule (2) and about the named properties used.
 /// The format of the PidTagExtendedRuleMessageActions property is as follows.
-public struct ExtendedRuleMessageActions {
+public struct ExtendedRuleMessageActions: Sendable {
     public let namedPropertyInformation: NamedPropertyInformation
     public let ruleVersion: UInt32
     public let ruleActionsBuffer: RuleAction

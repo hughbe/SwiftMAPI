@@ -35,7 +35,7 @@
 /// Radio button
 /// Must be zero
 /// https://docs.microsoft.com/en-us/office/client-developer/outlook/mapi/pidtagcontrolflags-canonical-property
-public struct DisplayTableControlFlags: OptionSet {
+public struct DisplayTableControlFlags: OptionSet, Sendable {
     public let rawValue: Int32
     
     public init(rawValue: Int32) {

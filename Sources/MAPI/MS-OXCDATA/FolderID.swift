@@ -11,7 +11,7 @@ import  DataStream
 /// A Folder ID structure uniquely identifies a folder in the context of a logon to a Store object. The Folder ID structure is used in the context
 /// of a ROP, such as the RopOpenFolder ROP ([MSOXCROPS] section 2.2.4.1), where the Store object context is already established.
 /// It is an 8-byte structure.
-public struct FolderID {
+public struct FolderID: Sendable {
     public let rawValue: UInt64
 
     /// ReplicaId (2 bytes): An unsigned integer identifying a Store object.

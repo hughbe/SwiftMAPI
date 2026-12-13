@@ -11,7 +11,7 @@ import DataStream
 /// As a rule, property tags are not specified explicitly in ROP buffers. To save space, property tags are specified implicitly by a
 /// previous operation and only the property values are put in the buffer. But under some circumstances a TaggedPropertyValue
 /// structure is used to explicitly include the property type and ID in the buffer.
-public struct TaggedPropertyValue {
+public struct TaggedPropertyValue: Sendable {
     public let propertyTag: PropertyTag
     public let propertyValue: PropertyValue
     
