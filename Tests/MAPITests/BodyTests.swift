@@ -98,4 +98,116 @@ final class BodyTests: XCTestCase {
         XCTAssertNil(damaged.rtfBody)
         XCTAssertNil(damaged.htmlBody)
     }
+
+    // MARK: - textBody
+
+    func testTextBody() {
+        // PidTagBody first.
+        XCTAssertEqual("stored", MockStorage(properties: [
+            PropertyId.tagBody.rawValue: "stored",
+            PropertyId.tagRtfCompressed.rawValue: uncompressed("{\\rtf1\\ansi\\fromtext \\deff0 from rtf}"),
+        ]).textBody)
+        // Or else the plain text the RTF body was made from.
+        XCTAssertEqual("from rtf\r\nline", MockStorage(properties: [
+            PropertyId.tagRtfCompressed.rawValue: uncompressed("{\\rtf1\\ansi\\fromtext \\deff0 from rtf\\par line}"),
+        ]).textBody)
+        // HTML and RTF aren't converted to text.
+        XCTAssertNil(MockStorage(properties: [PropertyId.tagRtfCompressed.rawValue: BodyTests.compressedHtmlRtf]).textBody)
+        XCTAssertNil(MockStorage(properties: [PropertyId.tagRtfCompressed.rawValue: uncompressed("{\\rtf1\\ansi hi}")]).textBody)
+        XCTAssertNil(MockStorage(properties: [:]).textBody)
+    }
+
+    // MARK: - [MS-OXBBODY] 2.1.3.1 Best Body Algorithm
+
+    private func storage(plain: Bool = false, rtf: Data? = nil, html: Bool = false, rtfInSync: Bool? = nil,
+                         nativeBody: Int32? = nil, messageClass: String? = nil) -> MockStorage {
+        var properties: [UInt16: Any] = [:]
+        if plain {
+            properties[PropertyId.tagBody.rawValue] = "plain"
+        }
+        if let rtf = rtf {
+            properties[PropertyId.tagRtfCompressed.rawValue] = rtf
+        }
+        if html {
+            properties[PropertyId.tagBodyHtml.rawValue] = Data("<p>html</p>".utf8)
+        }
+        if let rtfInSync = rtfInSync {
+            properties[PropertyId.tagRtfInSync.rawValue] = rtfInSync
+        }
+        if let nativeBody = nativeBody {
+            properties[PropertyId.tagNativeBody.rawValue] = nativeBody
+        }
+        if let messageClass = messageClass {
+            properties[PropertyId.tagMessageClass.rawValue] = messageClass
+        }
+        return MockStorage(properties: properties)
+    }
+
+    private var plainRtf: Data { uncompressed("{\\rtf1\\ansi\\deff0 {\\b rtf}}") }
+
+    func testBestBodyTable() {
+        // 1: no body.
+        XCTAssertNil(storage().bestBodyFormat)
+        XCTAssertNil(storage(rtfInSync: true).bestBody)
+        // 6 and 7: RTF and HTML, by PidTagRtfInSync, with or without plain text.
+        XCTAssertEqual(.rtf, storage(rtf: plainRtf, html: true, rtfInSync: true).bestBodyFormat)
+        XCTAssertEqual(.rtf, storage(plain: true, rtf: plainRtf, html: true, rtfInSync: true).bestBodyFormat)
+        XCTAssertEqual(.html, storage(rtf: plainRtf, html: true, rtfInSync: false).bestBodyFormat)
+        XCTAssertEqual(.html, storage(plain: true, rtf: plainRtf, html: true).bestBodyFormat)
+        // 8 and 9.1: plain text and RTF, by PidTagRtfInSync, which is FALSE if missing.
+        XCTAssertEqual(.rtf, storage(plain: true, rtf: plainRtf, rtfInSync: true).bestBodyFormat)
+        XCTAssertEqual(.plainText, storage(plain: true, rtf: plainRtf, rtfInSync: false).bestBodyFormat)
+        XCTAssertEqual(.plainText, storage(plain: true, rtf: plainRtf).bestBodyFormat)
+        // 9.2, 9.3 and 9.4: one format.
+        XCTAssertEqual(.rtf, storage(rtf: plainRtf).bestBodyFormat)
+        XCTAssertEqual(.plainText, storage(plain: true, rtfInSync: true).bestBodyFormat)
+        XCTAssertEqual(.html, storage(html: true).bestBodyFormat)
+        // 10 would make plain text and HTML without RTF plain text. Outlook stores HTML messages in PST files this way.
+        XCTAssertEqual(.html, storage(plain: true, html: true).bestBodyFormat)
+        XCTAssertEqual(.html, storage(plain: true, html: true, rtfInSync: true).bestBodyFormat)
+    }
+
+    func testNativeBodyNamesTheBestBody() {
+        // Step 1: PidTagNativeBody 1, 2 or 3 is used as it is.
+        XCTAssertEqual(.plainText, storage(rtf: plainRtf, html: true, nativeBody: 1).bestBodyFormat)
+        XCTAssertEqual(.rtf, storage(plain: true, html: true, nativeBody: 2).bestBodyFormat)
+        XCTAssertEqual(.html, storage(plain: true, rtf: plainRtf, rtfInSync: true, nativeBody: 3).bestBodyFormat)
+        // Other values, and values MS-OXCMSG doesn't define, go on to the table.
+        XCTAssertEqual(.rtf, storage(plain: true, rtf: plainRtf, rtfInSync: true, nativeBody: 0).bestBodyFormat)
+        XCTAssertEqual(.rtf, storage(plain: true, rtf: plainRtf, rtfInSync: true, nativeBody: 4).bestBodyFormat)
+        XCTAssertEqual(.rtf, storage(plain: true, rtf: plainRtf, rtfInSync: true, nativeBody: 99).bestBodyFormat)
+    }
+
+    func testSmimeMessagesAreUndefined() {
+        // 2.1.3.3 Undefined for "IPM.Note.SMIME", in any case, but not for a clear-signed message.
+        XCTAssertNil(storage(plain: true, messageClass: "IPM.Note.SMIME").bestBodyFormat)
+        XCTAssertNil(storage(plain: true, messageClass: "ipm.note.smime").bestBody)
+        XCTAssertEqual(.plainText, storage(plain: true, messageClass: "IPM.Note.SMIME.MultipartSigned").bestBodyFormat)
+        XCTAssertEqual(.plainText, storage(plain: true, messageClass: "IPM.Note").bestBodyFormat)
+    }
+
+    func testBestBodyReadsWhatRtfWasMadeFrom() {
+        // 2.1.3.2 RTF made from HTML is that HTML.
+        XCTAssertEqual(.html("<div dir=\"auto\">Just a test to get an email with one cc recipient.</div>\r\n"),
+                       storage(rtf: BodyTests.compressedHtmlRtf).bestBody)
+        // RTF made from plain text is that text.
+        XCTAssertEqual(.text("hi"), storage(rtf: uncompressed("{\\rtf1\\ansi\\fromtext \\deff0 hi}")).bestBody)
+        // Other RTF is RTF.
+        XCTAssertEqual(.rtf(Data("{\\rtf1\\ansi\\deff0 {\\b rtf}}".utf8)), storage(rtf: plainRtf).bestBody)
+        // HTML and plain text are htmlBody and PidTagBody.
+        XCTAssertEqual(.html("<p>html</p>"), storage(plain: true, html: true).bestBody)
+        XCTAssertEqual(.text("plain"), storage(plain: true, rtf: plainRtf).bestBody)
+    }
+
+    func testBestBodyFallsBackWhenTheBestCantBeRead() {
+        let damaged = Data([1, 2, 3])
+        // Damaged RTF: HTML, then plain text.
+        XCTAssertEqual(.html("<p>html</p>"), storage(plain: true, rtf: damaged, html: true, rtfInSync: true).bestBody)
+        XCTAssertEqual(.text("plain"), storage(plain: true, rtf: damaged, rtfInSync: true).bestBody)
+        XCTAssertNil(storage(rtf: damaged).bestBody)
+        // PidTagNativeBody names a body the message doesn't store.
+        XCTAssertEqual(.text("plain"), storage(plain: true, nativeBody: 3).bestBody)
+        XCTAssertEqual(.html("<p>html</p>"), storage(html: true, nativeBody: 1).bestBody)
+        XCTAssertEqual(.rtf(Data("{\\rtf1\\ansi\\deff0 {\\b rtf}}".utf8)), storage(rtf: plainRtf, nativeBody: 1).bestBody)
+    }
 }

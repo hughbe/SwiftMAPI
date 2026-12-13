@@ -5,9 +5,9 @@
         "package": "CompressedRtf",
         "repositoryURL": "https://github.com/hughbe/CompressedRtf",
         "state": {
-          "branch": null,
-          "revision": "ad6e3d42e870ce5c679f8ce6a1f64132c32f62c7",
-          "version": "1.2.0"
+          "branch": "encapsulated-text",
+          "revision": "972d85b6f057b6aafe6796ce2ac529719e9d31b2",
+          "version": null
         }
       },
       {
