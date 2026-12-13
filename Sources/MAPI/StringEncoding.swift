@@ -121,6 +121,16 @@ internal extension DataStream {
         return ANSIEncoding.decode(try readBytes(count: count))
     }
 
+    /// Reads a field of `count` bytes holding an 8-bit string that ends at its first zero byte, if it has one.
+    /// All `count` bytes are consumed. Throws for a negative count.
+    mutating func readString8UpToNull(count: Int) throws -> String {
+        guard count >= 0 else {
+            throw MAPIError.corrupted
+        }
+
+        return ANSIEncoding.decode(try readBytes(count: count).prefix { $0 != 0 })
+    }
+
     /// Reads an 8-bit string terminated by a single zero byte, and consumes the terminator.
     mutating func readNullTerminatedString8() throws -> String {
         var bytes: [UInt8] = []

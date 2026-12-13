@@ -16,6 +16,10 @@ import DataStream
 /// PidTagReplyRequested property (section 2.2.1.45) set to 0x01, then the property is set on the
 /// original E-mail object by using the following format.
 public struct ReportTag {
+    /// "PCDFEB09" followed by its null terminator.
+    private static let cookieBytes: [UInt8] = Array("PCDFEB09".utf8) + [0]
+
+    /// "PCDFEB09", without the null terminator.
     public let cookie: String
     public let version: UInt32
     public let storeEntryIdSize: UInt32
@@ -33,10 +37,12 @@ public struct ReportTag {
     
     public init(dataStream: inout DataStream) throws {
         /// Cookie (9 bytes): A null-terminated string of nine characters used for validation; set to "PCDFEB09".
-        self.cookie = try dataStream.readString8(count: 9)
-        if self.cookie != "PCDFEB09\0" {
+        // The value is "PCDFEB09"; the ninth byte is its terminator, so it isn't part of the string.
+        let cookieBytes = try dataStream.readBytes(count: 9)
+        if cookieBytes != ReportTag.cookieBytes {
             throw MAPIError.corrupted
         }
+        self.cookie = ANSIEncoding.decode(cookieBytes.prefix { $0 != 0 })
         
         /// Version (4 bytes): This field specifies the version. If the SearchFolderEntryId field is present, this
         /// field MUST be set to 0x00020001; otherwise, this field MUST be set to 0x00010001.
@@ -104,8 +110,10 @@ public struct ReportTag {
         
         /// ANSIText (variable): The subject of the original message. If the value of the ANSITextSize field is 0x00000000, this field is omitted. If the value is not zero,
         /// the field is filled with the number of bytes specified by the ANSITextSize field.
+        // The count includes the terminating null ([MS-OXOMSG] 4.2 gives an empty subject a size of 1), so the text
+        // ends at the first null.
         if self.ansiTextSize != 0x00000000 {
-            self.ansiText = try dataStream.readString8(count: Int(self.ansiTextSize))
+            self.ansiText = try dataStream.readString8UpToNull(count: Int(self.ansiTextSize))
         } else {
             self.ansiText = nil
         }
