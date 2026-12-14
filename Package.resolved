@@ -6,8 +6,8 @@
         "repositoryURL": "https://github.com/hughbe/CompressedRtf",
         "state": {
           "branch": null,
-          "revision": "912742fbe9c01ca5192722475a1a3395663afa95",
-          "version": "1.3.0"
+          "revision": "bd2796b1042bb001f2811b9b42c5a1ed1de43e44",
+          "version": "1.3.1"
         }
       },
       {
@@ -15,8 +15,8 @@
         "repositoryURL": "https://github.com/hughbe/DataStream",
         "state": {
           "branch": null,
-          "revision": "74a6e1590c246d250af5857e79fd1186f49116ba",
-          "version": "2.1.2"
+          "revision": "fee81cff79cc57b70784229be869f739d2123196",
+          "version": "2.1.3"
         }
       },
       {
@@ -24,8 +24,8 @@
         "repositoryURL": "https://github.com/hughbe/MimeReader",
         "state": {
           "branch": null,
-          "revision": "d481e855c75a1e612c1c222885d4912da6100c2e",
-          "version": "1.2.0"
+          "revision": "1c354e53b670ddb35155345c871b49399fdef065",
+          "version": "1.2.1"
         }
       },
       {
