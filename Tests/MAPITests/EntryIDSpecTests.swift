@@ -185,7 +185,9 @@ final class EntryIDSpecTests: XCTestCase {
     // MARK: - [MS-OXCDATA] 2.2.4.1 Folder EntryID
 
     func testPublicFolderEntryID() throws {
-        let bytes = zero + publicStoreUid + [0x03, 0x00] + databaseGuid + [0x01, 0x02, 0x03, 0x04, 0x05, 0x06] + [0x00, 0x00]
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            zero, publicStoreUid, [0x03, 0x00], databaseGuid, [0x01, 0x02, 0x03, 0x04, 0x05, 0x06], [0x00, 0x00]
+        )
         XCTAssertEqual(46, bytes.count)
         let folder = try XCTUnwrap(try parse(bytes) as? FolderEntryID)
         XCTAssertEqual(0x00000000, folder.flags)
@@ -212,7 +214,9 @@ final class EntryIDSpecTests: XCTestCase {
     }
 
     func testPrivateFolderEntryID() throws {
-        let bytes = zero + mailboxGuid + [0x01, 0x00] + databaseGuid + [0x00, 0x00, 0x00, 0xF0, 0x4E, 0xA6] + [0x00, 0x00]
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            zero, mailboxGuid, [0x01, 0x00], databaseGuid, [0x00, 0x00, 0x00, 0xF0, 0x4E, 0xA6], [0x00, 0x00]
+        )
         let folder = try XCTUnwrap(try parse(bytes) as? FolderEntryID)
         XCTAssertEqual(0x00000000, folder.flags)
         XCTAssertEqual(guid(mailboxGuid), folder.providerUid)
@@ -246,7 +250,9 @@ final class EntryIDSpecTests: XCTestCase {
         assertSpecMessage(try MessageEntryID(dataStream: &direct, size: specMessage.count))
         XCTAssertEqual(70, direct.position)
 
-        let publicMessage = zero + publicStoreUid + [0x09, 0x00] + Array(specMessage[22...])
+        let publicMessage: [UInt8] = EntryIDFixtures.concat(
+            zero, publicStoreUid, [0x09, 0x00], Array(specMessage[22...])
+        )
         let parsed = try XCTUnwrap(try parse(publicMessage) as? MessageEntryID)
         XCTAssertEqual(MessageEntryID.providerUid, parsed.providerUid)
         XCTAssertEqual(.publicMessage, parsed.messageType)
@@ -295,8 +301,10 @@ final class EntryIDSpecTests: XCTestCase {
     }
 
     func testPublicStoreEntryID() throws {
-        let bytes = zero + storeUid + [0x00, 0x00] + EntryIDFixtures.padded("emsmdb.dll")
-            + zero + publicFolderStoreObject + le32(0x06) + ascii("PFSERVER")
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            zero, storeUid, [0x00, 0x00], EntryIDFixtures.padded("emsmdb.dll"), zero, publicFolderStoreObject,
+            le32(0x06), ascii("PFSERVER")
+        )
         let store = try XCTUnwrap(try parse(bytes) as? StoreEntryID)
         let data = try XCTUnwrap(store.wrappedProviderData as? EMSMDBEntryIdData)
         XCTAssertEqual(StoreEntryID.publicFolderStoreObject, data.providerUid)
@@ -309,17 +317,23 @@ final class EntryIDSpecTests: XCTestCase {
 
     /// WrappedType MUST be %x0C.00.00.00 for a mailbox and %x06.00.00.00 for a public message store.
     func testStoreEntryIDWrappedTypeMustMatchStore() {
-        let mailboxAsPublic = zero + storeUid + [0x00, 0x00] + EntryIDFixtures.padded("emsmdb.dll")
-            + zero + EntryIDFixtures.mailboxStoreObject + le32(0x06) + ascii("SERVER") + ascii("/o=Org")
+        let mailboxAsPublic: [UInt8] = EntryIDFixtures.concat(
+            zero, storeUid, [0x00, 0x00], EntryIDFixtures.padded("emsmdb.dll"), zero,
+            EntryIDFixtures.mailboxStoreObject, le32(0x06), ascii("SERVER"), ascii("/o=Org")
+        )
         assertThrows(mailboxAsPublic)
 
-        let publicAsMailbox = zero + storeUid + [0x00, 0x00] + EntryIDFixtures.padded("emsmdb.dll")
-            + zero + publicFolderStoreObject + le32(0x0C) + ascii("PFSERVER") + ascii("/o=Org")
+        let publicAsMailbox: [UInt8] = EntryIDFixtures.concat(
+            zero, storeUid, [0x00, 0x00], EntryIDFixtures.padded("emsmdb.dll"), zero, publicFolderStoreObject,
+            le32(0x0C), ascii("PFSERVER"), ascii("/o=Org")
+        )
         assertThrows(publicAsMailbox)
 
         // The old check compared against 0x0C0000, which no valid entry contains.
-        let shifted = zero + storeUid + [0x00, 0x00] + EntryIDFixtures.padded("emsmdb.dll")
-            + zero + EntryIDFixtures.mailboxStoreObject + le32(0x0C0000) + ascii("SERVER") + ascii("/o=Org")
+        let shifted: [UInt8] = EntryIDFixtures.concat(
+            zero, storeUid, [0x00, 0x00], EntryIDFixtures.padded("emsmdb.dll"), zero,
+            EntryIDFixtures.mailboxStoreObject, le32(0x0C0000), ascii("SERVER"), ascii("/o=Org")
+        )
         assertThrows(shifted)
     }
 
@@ -378,7 +392,7 @@ final class EntryIDSpecTests: XCTestCase {
     // MARK: - [MS-OXCDATA] 2.2.2 NNTP Newsgroup Folder EntryID
 
     func testNNTPNewsgroupFolderEntryID() throws {
-        let bytes = zero + storeUid + [0x0C, 0x00] + ascii("comp.lang.swift")
+        let bytes: [UInt8] = EntryIDFixtures.concat(zero, storeUid, [0x0C, 0x00], ascii("comp.lang.swift"))
         let newsgroup = try XCTUnwrap(try parse(bytes) as? NNTPNewsgroupFolderEntryID)
         XCTAssertEqual(0x00000000, newsgroup.flags)
         XCTAssertEqual(guid(storeUid), newsgroup.providerUid)
@@ -397,8 +411,10 @@ final class EntryIDSpecTests: XCTestCase {
 
     func testOneOffEntryIDFlags() throws {
         // Flags word 0x1056: L set, Format b'1011' (TextAndHtml, word value 0x0016), MAE b'10' (AppleSingle, 0x0040), ANSI.
-        let bytes = zero + EntryIDFixtures.oneOffProviderUid + [0x00, 0x00] + [0x56, 0x10]
-            + ascii("Jo") + ascii("SMTP") + ascii("jo@example.com")
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            zero, EntryIDFixtures.oneOffProviderUid, [0x00, 0x00], [0x56, 0x10], ascii("Jo"), ascii("SMTP"),
+            ascii("jo@example.com")
+        )
         let oneOff = try XCTUnwrap(try parse(bytes) as? OneOffEntryID)
         XCTAssertEqual(0x1056, oneOff.entryFlags.rawValue)
         XCTAssertTrue(oneOff.entryFlags.contains(.noLookup))
@@ -447,7 +463,9 @@ final class EntryIDSpecTests: XCTestCase {
             (0x00000200, .search),
         ]
         for (raw, type) in types {
-            let bytes = zero + EntryIDFixtures.addressBookProviderUid + le32(1) + le32(raw) + ascii("/o=Org/cn=user")
+            let bytes: [UInt8] = EntryIDFixtures.concat(
+                zero, EntryIDFixtures.addressBookProviderUid, le32(1), le32(raw), ascii("/o=Org/cn=user")
+            )
             let entry = try XCTUnwrap(try parse(bytes) as? AddressBookEntryID)
             XCTAssertEqual(0x00000000, entry.flags)
             XCTAssertEqual(AddressBookEntryID.providerUid, entry.providerUid)
@@ -533,14 +551,14 @@ final class EntryIDSpecTests: XCTestCase {
         let wrappedUid = EntryIDFixtures.wrappedProviderUid
 
         // 0: One-Off EntryID.
-        let oneOffBytes = zero + wrappedUid + [0x00] + specOneOff
+        let oneOffBytes: [UInt8] = EntryIDFixtures.concat(zero, wrappedUid, [0x00], specOneOff)
         let oneOff = try XCTUnwrap(try parse(oneOffBytes) as? WrappedEntryId)
         XCTAssertEqual(0x00, oneOff.type)
         XCTAssertEqual("Thomas Hamborg", (oneOff.embeddedEntryID as? OneOffEntryID)?.displayName)
         assertWrites(oneOff, oneOffBytes)
 
         // 4: Personal Distribution List object, as a Message EntryID.
-        let dlBytes = zero + wrappedUid + [0xB4] + specMessage
+        let dlBytes: [UInt8] = EntryIDFixtures.concat(zero, wrappedUid, [0xB4], specMessage)
         let dl = try XCTUnwrap(try parse(dlBytes) as? WrappedEntryId)
         XCTAssertEqual(0xB4, dl.type)
         assertSpecMessage(try XCTUnwrap(dl.embeddedEntryID as? MessageEntryID))
@@ -549,7 +567,7 @@ final class EntryIDSpecTests: XCTestCase {
         // 3 and 4 in a PST: the embedded EntryID is the PST's 24-byte ENTRYID.
         for type: UInt8 in [0xC3, 0xB4] {
             let pstEntry = zero + EntryIDFixtures.pstProviderUid + le32(0x00200024)
-            let pstBytes = zero + wrappedUid + [type] + pstEntry
+            let pstBytes: [UInt8] = EntryIDFixtures.concat(zero, wrappedUid, [type], pstEntry)
             let pst = try XCTUnwrap(try parse(pstBytes) as? WrappedEntryId)
             let general = try XCTUnwrap(pst.embeddedEntryID as? GeneralEntryID)
             XCTAssertEqual(guid(EntryIDFixtures.pstProviderUid), general.providerUid)
@@ -559,8 +577,10 @@ final class EntryIDSpecTests: XCTestCase {
 
         // 5 and 6: Address Book EntryIDs.
         for (type, abType) in [(UInt8(0xB5), UInt32(0)), (UInt8(0xB6), UInt32(1))] {
-            let ab = zero + EntryIDFixtures.addressBookProviderUid + le32(1) + le32(abType) + ascii("/o=Org/cn=x")
-            let bytes = zero + wrappedUid + [type] + ab
+            let ab: [UInt8] = EntryIDFixtures.concat(
+                zero, EntryIDFixtures.addressBookProviderUid, le32(1), le32(abType), ascii("/o=Org/cn=x")
+            )
+            let bytes: [UInt8] = EntryIDFixtures.concat(zero, wrappedUid, [type], ab)
             let wrapped = try XCTUnwrap(try parse(bytes) as? WrappedEntryId)
             XCTAssertEqual(type, wrapped.type)
             XCTAssertEqual(abType, (wrapped.embeddedEntryID as? AddressBookEntryID)?.type.rawValue)
@@ -580,12 +600,14 @@ final class EntryIDSpecTests: XCTestCase {
     // MARK: - [MS-OXCDATA] 2.3.1 EntryList
 
     func testEntryList() throws {
-        let ab = zero + EntryIDFixtures.addressBookProviderUid + le32(1) + le32(0) + ascii("/o=Org/cn=user")
+        let ab: [UInt8] = EntryIDFixtures.concat(
+            zero, EntryIDFixtures.addressBookProviderUid, le32(1), le32(0), ascii("/o=Org/cn=user")
+        )
         let general = zero + mailboxGuid + [0x01, 0x02, 0x03]
-        let bytes = le32(2) + le32(0xDEADBEEF)
-            + le32(UInt32(ab.count)) + le32(0x11111111)
-            + le32(UInt32(general.count)) + le32(0x22222222)
-            + ab + general
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            le32(2), le32(0xDEADBEEF), le32(UInt32(ab.count)), le32(0x11111111), le32(UInt32(general.count)),
+            le32(0x22222222), ab, general
+        )
         var dataStream = DataStream(Data(bytes))
         let list = try EntryList(dataStream: &dataStream)
         XCTAssertEqual(bytes.count, dataStream.position)
@@ -671,7 +693,9 @@ final class EntryIDSpecTests: XCTestCase {
 
     func testFlatEntryListOfOneOffs() throws {
         let entry = specOneOff2
-        let bytes = le32(2) + le32(UInt32(4 + 172 + 4 + 100)) + le32(172) + entry + le32(100) + specOneOff
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            le32(2), le32(UInt32(4 + 172 + 4 + 100)), le32(172), entry, le32(100), specOneOff
+        )
         var dataStream = DataStream(Data(bytes))
         let list = try FlatEntryList(dataStream: &dataStream)
         XCTAssertEqual(bytes.count, dataStream.position)
@@ -735,10 +759,10 @@ final class EntryIDSpecTests: XCTestCase {
     // MARK: - [MS-OXCDATA] 2.11.1.4 PtypServerId
 
     func testServerId() throws {
-        let bytes: [UInt8] = [0x01]
-            + [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2A]
-            + [0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2B]
-            + le32(0x00000003)
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            [0x01], [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2A], [0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2B],
+            le32(0x00000003)
+        )
         var dataStream = DataStream(Data(bytes))
         let serverId = try ServerId(dataStream: &dataStream)
         XCTAssertEqual(21, dataStream.position)
@@ -812,10 +836,10 @@ final class EntryIDSpecTests: XCTestCase {
     func testAdditionalRenEntryIdsEx() throws {
         let folder = EntryIDFixtures.folder
         // RSF_PID_TODO_SEARCH: header, entry ID, sentinel, then 2 bytes that DataElementsSize still covers.
-        let elements = le16(0x0002) + le16(4) + le32(0)
-            + le16(0x0001) + le16(UInt16(folder.count)) + folder
-            + le16(0x0000) + le16(0)
-            + [0x00, 0x00]
+        let elements: [UInt8] = EntryIDFixtures.concat(
+            le16(0x0002), le16(4), le32(0), le16(0x0001), le16(UInt16(folder.count)), folder, le16(0x0000), le16(0),
+            [0x00, 0x00]
+        )
         let todo = le16(0x8004) + le16(UInt16(elements.count)) + elements
         // An unknown PersistID whose elements can't be read: MUST be ignored.
         let unknownElements = le16(0x0002) + le16(2) + [0xAA, 0xBB]
@@ -867,12 +891,12 @@ final class EntryIDSpecTests: XCTestCase {
         XCTAssertEqual(noSentinel.count, noSentinelStream.position)
 
         // A known PersistData whose element runs past DataElementsSize is corrupt.
-        let overrun = le16(0x8004) + le16(4) + le16(0x0002) + le16(4) + le32(0)
+        let overrun: [UInt8] = EntryIDFixtures.concat(le16(0x8004), le16(4), le16(0x0002), le16(4), le32(0))
         var overrunStream = DataStream(Data(overrun))
         XCTAssertThrowsError(try AdditionalRenEntryIdsEx(dataStream: &overrunStream, size: overrun.count))
 
         // DataElementsSize larger than the data.
-        let truncated = le16(0x8004) + le16(100) + le16(0x0000) + le16(0)
+        let truncated: [UInt8] = EntryIDFixtures.concat(le16(0x8004), le16(100), le16(0x0000), le16(0))
         var truncatedStream = DataStream(Data(truncated))
         XCTAssertThrowsError(try AdditionalRenEntryIdsEx(dataStream: &truncatedStream, size: truncated.count))
     }

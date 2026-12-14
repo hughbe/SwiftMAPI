@@ -479,13 +479,17 @@ final class MessageSpecTests: XCTestCase {
 
     func testBusinessCardDisplayDefinitionExtraInfoStaysInsideItsSize() throws {
         // ExtraInfoSize covers "Wo" but not the terminator; the bytes after it must not be read as part of the label.
-        var bytes: [UInt8] = [0x03, 0x00, 0x04, 0x00, 0x10, 0x04, 0x00, 0x00] + le32(0) + [0] + le32(0)
+        var bytes: [UInt8] = EntryIDFixtures.concat(
+            [0x03, 0x00, 0x04, 0x00, 0x10, 0x04, 0x00, 0x00], le32(0), [0], le32(0)
+        )
         bytes += [0x57, 0x00, 0x6F, 0x00] + [0x00, 0x00]
         var dataStream = DataStream(bytes)
         XCTAssertThrowsError(try BusinessCardDisplayDefinition(dataStream: &dataStream))
 
         // ExtraInfo is followed by other data, which is left unread.
-        var trailing: [UInt8] = [0x03, 0x00, 0x04, 0x00, 0x10, 0x04, 0x00, 0x00] + le32(0) + [0] + le32(0)
+        var trailing: [UInt8] = EntryIDFixtures.concat(
+            [0x03, 0x00, 0x04, 0x00, 0x10, 0x04, 0x00, 0x00], le32(0), [0], le32(0)
+        )
         trailing += [0x41, 0x00, 0x00, 0x00] + [0xEE, 0xEE]
         var trailingStream = DataStream(trailing)
         let card = try BusinessCardDisplayDefinition(dataStream: &trailingStream)
@@ -513,7 +517,7 @@ final class MessageSpecTests: XCTestCase {
         let wrapped = [0, 0, 0, 0] + hexBytes("C0 91 AD D3 51 9D CF 11 A4 A9 00 AA 00 47 FA A4") + [0x00] + first
         let second = oneOffEntryID("Ann", "SMTP", "ann@example.com")
 
-        var bytes: [UInt8] = [0x01, 0x00, 0x00, 0x00] + le32(30_000) + le32(0x8000_0001) + le32(2)
+        var bytes: [UInt8] = EntryIDFixtures.concat([0x01, 0x00, 0x00, 0x00], le32(30_000), le32(0x8000_0001), le32(2))
         bytes += le32(UInt32(wrapped.count + second.count)) + le32(UInt32(first.count)) + le32(0)
         bytes += le32(UInt32(wrapped.count)) + wrapped + le32(UInt32(first.count)) + first + le32(0)
         bytes += le32(UInt32(second.count)) + second + le32(0) + le32(0)
@@ -712,7 +716,9 @@ final class MessageSpecTests: XCTestCase {
         let firstPadding = [UInt8](repeating: 0, count: 3)
 
         // Every EntryID padded.
-        let padded = le32(UInt32(first.count)) + first + firstPadding + le32(UInt32(second.count)) + second + firstPadding
+        let padded: [UInt8] = EntryIDFixtures.concat(
+            le32(UInt32(first.count)), first, firstPadding, le32(UInt32(second.count)), second, firstPadding
+        )
         var dataStream = DataStream(le32(2) + le32(UInt32(padded.count)) + padded)
         let entry = try ContactLinkEntry(dataStream: &dataStream)
         XCTAssertEqual(2, entry.addrBookEntryIdCount)
@@ -724,7 +730,9 @@ final class MessageSpecTests: XCTestCase {
         XCTAssertEqual(0, dataStream.remainingCount)
 
         // The last EntryID's padding left out.
-        let unpadded = le32(UInt32(first.count)) + first + firstPadding + le32(UInt32(second.count)) + second
+        let unpadded: [UInt8] = EntryIDFixtures.concat(
+            le32(UInt32(first.count)), first, firstPadding, le32(UInt32(second.count)), second
+        )
         var unpaddedStream = DataStream(le32(2) + le32(UInt32(unpadded.count)) + unpadded)
         let unpaddedEntry = try ContactLinkEntry(dataStream: &unpaddedStream)
         XCTAssertEqual(2, unpaddedEntry.addrBookEntryIdData.count)
@@ -810,10 +818,10 @@ final class MessageSpecTests: XCTestCase {
 
     func testExtendedFolderFlags() throws {
         let searchFolderId = hexBytes("00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF")
-        let bytes: [UInt8] = [0x01, 0x04, 0x00, 0x00, 0x00, 0x00]
-            + [0x02, 0x10] + searchFolderId
-            + [0x05, 0x04, 0x00, 0x00, 0x0C, 0x00]
-            + [0x07, 0x00]
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            [0x01, 0x04, 0x00, 0x00, 0x00, 0x00], [0x02, 0x10], searchFolderId, [0x05, 0x04, 0x00, 0x00, 0x0C, 0x00],
+            [0x07, 0x00]
+        )
         var dataStream = DataStream(bytes)
         let flags = try ExtendedFolderFlags(dataStream: &dataStream)
         XCTAssertEqual(4, flags.subProperties.count)
@@ -846,7 +854,7 @@ final class MessageSpecTests: XCTestCase {
         let guid1 = hexBytes("E0 B0 DC 75 B1 ED 1E 48 B5 CE EC 34 00 89 63 53")
         let guid2 = hexBytes("03 B0 C8 6F A6 3D 9E 4A AC 7E 44 A0 D1 78 F8 3D")
         // Residual data under 18 bytes can be ignored.
-        let bytes = [0x01, 0x00] + guid1 + [0x05, 0x80] + guid2 + [0xAA, 0xBB, 0xCC]
+        let bytes: [UInt8] = EntryIDFixtures.concat([0x01, 0x00], guid1, [0x05, 0x80], guid2, [0xAA, 0xBB, 0xCC])
         var dataStream = DataStream(bytes)
         let map = try SerializedReplidGuidMap(dataStream: &dataStream)
         XCTAssertEqual(2, map.values.count)
