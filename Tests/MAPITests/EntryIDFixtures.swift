@@ -35,6 +35,11 @@ enum EntryIDFixtures {
         0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10
     ]
 
+    /// The parts one after another. Long chains of `+` take Swift 5.9 too long to type-check.
+    static func concat(_ parts: [UInt8]...) -> [UInt8] {
+        return parts.flatMap { $0 }
+    }
+
     static func padded(_ name: String) -> [UInt8] {
         let bytes = Array(name.utf8)
         return bytes + [UInt8](repeating: 0, count: 14 - bytes.count)
@@ -57,34 +62,37 @@ enum EntryIDFixtures {
     static let zeroFlags: [UInt8] = [0x00, 0x00, 0x00, 0x00]
 
     /// "C:\Users\José\a.pst" in Windows-1252, where "é" is 0xE9.
-    static let windows1252Path: [UInt8] = Array("C:\\Users\\Jos".utf8) + [0xE9] + Array("\\a.pst".utf8) + [0x00]
+    static let windows1252Path: [UInt8] = concat(Array("C:\\Users\\Jos".utf8), [0xE9], Array("\\a.pst".utf8), [0x00])
 
-    static let mspstUnicode: [UInt8] = zeroFlags + storeProviderUid + [0x00, 0x00]
-        + padded("mspst.dll") + pstProviderUid + [0x00, 0x00]
-        + unicode("C:\\Outlook.pst")
+    static let mspstUnicode: [UInt8] = concat(
+        zeroFlags, storeProviderUid, [0x00, 0x00], padded("mspst.dll"), pstProviderUid, [0x00, 0x00],
+        unicode("C:\\Outlook.pst")
+    )
 
-    static let mspstAscii: [UInt8] = zeroFlags + storeProviderUid + [0x00, 0x00]
-        + padded("mspst.dll") + pstProviderUid + [0x00]
-        + ascii("C:\\WINDOWS\\outlook.pst")
+    static let mspstAscii: [UInt8] = concat(
+        zeroFlags, storeProviderUid, [0x00, 0x00], padded("mspst.dll"), pstProviderUid, [0x00],
+        ascii("C:\\WINDOWS\\outlook.pst")
+    )
 
-    static let mspstNonASCII: [UInt8] = zeroFlags + storeProviderUid + [0x00, 0x00]
-        + padded("mspst.dll") + pstProviderUid + [0x00]
-        + windows1252Path + unicode("C:\\Users\\José\\a.pst")
+    static let mspstNonASCII: [UInt8] = concat(
+        zeroFlags, storeProviderUid, [0x00, 0x00], padded("mspst.dll"), pstProviderUid, [0x00], windows1252Path,
+        unicode("C:\\Users\\José\\a.pst")
+    )
 
-    static let pstprx: [UInt8] = zeroFlags + storeProviderUid + [0x00, 0x00]
-        + padded("PSTPRX.DLL") + zeroFlags + pstProviderUid + [0x00]
-        + windows1252Path
+    static let pstprx: [UInt8] = concat(
+        zeroFlags, storeProviderUid, [0x00, 0x00], padded("PSTPRX.DLL"), zeroFlags, pstProviderUid, [0x00],
+        windows1252Path
+    )
 
-    static let emsmdb: [UInt8] = zeroFlags + storeProviderUid + [0x00, 0x00]
-        + padded("emsmdb.dll")
-        + zeroFlags + mailboxStoreObject + le32(0x0C)
-        + ascii("SERVER")
-        + ascii("/o=Org/ou=Site/cn=Recipients/cn=user")
+    static let emsmdb: [UInt8] = concat(
+        zeroFlags, storeProviderUid, [0x00, 0x00], padded("emsmdb.dll"), zeroFlags, mailboxStoreObject, le32(0x0C),
+        ascii("SERVER"), ascii("/o=Org/ou=Site/cn=Recipients/cn=user")
+    )
 
     static let emsmdbV3: [UInt8] = {
         let smtp = unicode("user@example.com")
         let v3Size = UInt32(16 + smtp.count + 2)
-        let v3: [UInt8] = le32(0xF43246E9) + le32(v3Size) + le32(2) + le32(16) + smtp + [0x00, 0x00]
+        let v3: [UInt8] = concat(le32(0xF43246E9), le32(v3Size), le32(2), le32(16), smtp, [0x00, 0x00])
         return emsmdb + v3
     }()
 
@@ -94,33 +102,43 @@ enum EntryIDFixtures {
         let offsetDN: UInt32 = 20
         let offsetFQDN = offsetDN + UInt32(serverDN.count)
         let v2Size = UInt32(20 + serverDN.count + serverFQDN.count + 2)
-        let v2: [UInt8] = le32(0xF32135D8) + le32(v2Size) + le32(1) + le32(offsetDN) + le32(offsetFQDN)
-            + serverDN + serverFQDN + [0x00, 0x00]
+        let v2: [UInt8] = concat(
+            le32(0xF32135D8), le32(v2Size), le32(1), le32(offsetDN), le32(offsetFQDN), serverDN, serverFQDN,
+            [0x00, 0x00]
+        )
         return emsmdb + v2
     }()
 
-    static let oneOffAnsi: [UInt8] = zeroFlags + oneOffProviderUid + [0x00, 0x00] + [0x00, 0x00]
-        + Array("Jos".utf8) + [0xE9, 0x00] + ascii("SMTP") + ascii("jose@example.com")
+    static let oneOffAnsi: [UInt8] = concat(
+        zeroFlags, oneOffProviderUid, [0x00, 0x00], [0x00, 0x00], Array("Jos".utf8), [0xE9, 0x00], ascii("SMTP"),
+        ascii("jose@example.com")
+    )
 
-    static let oneOffUnicode: [UInt8] = zeroFlags + oneOffProviderUid + [0x00, 0x00] + [0x00, 0x80]
-        + unicode("José 😀") + unicode("SMTP") + unicode("jose@example.com")
+    static let oneOffUnicode: [UInt8] = concat(
+        zeroFlags, oneOffProviderUid, [0x00, 0x00], [0x00, 0x80], unicode("José 😀"), unicode("SMTP"),
+        unicode("jose@example.com")
+    )
 
-    static let addressBook: [UInt8] = zeroFlags + addressBookProviderUid + le32(1) + le32(0)
-        + ascii("/o=Org/ou=Site/cn=Recipients/cn=user")
+    static let addressBook: [UInt8] = concat(
+        zeroFlags, addressBookProviderUid, le32(1), le32(0), ascii("/o=Org/ou=Site/cn=Recipients/cn=user")
+    )
 
-    static let folder: [UInt8] = zeroFlags + messageProviderUid + [0x01, 0x00]
-        + databaseGuid + [0x01, 0x02, 0x03, 0x04, 0x05, 0x06] + [0x00, 0x00]
+    static let folder: [UInt8] = concat(
+        zeroFlags, messageProviderUid, [0x01, 0x00], databaseGuid, [0x01, 0x02, 0x03, 0x04, 0x05, 0x06], [0x00, 0x00]
+    )
 
-    static let message: [UInt8] = zeroFlags + messageProviderUid + [0x07, 0x00]
-        + databaseGuid + [0x01, 0x02, 0x03, 0x04, 0x05, 0x06] + [0x00, 0x00]
-        + databaseGuid + [0x11, 0x12, 0x13, 0x14, 0x15, 0x16] + [0x00, 0x00]
+    static let message: [UInt8] = concat(
+        zeroFlags, messageProviderUid, [0x07, 0x00], databaseGuid, [0x01, 0x02, 0x03, 0x04, 0x05, 0x06], [0x00, 0x00],
+        databaseGuid, [0x11, 0x12, 0x13, 0x14, 0x15, 0x16], [0x00, 0x00]
+    )
 
-    static let wrappedOneOff: [UInt8] = zeroFlags + wrappedProviderUid + [0x00] + oneOffAnsi
+    static let wrappedOneOff: [UInt8] = concat(zeroFlags, wrappedProviderUid, [0x00], oneOffAnsi)
 
-    static let contactAddress: [UInt8] = zeroFlags + contactAddressProviderUid + le32(3) + le32(4)
-        + le32(0) + le32(UInt32(addressBook.count)) + addressBook
+    static let contactAddress: [UInt8] = concat(
+        zeroFlags, contactAddressProviderUid, le32(3), le32(4), le32(0), le32(UInt32(addressBook.count)), addressBook
+    )
 
-    static let general: [UInt8] = zeroFlags + databaseGuid + [0xDE, 0xAD, 0xBE, 0xEF]
+    static let general: [UInt8] = concat(zeroFlags, databaseGuid, [0xDE, 0xAD, 0xBE, 0xEF])
 
     static let all: [(name: String, bytes: [UInt8])] = [
         ("mspstUnicode", mspstUnicode),

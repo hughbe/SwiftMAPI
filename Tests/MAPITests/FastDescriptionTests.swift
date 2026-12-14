@@ -21,7 +21,10 @@ final class FastDescriptionTests: XCTestCase {
     }
 
     private var examples: [(name: String, bytes: [UInt8])] {
-        let newsgroup = EntryIDFixtures.zeroFlags + EntryIDFixtures.storeProviderUid + [0x0C, 0x00] + Array("comp.lang.swift".utf8) + [0x00]
+        let newsgroup: [UInt8] = EntryIDFixtures.concat(
+            EntryIDFixtures.zeroFlags, EntryIDFixtures.storeProviderUid, [0x0C, 0x00], Array("comp.lang.swift".utf8),
+            [0x00]
+        )
         return EntryIDFixtures.all + [("newsgroup", newsgroup)]
     }
 

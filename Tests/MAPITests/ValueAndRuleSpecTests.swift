@@ -78,7 +78,9 @@ final class ValueAndRuleSpecTests: XCTestCase {
 
     /// An ActionBlock: ActionLength (COUNT) covers ActionType, ActionFlavor, ActionFlags and ActionData.
     private static func block(standard: Bool, type: UInt8, flavor: UInt32 = 0, flags: UInt32 = 0, data: [UInt8], padding: Int = 0) -> [UInt8] {
-        let body = [type] + le32(flavor) + le32(flags) + data + [UInt8](repeating: 0xEE, count: padding)
+        let body: [UInt8] = EntryIDFixtures.concat(
+            [type], le32(flavor), le32(flags), data, [UInt8](repeating: 0xEE, count: padding)
+        )
         return count(body.count, standard: standard) + body
     }
 
@@ -140,7 +142,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
 
     func testPropertyNameIdentifiedByName() throws {
         let nameBytes = Self.unicode("Keywords")
-        var dataStream = DataStream([0x01] + Self.guidBytesLE + [UInt8(nameBytes.count)] + nameBytes)
+        var dataStream = DataStream(EntryIDFixtures.concat([0x01], Self.guidBytesLE, [UInt8(nameBytes.count)], nameBytes))
         let name = try PropertyName(dataStream: &dataStream)
         XCTAssertEqual(.identifiedByNameField, name.kind)
         XCTAssertEqual(Self.guidBytesLE, name.guid.flatUID)
@@ -229,7 +231,9 @@ final class ValueAndRuleSpecTests: XCTestCase {
         // Outside the range OLE Automation allows, so the case is kept but its date is nil.
         guard case .floatingTime(nil) = try typedValue(Self.le64(Double.infinity.bitPattern), .floatingTime) else { return XCTFail("expected floatingTime") }
 
-        let serverId: [UInt8] = [0x01] + Self.le64(0x0000_0000_1234_0001) + Self.le64(0x0000_0000_5678_0001) + Self.le32(0)
+        let serverId: [UInt8] = EntryIDFixtures.concat(
+            [0x01], Self.le64(0x0000_0000_1234_0001), Self.le64(0x0000_0000_5678_0001), Self.le32(0)
+        )
         guard case .serverId = try typedValue(Self.le16(21) + serverId, .serverId) else { return XCTFail("expected serverId") }
         guard case .clientServerId(Data([0x00, 0xAB, 0xCD])) = try typedValue(Self.le16(3) + [0x00, 0xAB, 0xCD], .serverId) else { return XCTFail("expected clientServerId") }
 
@@ -272,14 +276,18 @@ final class ValueAndRuleSpecTests: XCTestCase {
             XCTAssertEqual([], try value(Self.le32(0), .multipleInteger32, standard: standard) as? [UInt32])
 
             // Each PtypBinary inside a PtypMultipleBinary has its own COUNT byte count.
-            let binaries = Self.le32(2) + Self.count(2, standard: standard) + [0x01, 0x02] + Self.count(0, standard: standard)
+            let binaries: [UInt8] = EntryIDFixtures.concat(
+                Self.le32(2), Self.count(2, standard: standard), [0x01, 0x02], Self.count(0, standard: standard)
+            )
             XCTAssertEqual([Data([0x01, 0x02]), Data()], try value(binaries, .multipleBinary, standard: standard) as? [Data])
         }
     }
 
     /// PtypServerId: a COUNT field followed by a structure as specified in [MS-OXCDATA] 2.11.1.4.
     func testServerIdValue() throws {
-        let serverId: [UInt8] = [0x01] + Self.le64(0x0000_0000_1234_0001) + Self.le64(0x0000_0000_5678_0001) + Self.le32(0)
+        let serverId: [UInt8] = EntryIDFixtures.concat(
+            [0x01], Self.le64(0x0000_0000_1234_0001), Self.le64(0x0000_0000_5678_0001), Self.le32(0)
+        )
         for standard in [true, false] {
             let result = try XCTUnwrap(try value(Self.count(21, standard: standard) + serverId, .serverId, standard: standard) as? ServerId)
             XCTAssertEqual(0x01, result.ours)
@@ -447,7 +455,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
     func testAndOrCountWidths() throws {
         let exist: [UInt8] = [0x08] + Self.tag(0x0003, 0x0E07)
         for standard in [true, false] {
-            let and = try restriction([0x00] + Self.count(2, standard: standard) + exist + exist, standard: standard)
+            let and = try restriction(EntryIDFixtures.concat([0x00], Self.count(2, standard: standard), exist, exist), standard: standard)
             XCTAssertEqual(.and, and.restrictType)
             let andPacket = try XCTUnwrap(and.packet.payload as? Restriction.AndRestriction)
             XCTAssertEqual(2, andPacket.restrictCount)
@@ -475,8 +483,10 @@ final class ValueAndRuleSpecTests: XCTestCase {
 
     func testContentRestriction() throws {
         for standard in [true, false] {
-            let bytes: [UInt8] = [0x03] + Self.le16(0x0002) + Self.le16(0x0005) + Self.tag(0x0102, 0x0FFF)
-                + Self.tag(0x0102, 0x0FFF) + Self.count(2, standard: standard) + [0x12, 0x34]
+            let bytes: [UInt8] = EntryIDFixtures.concat(
+                [0x03], Self.le16(0x0002), Self.le16(0x0005), Self.tag(0x0102, 0x0FFF), Self.tag(0x0102, 0x0FFF),
+                Self.count(2, standard: standard), [0x12, 0x34]
+            )
             let result = try restriction(bytes, standard: standard)
             let content = try XCTUnwrap(result.packet.payload as? Restriction.ContentRestriction)
             XCTAssertEqual(.prefix, content.fuzzyLevelLow)
@@ -487,13 +497,15 @@ final class ValueAndRuleSpecTests: XCTestCase {
             XCTAssertEqual(Data([0x12, 0x34]), content.taggedValue.propertyValue.propertyValue?.payload as? Data)
         }
 
-        var badFuzzyLevel = DataStream([0x03] + Self.le16(0x0003) + Self.le16(0) + Self.tag(0x001F, 0x0037) + Self.tag(0x001F, 0x0037) + Self.unicode("x"))
+        var badFuzzyLevel = DataStream(EntryIDFixtures.concat([0x03], Self.le16(0x0003), Self.le16(0), Self.tag(0x001F, 0x0037), Self.tag(0x001F, 0x0037), Self.unicode("x")))
         XCTAssertThrowsError(try Restriction(dataStream: &badFuzzyLevel, standard: true))
     }
 
     func testPropertyRestriction() throws {
         for standard in [true, false] {
-            let bytes: [UInt8] = [0x04, 0x05] + Self.tag(0x0003, 0x0036) + Self.tag(0x0003, 0x0036) + Self.le32(2)
+            let bytes: [UInt8] = EntryIDFixtures.concat(
+                [0x04, 0x05], Self.tag(0x0003, 0x0036), Self.tag(0x0003, 0x0036), Self.le32(2)
+            )
             let result = try restriction(bytes, standard: standard)
             XCTAssertEqual(.property, result.restrictType)
             let property = try XCTUnwrap(result.packet.payload as? Restriction.PropertyRestriction)
@@ -504,7 +516,9 @@ final class ValueAndRuleSpecTests: XCTestCase {
             XCTAssertEqual(2, property.taggedValue.propertyValue.propertyValue?.payload as? Int32)
 
             // A multivalue comparand: its value count is 32 bits wide whatever the context.
-            let multi: [UInt8] = [0x04, 0x64] + Self.tag(0x101F, 0x8001) + Self.tag(0x101F, 0x8001) + Self.le32(1) + Self.unicode("a")
+            let multi: [UInt8] = EntryIDFixtures.concat(
+                [0x04, 0x64], Self.tag(0x101F, 0x8001), Self.tag(0x101F, 0x8001), Self.le32(1), Self.unicode("a")
+            )
             let multiResult = try XCTUnwrap(try restriction(multi, standard: standard).packet.payload as? Restriction.PropertyRestriction)
             XCTAssertEqual(.memberOfDistributionList, multiResult.relOp)
             XCTAssertEqual(["a"], multiResult.taggedValue.propertyValue.propertyValue?.payload as? [String])
@@ -562,10 +576,10 @@ final class ValueAndRuleSpecTests: XCTestCase {
 
     func testCommentRestriction() throws {
         for standard in [true, false] {
-            let bytes: [UInt8] = [0x0A, 0x02]
-                + Self.tag(0x001F, 0x3001) + Self.unicode("note")
-                + Self.tag(0x0102, 0x0FFF) + Self.count(1, standard: standard) + [0x7F]
-                + [0x01, 0x08] + Self.tag(0x0003, 0x0E07)
+            let bytes: [UInt8] = EntryIDFixtures.concat(
+                [0x0A, 0x02], Self.tag(0x001F, 0x3001), Self.unicode("note"), Self.tag(0x0102, 0x0FFF),
+                Self.count(1, standard: standard), [0x7F], [0x01, 0x08], Self.tag(0x0003, 0x0E07)
+            )
             let comment = try XCTUnwrap(try restriction(bytes, standard: standard).packet.payload as? Restriction.CommentRestriction)
             XCTAssertEqual(2, comment.taggedValuesCount)
             XCTAssertEqual("note", comment.taggedValues[0].propertyValue.propertyValue?.payload as? String)
@@ -579,12 +593,12 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(0x00, absent.restrictionPresent)
         XCTAssertNil(absent.restriction)
 
-        var multivalued = DataStream([0x0A, 0x01] + Self.tag(0x1003, 0x8000) + Self.le32(0) + [0x00])
+        var multivalued = DataStream(EntryIDFixtures.concat([0x0A, 0x01], Self.tag(0x1003, 0x8000), Self.le32(0), [0x00]))
         XCTAssertThrowsError(try Restriction(dataStream: &multivalued, standard: true))
     }
 
     func testCountRestriction() throws {
-        let result = try restriction([0x0B] + Self.le32(25) + [0x08] + Self.tag(0x0003, 0x0E07), standard: true)
+        let result = try restriction(EntryIDFixtures.concat([0x0B], Self.le32(25), [0x08], Self.tag(0x0003, 0x0E07)), standard: true)
         XCTAssertEqual(.count, result.restrictType)
         let count = try XCTUnwrap(result.packet.payload as? Restriction.CountRestriction)
         XCTAssertEqual(25, count.count)
@@ -593,17 +607,9 @@ final class ValueAndRuleSpecTests: XCTestCase {
 
     // MARK: - [MS-OXORULE] 2.2.5 RuleAction and ActionBlock
 
-    private static let folderEntryID: [UInt8] = [0x00, 0x00, 0x00, 0x00]
-        + [0x1A, 0x44, 0x73, 0x90, 0xAA, 0x66, 0x11, 0xCD, 0x9B, 0xC8, 0x00, 0xAA, 0x00, 0x2F, 0xC4, 0x5A] + [0x01, 0x00]
-        + [0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10]
-        + [0x01, 0x02, 0x03, 0x04, 0x05, 0x06] + [0x00, 0x00]
+    private static let folderEntryID: [UInt8] = EntryIDFixtures.concat([0x00, 0x00, 0x00, 0x00], [0x1A, 0x44, 0x73, 0x90, 0xAA, 0x66, 0x11, 0xCD, 0x9B, 0xC8, 0x00, 0xAA, 0x00, 0x2F, 0xC4, 0x5A], [0x01, 0x00], [0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10], [0x01, 0x02, 0x03, 0x04, 0x05, 0x06], [0x00, 0x00])
 
-    private static let messageEntryID: [UInt8] = [0x00, 0x00, 0x00, 0x00]
-        + [0x1A, 0x44, 0x73, 0x90, 0xAA, 0x66, 0x11, 0xCD, 0x9B, 0xC8, 0x00, 0xAA, 0x00, 0x2F, 0xC4, 0x5A] + [0x07, 0x00]
-        + [0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10]
-        + [0x01, 0x02, 0x03, 0x04, 0x05, 0x06] + [0x00, 0x00]
-        + [0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10]
-        + [0x11, 0x12, 0x13, 0x14, 0x15, 0x16] + [0x00, 0x00]
+    private static let messageEntryID: [UInt8] = EntryIDFixtures.concat([0x00, 0x00, 0x00, 0x00], [0x1A, 0x44, 0x73, 0x90, 0xAA, 0x66, 0x11, 0xCD, 0x9B, 0xC8, 0x00, 0xAA, 0x00, 0x2F, 0xC4, 0x5A], [0x07, 0x00], [0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10], [0x01, 0x02, 0x03, 0x04, 0x05, 0x06], [0x00, 0x00], [0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10], [0x11, 0x12, 0x13, 0x14, 0x15, 0x16], [0x00, 0x00])
 
     func testRuleActionCountWidth() throws {
         let standard = try ruleAction(Self.le16(1) + Self.block(standard: true, type: 0x0A, data: []), standard: true)
@@ -621,7 +627,9 @@ final class ValueAndRuleSpecTests: XCTestCase {
     }
 
     func testMoveCopyExtended() throws {
-        let data = Self.le32(4) + [0x01, 0x02, 0x03, 0x04] + Self.le32(46) + Self.folderEntryID
+        let data: [UInt8] = EntryIDFixtures.concat(
+            Self.le32(4), [0x01, 0x02, 0x03, 0x04], Self.le32(46), Self.folderEntryID
+        )
         let action = try ruleAction(Self.le32(1) + Self.block(standard: false, type: 0x02, data: data), standard: false)
         let block = action.actionBlocks[0]
         XCTAssertEqual(UInt32(9 + data.count), block.actionLength)
@@ -639,7 +647,9 @@ final class ValueAndRuleSpecTests: XCTestCase {
 
     func testMoveCopyStandardToAnotherStore() throws {
         let storeEID: [UInt8] = EntryIDFixtures.mspstUnicode
-        let data: [UInt8] = [0x00] + Self.le16(UInt16(storeEID.count)) + storeEID + Self.le16(3) + [0x0A, 0x0B, 0x0C]
+        let data: [UInt8] = EntryIDFixtures.concat(
+            [0x00], Self.le16(UInt16(storeEID.count)), storeEID, Self.le16(3), [0x0A, 0x0B, 0x0C]
+        )
         let action = try ruleAction(Self.le16(1) + Self.block(standard: true, type: 0x01, data: data), standard: true)
         let move = try XCTUnwrap(action.actionBlocks[0].actionData?.payload as? ActionBlock.MoveCopyActionDataStandard)
         XCTAssertEqual(0x00, move.folderInThisStore)
@@ -699,17 +709,17 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(.delete, action.actionBlocks[1].actionType)
 
         // ActionData cannot run past ActionLength.
-        var overrun = DataStream(Self.le16(1) + Self.le16(9 + 2) + [0x06] + Self.le32(0) + Self.le32(0) + Self.le32(0x0D))
+        var overrun = DataStream(EntryIDFixtures.concat(Self.le16(1), Self.le16(9 + 2), [0x06], Self.le32(0), Self.le32(0), Self.le32(0x0D)))
         XCTAssertThrowsError(try RuleAction(dataStream: &overrun, standard: true))
     }
 
     /// RecipientCount is 2 bytes in standard rules and 4 bytes in extended rules; NoOfProperties is 4 bytes.
     func testForwardAndDelegateActions() throws {
         for standard in [true, false] {
-            let recipient: [UInt8] = [0x01] + Self.le32(3)
-                + Self.tag(0x0102, 0x0FFF) + Self.count(3, standard: standard) + [0x01, 0x02, 0x03]
-                + Self.tag(0x001F, 0x3001) + Self.unicode("delegate1")
-                + Self.tag(0x0003, 0x0C15) + Self.le32(1)
+            let recipient: [UInt8] = EntryIDFixtures.concat(
+                [0x01], Self.le32(3), Self.tag(0x0102, 0x0FFF), Self.count(3, standard: standard), [0x01, 0x02, 0x03],
+                Self.tag(0x001F, 0x3001), Self.unicode("delegate1"), Self.tag(0x0003, 0x0C15), Self.le32(1)
+            )
             let data = Self.count(2, standard: standard) + recipient + recipient
             let bytes = Self.count(2, standard: standard)
                 + Self.block(standard: standard, type: 0x07, flavor: 0x00000003, data: data)
@@ -767,7 +777,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
     }
 
     func testServerEid() throws {
-        var dataStream = DataStream([0x01] + Self.le64(0x0000_0000_0042_0001) + Self.le64(0) + Self.le32(0))
+        var dataStream = DataStream(EntryIDFixtures.concat([0x01], Self.le64(0x0000_0000_0042_0001), Self.le64(0), Self.le32(0)))
         let eid = try ServerEid(dataStream: &dataStream)
         XCTAssertEqual(0x01, eid.ours)
         XCTAssertEqual(0x0000_0000_0042_0001, eid.folderId.rawValue)
@@ -775,7 +785,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(0, eid.instance)
         XCTAssertEqual(0, dataStream.remainingCount)
 
-        var messageId = DataStream([0x01] + Self.le64(1) + Self.le64(1) + Self.le32(0))
+        var messageId = DataStream(EntryIDFixtures.concat([0x01], Self.le64(1), Self.le64(1), Self.le32(0)))
         XCTAssertThrowsError(try ServerEid(dataStream: &messageId))
     }
 
@@ -791,11 +801,10 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(0, dataStream.remainingCount)
     }
 
-    private static let namedProperties: [UInt8] = [0x00] + guidBytesLE + le32(0x8233)
-        + [0x01] + guidBytesLE + [0x0A] + unicode("Keys")
+    private static let namedProperties: [UInt8] = EntryIDFixtures.concat([0x00], guidBytesLE, le32(0x8233), [0x01], guidBytesLE, [0x0A], unicode("Keys"))
 
     func testNamedPropertyInformation() throws {
-        var dataStream = DataStream(Self.le16(2) + Self.le16(0x8001) + Self.le16(0x8002) + Self.le32(UInt32(Self.namedProperties.count)) + Self.namedProperties)
+        var dataStream = DataStream(EntryIDFixtures.concat(Self.le16(2), Self.le16(0x8001), Self.le16(0x8002), Self.le32(UInt32(Self.namedProperties.count)), Self.namedProperties))
         let info = try NamedPropertyInformation(dataStream: &dataStream)
         XCTAssertEqual(2, info.noOfNamedProps)
         XCTAssertEqual([0x8001, 0x8002], info.propIds)
@@ -808,18 +817,24 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(0, dataStream.remainingCount)
 
         // The names cannot run past NamedPropertiesSize.
-        var short = DataStream(Self.le16(2) + Self.le16(0x8001) + Self.le16(0x8002) + Self.le32(UInt32(Self.namedProperties.count - 1)) + Self.namedProperties)
+        var short = DataStream(EntryIDFixtures.concat(Self.le16(2), Self.le16(0x8001), Self.le16(0x8002), Self.le32(UInt32(Self.namedProperties.count - 1)), Self.namedProperties))
         XCTAssertThrowsError(try NamedPropertyInformation(dataStream: &short))
     }
 
     func testExtendedRuleMessageActions() throws {
         // NamedPropertiesSize says 2 bytes more than the names use: RuleVersion starts after them.
-        let info = Self.le16(2) + Self.le16(0x8001) + Self.le16(0x8002) + Self.le32(UInt32(Self.namedProperties.count + 2)) + Self.namedProperties + [0x00, 0x00]
-        let move = Self.le32(4) + [0x01, 0x02, 0x03, 0x04] + Self.le32(46) + Self.folderEntryID
+        let info: [UInt8] = EntryIDFixtures.concat(
+            Self.le16(2), Self.le16(0x8001), Self.le16(0x8002), Self.le32(UInt32(Self.namedProperties.count + 2)),
+            Self.namedProperties, [0x00, 0x00]
+        )
+        let move: [UInt8] = EntryIDFixtures.concat(
+            Self.le32(4), [0x01, 0x02, 0x03, 0x04], Self.le32(46), Self.folderEntryID
+        )
         let tagged = Self.tag(0x0003, 0x8001) + Self.le32(0x00FF00FF)
-        let bytes = info + Self.le32(1) + Self.le32(2)
-            + Self.block(standard: false, type: 0x01, data: move)
-            + Self.block(standard: false, type: 0x09, data: tagged)
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            info, Self.le32(1), Self.le32(2), Self.block(standard: false, type: 0x01, data: move),
+            Self.block(standard: false, type: 0x09, data: tagged)
+        )
 
         var dataStream = DataStream(bytes)
         let actions = try ExtendedRuleMessageActions(dataStream: &dataStream)
@@ -842,10 +857,17 @@ final class ValueAndRuleSpecTests: XCTestCase {
     }
 
     func testExtendedRuleMessageCondition() throws {
-        let info = Self.le16(1) + Self.le16(0x8001) + Self.le32(21) + [0x00] + Self.guidBytesLE + Self.le32(0x85A3)
-        let content: [UInt8] = [0x03] + Self.le16(0x0001) + Self.le16(0x0001) + Self.tag(0x101F, 0x8001) + Self.tag(0x001F, 0x8001) + Self.unicode("spam")
-        let binary: [UInt8] = [0x04, 0x04] + Self.tag(0x0102, 0x0C1D) + Self.tag(0x0102, 0x0C1D) + Self.le32(2) + [0xAB, 0xCD]
-        let bytes = info + [0x00] + Self.le32(2) + content + binary
+        let info: [UInt8] = EntryIDFixtures.concat(
+            Self.le16(1), Self.le16(0x8001), Self.le32(21), [0x00], Self.guidBytesLE, Self.le32(0x85A3)
+        )
+        let content: [UInt8] = EntryIDFixtures.concat(
+            [0x03], Self.le16(0x0001), Self.le16(0x0001), Self.tag(0x101F, 0x8001), Self.tag(0x001F, 0x8001),
+            Self.unicode("spam")
+        )
+        let binary: [UInt8] = EntryIDFixtures.concat(
+            [0x04, 0x04], Self.tag(0x0102, 0x0C1D), Self.tag(0x0102, 0x0C1D), Self.le32(2), [0xAB, 0xCD]
+        )
+        let bytes: [UInt8] = EntryIDFixtures.concat(info, [0x00], Self.le32(2), content, binary)
 
         var dataStream = DataStream(bytes)
         let condition = try ExtendedRuleMessageCondition(dataStream: &dataStream)
@@ -1006,22 +1028,25 @@ final class ValueAndRuleSpecTests: XCTestCase {
         let address = Self.le32(UInt32(values.count)) + Self.le32(0xDEADBEEF) + values.flatMap { $0 }
 
         let exist = Self.le32(0x08) + Self.tag(0x0003, 0x0E07)
-        let comment = Self.le32(0x0A) + Self.le32(1) + exist + searchValue(0x0003, 0x6000, Self.le32(42))
-        let count = Self.le32(0x0B) + Self.le32(0x05) + Self.le32(0x04) + Self.tag(0x0003, 0x1000) + Self.tag(0x0003, 0x1001)
-        let property = Self.le32(0x04) + Self.le32(0x02) + Self.tag(0x0003, 0x0E08) + searchValue(0x0003, 0x0E08, Self.le32(7))
-        let restriction = Self.le32(0x00) + Self.le32(3) + comment + count + Self.le32(0x01) + Self.le32(1) + Self.le32(0x02) + property
+        let comment: [UInt8] = EntryIDFixtures.concat(
+            Self.le32(0x0A), Self.le32(1), exist, searchValue(0x0003, 0x6000, Self.le32(42))
+        )
+        let count: [UInt8] = EntryIDFixtures.concat(
+            Self.le32(0x0B), Self.le32(0x05), Self.le32(0x04), Self.tag(0x0003, 0x1000), Self.tag(0x0003, 0x1001)
+        )
+        let property: [UInt8] = EntryIDFixtures.concat(
+            Self.le32(0x04), Self.le32(0x02), Self.tag(0x0003, 0x0E08), searchValue(0x0003, 0x0E08, Self.le32(7))
+        )
+        let restriction: [UInt8] = EntryIDFixtures.concat(
+            Self.le32(0x00), Self.le32(3), comment, count, Self.le32(0x01), Self.le32(1), Self.le32(0x02), property
+        )
 
-        let bytes: [UInt8] = Self.hex("04100000") + Self.le32(flags) + Self.le32(0x0001002A)
-            + [0x03] + Array(Self.unicode("abc").dropLast(2))
-            + Self.le32(3) + [0xAA, 0xBB, 0xCC]
-            + Self.le32(0)
-            + [0xFF] + Self.le16(300) + Array(Self.unicode(folderList1).dropLast(2))
-            + Self.le32(0)
-            + Self.le32(1) + address
-            + Self.le32(0)
-            + restriction
-            + Self.le32(3) + Self.le32(0) + [0x01, 0x02, 0x03]
-            + Self.le32(2) + [0x09, 0x08]
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            Self.hex("04100000"), Self.le32(flags), Self.le32(0x0001002A), [0x03],
+            Array(Self.unicode("abc").dropLast(2)), Self.le32(3), [0xAA, 0xBB, 0xCC], Self.le32(0), [0xFF],
+            Self.le16(300), Array(Self.unicode(folderList1).dropLast(2)), Self.le32(0), Self.le32(1), address,
+            Self.le32(0), restriction, Self.le32(3), Self.le32(0), [0x01, 0x02, 0x03], Self.le32(2), [0x09, 0x08]
+        )
 
         var dataStream = DataStream(bytes)
         let definition = try SearchFolderDefinition(dataStream: &dataStream)
@@ -1088,18 +1113,21 @@ final class ValueAndRuleSpecTests: XCTestCase {
     }
 
     func testSearchFolderDefinitionRejectsBadLengths() {
-        let header = Self.hex("04100000") + Self.le32(0x10) + Self.le32(0) + [0x00] + Self.le32(0) + Self.le32(0) + [0x00] + Self.le32(0) + Self.le32(0)
+        let header: [UInt8] = EntryIDFixtures.concat(
+            Self.hex("04100000"), Self.le32(0x10), Self.le32(0), [0x00], Self.le32(0), Self.le32(0), [0x00],
+            Self.le32(0), Self.le32(0)
+        )
 
         // An AdvancedSearch length beyond the buffer (and beyond Int.max) throws rather than trapping.
         var huge = DataStream(header + Self.le32(0xFFFFFFFF) + Self.le32(0xFFFFFFFF))
         XCTAssertThrowsError(try SearchFolderDefinition(dataStream: &huge))
 
         // A skip block count is a byte count: 4 bytes of data, not 4 values.
-        var skip = DataStream(Self.hex("04100000") + Self.le32(0) + Self.le32(0) + [0x00] + Self.le32(4) + [0x01, 0x02, 0x03])
+        var skip = DataStream(EntryIDFixtures.concat(Self.hex("04100000"), Self.le32(0), Self.le32(0), [0x00], Self.le32(4), [0x01, 0x02, 0x03]))
         XCTAssertThrowsError(try SearchFolderDefinition(dataStream: &skip))
 
         // TextSearchLength must be zero without the G flag.
-        var text = DataStream(Self.hex("04100000") + Self.le32(0) + Self.le32(0) + [0x01, 0x41, 0x00])
+        var text = DataStream(EntryIDFixtures.concat(Self.hex("04100000"), Self.le32(0), Self.le32(0), [0x01, 0x41, 0x00]))
         XCTAssertThrowsError(try SearchFolderDefinition(dataStream: &text))
     }
 }

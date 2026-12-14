@@ -15,15 +15,34 @@ import MAPI
 
 ### Message bodies
 
-Any `MessageStorage`, such as a message from MsgReader, can read its body as text:
+Any `MessageStorage`, such as a message from MsgReader or PstReader, can read its body. A message can store it as plain text, HTML and compressed RTF, and `bestBody` picks the one most like the original message, by [MS-OXBBODY]'s Best Body Algorithm:
+
+```swift
+switch message.bestBody {
+case .html(let html)?:
+    print(html)
+case .text(let text)?:
+    print(text)
+case .rtf(let rtf)?:
+    print(rtf.count, "bytes of RTF")
+case nil:
+    print("No body")
+}
+```
+
+Outlook usually stores an HTML message's body only as compressed RTF that encapsulates the HTML ([MS-OXRTFEX]), and sometimes a plain text message's too. `bestBody` gives the HTML or text that such RTF was made from, so `.rtf` is only RTF that was written as RTF. Each format can also be read on its own:
 
 ```swift
 message.htmlBody          // PidTagBodyHtml, or else the HTML its RTF body encapsulates
+message.textBody          // PidTagBody, or else the plain text its RTF body was made from
 message.rtfBody           // PidTagRtfCompressed, decompressed
-message.rtfEncapsulation  // .html or .text if the RTF encapsulates either ([MS-OXRTFEX])
+message.rtfEncapsulation  // .html or .text if the RTF was made from either
+message.bestBodyFormat    // .plainText, .rtf or .html: the format MS-OXBBODY picks, before reading it
 ```
 
-Outlook usually stores an HTML message's body only as compressed RTF that encapsulates the HTML, so `bodyHtml`, the stored property, is nil for most HTML messages while `htmlBody` has the HTML. Decompression and extraction come from [CompressedRtf](https://github.com/hughbe/CompressedRtf).
+`bodyHtml` and `body` are the stored properties alone, so `bodyHtml` is nil for most HTML messages while `htmlBody` has the HTML. Decompression and extraction come from [CompressedRtf](https://github.com/hughbe/CompressedRtf).
+
+MS-OXBBODY is written for a server, which can give a body format the message doesn't store, so here a body is found if the message stores it, with two exceptions. Both are for HTML messages as Outlook 2003 and later store them in PST files, with PidTagRtfInSync FALSE, which the table would otherwise make plain text: HTML is found if the RTF body encapsulates it, as a server would give it as PidTagHtml; and a message with plain text and HTML but no RTF is HTML. `bestBody` is nil for an "IPM.Note.SMIME" message, whose content is encrypted in an attachment (MS-OXBBODY 2.1.3.3). If the best body can't be read, such as damaged RTF, it's the first of the others that can be: HTML, then plain text, then RTF.
 
 `MAPITestSupport` is a separate library for tests. It generates XCTest assertions from parsed values; don't link it into apps.
 

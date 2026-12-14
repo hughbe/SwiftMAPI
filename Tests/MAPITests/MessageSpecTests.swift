@@ -42,10 +42,7 @@ final class MessageSpecTests: XCTestCase {
 
     /// A One-Off EntryID ([MS-OXCDATA] 2.2.5.1) with ANSI strings.
     private func oneOffEntryID(_ displayName: String, _ addressType: String, _ emailAddress: String) -> [UInt8] {
-        return [0, 0, 0, 0]
-            + hexBytes("81 2B 1F A4 BE A3 10 19 9D 6E 00 DD 01 0F 54 02")
-            + [0, 0, 0, 0]
-            + ansiZ(displayName) + ansiZ(addressType) + ansiZ(emailAddress)
+        return EntryIDFixtures.concat([0, 0, 0, 0], hexBytes("81 2B 1F A4 BE A3 10 19 9D 6E 00 DD 01 0F 54 02"), [0, 0, 0, 0], ansiZ(displayName), ansiZ(addressType), ansiZ(emailAddress))
     }
 
     private func assertOneOff(_ entryID: EntryID?, _ displayName: String, _ addressType: String, _ emailAddress: String,
@@ -201,7 +198,7 @@ final class MessageSpecTests: XCTestCase {
     /// A ReportTag with no entry IDs or search key, built from the [MS-OXOMSG] 2.2.2.22 field table.
     private func reportTagBytes(cookie: [UInt8] = Array("PCDFEB09".utf8) + [0], ansiText: [UInt8]) -> [UInt8] {
         // Version, then the sizes of StoreEntryId, FolderEntryId, MessageEntryId, SearchFolderEntryId and MessageSearchKey.
-        return cookie + le32(0x0001_0001) + [UInt8](repeating: 0, count: 20) + le32(UInt32(ansiText.count)) + ansiText
+        return EntryIDFixtures.concat(cookie, le32(0x0001_0001), [UInt8](repeating: 0, count: 20), le32(UInt32(ansiText.count)), ansiText)
     }
 
     /// Cookie is a nine-byte null-terminated string whose value is "PCDFEB09".
@@ -305,9 +302,9 @@ final class MessageSpecTests: XCTestCase {
     /// A single option with fUseUSHeaders set, automatic send and a four-byte ID.
     func testVerbStreamHandBuilt() throws {
         var bytes: [UInt8] = [0x02, 0x01] + le32(1)
-        bytes += le32(4) + [2] + Array("Ok".utf8) + [8] + Array("IPM.Note".utf8) + [0] + [2] + Array("Ok".utf8)
-        bytes += le32(0) + [0] + le32(1) + le32(1) + le32(1) + le32(2) + le32(0x0001_0203) + le32(0xFFFF_FFFF)
-        bytes += [0x04, 0x01] + [2] + [0x4F, 0x00, 0x6B, 0x00] + [2] + [0x4F, 0x00, 0x6B, 0x00]
+        bytes += EntryIDFixtures.concat(le32(4), [2], Array("Ok".utf8), [8], Array("IPM.Note".utf8), [0], [2], Array("Ok".utf8))
+        bytes += EntryIDFixtures.concat(le32(0), [0], le32(1), le32(1), le32(1), le32(2), le32(0x0001_0203), le32(0xFFFF_FFFF))
+        bytes += EntryIDFixtures.concat([0x04, 0x01], [2], [0x4F, 0x00, 0x6B, 0x00], [2], [0x4F, 0x00, 0x6B, 0x00])
         var dataStream = DataStream(bytes)
         let stream = try VerbStream(dataStream: &dataStream)
         XCTAssertEqual(1, stream.count)
@@ -479,13 +476,17 @@ final class MessageSpecTests: XCTestCase {
 
     func testBusinessCardDisplayDefinitionExtraInfoStaysInsideItsSize() throws {
         // ExtraInfoSize covers "Wo" but not the terminator; the bytes after it must not be read as part of the label.
-        var bytes: [UInt8] = [0x03, 0x00, 0x04, 0x00, 0x10, 0x04, 0x00, 0x00] + le32(0) + [0] + le32(0)
+        var bytes: [UInt8] = EntryIDFixtures.concat(
+            [0x03, 0x00, 0x04, 0x00, 0x10, 0x04, 0x00, 0x00], le32(0), [0], le32(0)
+        )
         bytes += [0x57, 0x00, 0x6F, 0x00] + [0x00, 0x00]
         var dataStream = DataStream(bytes)
         XCTAssertThrowsError(try BusinessCardDisplayDefinition(dataStream: &dataStream))
 
         // ExtraInfo is followed by other data, which is left unread.
-        var trailing: [UInt8] = [0x03, 0x00, 0x04, 0x00, 0x10, 0x04, 0x00, 0x00] + le32(0) + [0] + le32(0)
+        var trailing: [UInt8] = EntryIDFixtures.concat(
+            [0x03, 0x00, 0x04, 0x00, 0x10, 0x04, 0x00, 0x00], le32(0), [0], le32(0)
+        )
         trailing += [0x41, 0x00, 0x00, 0x00] + [0xEE, 0xEE]
         var trailingStream = DataStream(trailing)
         let card = try BusinessCardDisplayDefinition(dataStream: &trailingStream)
@@ -510,13 +511,13 @@ final class MessageSpecTests: XCTestCase {
     func testDistributionListStream() throws {
         // A Wrapped EntryID (type 0: one-off) with a separate one-off, then a bare one-off without one.
         let first = oneOffEntryID("Bob", "SMTP", "bob@example.com")
-        let wrapped = [0, 0, 0, 0] + hexBytes("C0 91 AD D3 51 9D CF 11 A4 A9 00 AA 00 47 FA A4") + [0x00] + first
+        let wrapped = EntryIDFixtures.concat([0, 0, 0, 0], hexBytes("C0 91 AD D3 51 9D CF 11 A4 A9 00 AA 00 47 FA A4"), [0x00], first)
         let second = oneOffEntryID("Ann", "SMTP", "ann@example.com")
 
-        var bytes: [UInt8] = [0x01, 0x00, 0x00, 0x00] + le32(30_000) + le32(0x8000_0001) + le32(2)
+        var bytes: [UInt8] = EntryIDFixtures.concat([0x01, 0x00, 0x00, 0x00], le32(30_000), le32(0x8000_0001), le32(2))
         bytes += le32(UInt32(wrapped.count + second.count)) + le32(UInt32(first.count)) + le32(0)
-        bytes += le32(UInt32(wrapped.count)) + wrapped + le32(UInt32(first.count)) + first + le32(0)
-        bytes += le32(UInt32(second.count)) + second + le32(0) + le32(0)
+        bytes += EntryIDFixtures.concat(le32(UInt32(wrapped.count)), wrapped, le32(UInt32(first.count)), first, le32(0))
+        bytes += EntryIDFixtures.concat(le32(UInt32(second.count)), second, le32(0), le32(0))
         bytes += le32(0) + le32(0)
         var dataStream = DataStream(bytes)
         let list = try DistributionListStream(dataStream: &dataStream)
@@ -563,8 +564,7 @@ final class MessageSpecTests: XCTestCase {
 
     func testDistributionListStreamRejectsBadFields() {
         let header: (UInt16, UInt32, UInt32) -> [UInt8] = { version, extra, terminator in
-            [UInt8(version & 0xFF), UInt8(version >> 8), 0, 0] + self.le32(0) + self.le32(0) + self.le32(0)
-                + self.le32(0) + self.le32(0) + self.le32(extra) + self.le32(terminator) + self.le32(0)
+            EntryIDFixtures.concat([UInt8(version & 0xFF), UInt8(version >> 8), 0, 0], self.le32(0), self.le32(0), self.le32(0), self.le32(0), self.le32(0), self.le32(extra), self.le32(terminator), self.le32(0))
         }
         var good = DataStream(header(1, 0, 0))
         XCTAssertNoThrow(try DistributionListStream(dataStream: &good))
@@ -577,7 +577,7 @@ final class MessageSpecTests: XCTestCase {
 
         // ExtraMemberInfoSize MUST be 0.
         let entry = oneOffEntryID("Bob", "SMTP", "bob@example.com")
-        var member = DataStream(le32(UInt32(entry.count)) + entry + le32(0) + le32(1) + [0])
+        var member = DataStream(EntryIDFixtures.concat(le32(UInt32(entry.count)), entry, le32(0), le32(1), [0]))
         XCTAssertThrowsError(try DistListMemberInfo(dataStream: &member))
     }
 
@@ -647,8 +647,8 @@ final class MessageSpecTests: XCTestCase {
     func testTRowSetOffsetsAreRelativeToTheRowSet() throws {
         var bytes: [UInt8] = [0xEE, 0xEE, 0xEE]
         bytes += le32(1) + le32(1)
-        bytes += le32(1) + le32(2) + le32(3) + le32(4) + le32(0x0B) + le32(0x7F)
-        bytes += le32(0x8009_101E) + le32(0) + le32(44) + ansiZ("*")
+        bytes += EntryIDFixtures.concat(le32(1), le32(2), le32(3), le32(4), le32(0x0B), le32(0x7F))
+        bytes += EntryIDFixtures.concat(le32(0x8009_101E), le32(0), le32(44), ansiZ("*"))
         var dataStream = DataStream(bytes)
         dataStream.position = 3
         let rowSet = try TRowSet(dataStream: &dataStream)
@@ -671,12 +671,10 @@ final class MessageSpecTests: XCTestCase {
         var type = DataStream(le32(2) + le32(0))
         XCTAssertThrowsError(try TRowSet(dataStream: &type))
         // ControlType 0x0D isn't defined.
-        var control = DataStream(le32(1) + le32(1) + le32(0) + le32(0) + le32(0) + le32(0) + le32(0x0D) + le32(0)
-            + le32(0) + le32(0) + le32(44) + ansiZ("x"))
+        var control = DataStream(EntryIDFixtures.concat(le32(1), le32(1), le32(0), le32(0), le32(0), le32(0), le32(0x0D), le32(0), le32(0), le32(0), le32(44), ansiZ("x")))
         XCTAssertThrowsError(try TRowSet(dataStream: &control))
         // ulString points past the end.
-        var offset = DataStream(le32(1) + le32(1) + le32(0) + le32(0) + le32(0) + le32(0) + le32(0) + le32(0)
-            + le32(0) + le32(0) + le32(1_000))
+        var offset = DataStream(EntryIDFixtures.concat(le32(1), le32(1), le32(0), le32(0), le32(0), le32(0), le32(0), le32(0), le32(0), le32(0), le32(1_000)))
         XCTAssertThrowsError(try TRowSet(dataStream: &offset))
     }
 
@@ -712,7 +710,9 @@ final class MessageSpecTests: XCTestCase {
         let firstPadding = [UInt8](repeating: 0, count: 3)
 
         // Every EntryID padded.
-        let padded = le32(UInt32(first.count)) + first + firstPadding + le32(UInt32(second.count)) + second + firstPadding
+        let padded: [UInt8] = EntryIDFixtures.concat(
+            le32(UInt32(first.count)), first, firstPadding, le32(UInt32(second.count)), second, firstPadding
+        )
         var dataStream = DataStream(le32(2) + le32(UInt32(padded.count)) + padded)
         let entry = try ContactLinkEntry(dataStream: &dataStream)
         XCTAssertEqual(2, entry.addrBookEntryIdCount)
@@ -724,7 +724,9 @@ final class MessageSpecTests: XCTestCase {
         XCTAssertEqual(0, dataStream.remainingCount)
 
         // The last EntryID's padding left out.
-        let unpadded = le32(UInt32(first.count)) + first + firstPadding + le32(UInt32(second.count)) + second
+        let unpadded: [UInt8] = EntryIDFixtures.concat(
+            le32(UInt32(first.count)), first, firstPadding, le32(UInt32(second.count)), second
+        )
         var unpaddedStream = DataStream(le32(2) + le32(UInt32(unpadded.count)) + unpadded)
         let unpaddedEntry = try ContactLinkEntry(dataStream: &unpaddedStream)
         XCTAssertEqual(2, unpaddedEntry.addrBookEntryIdData.count)
@@ -741,7 +743,7 @@ final class MessageSpecTests: XCTestCase {
     func testContactLinkEntryRejectsWrongFieldSize() {
         let first = oneOffEntryID("Bob", "SMTP", "bob@example.com")
         let data = le32(UInt32(first.count)) + first + [0, 0, 0]
-        var tooBig = DataStream(le32(1) + le32(UInt32(data.count + 4)) + data + [0, 0, 0, 0])
+        var tooBig = DataStream(EntryIDFixtures.concat(le32(1), le32(UInt32(data.count + 4)), data, [0, 0, 0, 0]))
         XCTAssertThrowsError(try ContactLinkEntry(dataStream: &tooBig))
         var tooSmall = DataStream(le32(1) + le32(UInt32(data.count - 8)) + data)
         XCTAssertThrowsError(try ContactLinkEntry(dataStream: &tooSmall))
@@ -810,10 +812,10 @@ final class MessageSpecTests: XCTestCase {
 
     func testExtendedFolderFlags() throws {
         let searchFolderId = hexBytes("00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF")
-        let bytes: [UInt8] = [0x01, 0x04, 0x00, 0x00, 0x00, 0x00]
-            + [0x02, 0x10] + searchFolderId
-            + [0x05, 0x04, 0x00, 0x00, 0x0C, 0x00]
-            + [0x07, 0x00]
+        let bytes: [UInt8] = EntryIDFixtures.concat(
+            [0x01, 0x04, 0x00, 0x00, 0x00, 0x00], [0x02, 0x10], searchFolderId, [0x05, 0x04, 0x00, 0x00, 0x0C, 0x00],
+            [0x07, 0x00]
+        )
         var dataStream = DataStream(bytes)
         let flags = try ExtendedFolderFlags(dataStream: &dataStream)
         XCTAssertEqual(4, flags.subProperties.count)
@@ -846,7 +848,7 @@ final class MessageSpecTests: XCTestCase {
         let guid1 = hexBytes("E0 B0 DC 75 B1 ED 1E 48 B5 CE EC 34 00 89 63 53")
         let guid2 = hexBytes("03 B0 C8 6F A6 3D 9E 4A AC 7E 44 A0 D1 78 F8 3D")
         // Residual data under 18 bytes can be ignored.
-        let bytes = [0x01, 0x00] + guid1 + [0x05, 0x80] + guid2 + [0xAA, 0xBB, 0xCC]
+        let bytes: [UInt8] = EntryIDFixtures.concat([0x01, 0x00], guid1, [0x05, 0x80], guid2, [0xAA, 0xBB, 0xCC])
         var dataStream = DataStream(bytes)
         let map = try SerializedReplidGuidMap(dataStream: &dataStream)
         XCTAssertEqual(2, map.values.count)
