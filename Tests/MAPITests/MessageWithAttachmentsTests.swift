@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import MAPI
+@testable import MAPI
 import MimeReader
 import XCTest
 
@@ -65,6 +65,13 @@ final class MessageWithAttachmentsTests: XCTestCase {
         XCTAssertNil(message.attachment(contentId: "cid:missing@example.com"))
         XCTAssertNil(message.attachment(contentId: ""))
         XCTAssertNil(message.attachment(contentId: "cid:"))
+    }
+
+    func testPercentEscapesInCidUrl() {
+        XCTAssertEqual("a b@c", ContentId.normalize("cid:a%20b@c", isURL: nil))
+        XCTAssertEqual("a%20b@c", ContentId.normalize("<a%20b@c>", isURL: false))
+        XCTAssertEqual("a%zz@c", ContentId.normalize("cid:a%zz@c", isURL: nil))
+        XCTAssertEqual("x@y", ContentId.normalize("  <x@y> ", isURL: nil))
     }
 
     func testAttachmentByUrl() {
