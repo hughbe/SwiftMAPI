@@ -22,6 +22,11 @@ public struct AddressBookEntryID: EntryID, Sendable {
     public static let providerUid = GUID(0xC840A7DC, 0x42C0, 0x1A10, 0xB4, 0xB9, 0x08, 0x00, 0x2B, 0x2F, 0xE1, 0x82)
 
     public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
         let position = dataStream.position
         
         /// Flags (4 bytes): This value MUST be set to 0x00000000. Bits in this field indicate under what circumstances a short-term EntryID is valid.

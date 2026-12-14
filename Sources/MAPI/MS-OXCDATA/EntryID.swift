@@ -18,6 +18,10 @@ public protocol EntryID: Sendable {
 }
 
 public func getEntryID(dataStream: inout DataStream, size: Int) throws -> EntryID {
+    guard size >= 0 && size <= dataStream.remainingCount else {
+        throw MAPIError.corrupted
+    }
+
     let position = dataStream.position
     /// Every EntryID starts with Flags (4 bytes) and ProviderUID (16 bytes).
     guard size >= 20 && size <= dataStream.remainingCount else {

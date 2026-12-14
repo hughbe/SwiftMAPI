@@ -15,6 +15,11 @@ public struct XID: CustomStringConvertible, Sendable {
     public var localId: [UInt8]
     
     public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
         // A 16-byte NamespaceGuid and a LocalId of 1 to 8 bytes.
         guard size >= 17 && size <= 24 else {
             throw MAPIError.corrupted

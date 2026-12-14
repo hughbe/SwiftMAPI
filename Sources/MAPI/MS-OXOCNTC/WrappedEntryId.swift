@@ -20,6 +20,11 @@ public struct WrappedEntryId: EntryID, Sendable {
     public static let providerUid = GUID(0xD3AD91C0, 0x9D51, 0x11CF, 0xA4, 0xA9, 0x00, 0xAA, 0x00, 0x47, 0xFA, 0xA4)
     
     public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
         let position = dataStream.position
         /// Flags (4 bytes) + ProviderUID (16 bytes) + Type (1 byte) + EmbeddedEntryID (variable)
         guard size >= 4 + 16 + 1 else {

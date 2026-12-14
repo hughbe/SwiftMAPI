@@ -25,6 +25,11 @@ public struct StoreEntryID: EntryID, Sendable {
     public static let publicFolderStoreObject = GUID(0x1002831C, 0x66AA, 0xCD11, 0x9B, 0xC8, 0x00, 0xAA, 0x00, 0x2F, 0xC4, 0x5A)
     
     public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
         let startPosition = dataStream.position
         guard size >= 36 else {
             throw MAPIError.corrupted
