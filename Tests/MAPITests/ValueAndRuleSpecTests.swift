@@ -127,6 +127,29 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertNil(MockStorage(properties: [PropertyId.tagMessageSize.rawValue: UInt32(5)]).messageSize)
     }
 
+    /// [MS-OXORULE] 2.2.6.8 and [MS-OXOMSG] 2.2.3.10: both properties are PtypServerId. A store gives a ServerId, or its bytes
+    /// with or without their COUNT; a client-defined value (Ours 0x00) isn't a ServerId.
+    func testServerIdAccessors() throws {
+        let serverId: [UInt8] = [0x01] + Self.le16(0x0001) + [0x00, 0x00, 0x00, 0x00, 0x12, 0x34]
+            + Self.le16(0x0002) + [0x00, 0x00, 0x00, 0x00, 0x56, 0x78] + Self.le32(7)
+        var dataStream = DataStream(serverId)
+        let decoded = try ServerId(dataStream: &dataStream)
+
+        for id in [PropertyId.tagSentMailSvrEID.rawValue, PropertyId.tagDeferredActionMessageOriginalEntryId.rawValue] {
+            for value in [decoded as Any, Data(serverId) as Any, Data(Self.le16(UInt16(serverId.count)) + serverId) as Any] {
+                let storage = MockStorage(properties: [id: value])
+                let result = try XCTUnwrap(id == PropertyId.tagSentMailSvrEID.rawValue
+                                           ? storage.sentMailSvrEID : storage.deferredActionMessageOriginalEntryId)
+                XCTAssertEqual(0x0001, result.folderID.replicaId)
+                XCTAssertEqual(0x0002, result.messageID.replicaId)
+                XCTAssertEqual(7, result.instance)
+            }
+
+            XCTAssertNil(MockStorage(properties: [id: Data([0x00, 0xAB, 0xCD])]).sentMailSvrEID)
+            XCTAssertNil(MockStorage(properties: [id: Data(serverId.dropLast())]).deferredActionMessageOriginalEntryId)
+        }
+    }
+
     // MARK: - [MS-OXCDATA] 2.6 Property Name Structures
 
     func testPropertyNameIdentifiedByLID() throws {
