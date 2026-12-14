@@ -44,7 +44,42 @@ message.bestBodyFormat    // .plainText, .rtf or .html: the format MS-OXBBODY pi
 
 MS-OXBBODY is written for a server, which can give a body format the message doesn't store, so here a body is found if the message stores it, with two exceptions. Both are for HTML messages as Outlook 2003 and later store them in PST files, with PidTagRtfInSync FALSE, which the table would otherwise make plain text: HTML is found if the RTF body encapsulates it, as a server would give it as PidTagHtml; and a message with plain text and HTML but no RTF is HTML. `bestBody` is nil for an "IPM.Note.SMIME" message, whose content is encrypted in an attachment (MS-OXBBODY 2.1.3.3). If the best body can't be read, such as damaged RTF, it's the first of the others that can be: HTML, then plain text, then RTF.
 
+### Inline images and signed messages
+
+A message whose attachments can be read, such as a message from MsgReader or PstReader, conforms to `MessageWithAttachments`, which gives it three more ways to read it:
+
+```swift
+// [RFC 2392] The attachment an HTML body shows with <img src="cid:...">, by its PidTagAttachContentId.
+let image = message.attachment(contentId: "cid:image001.png@01D2951D.C5191030")
+
+// [RFC 2557] The attachment any "src" in the HTML refers to: a "cid:" URL, or a URL that is the attachment's
+// PidTagAttachContentLocation, resolved against PidTagAttachContentBase and the message's PidTagBodyContentLocation.
+let other = message.attachment(url: "1.jpg")
+
+// [MS-OXOSMIME] How the message is signed or encrypted, from the MIME content Outlook keeps in its attachment.
+switch message.security {
+case .clearSigned(let mime)?:      // multipart/signed: mime.textBody, mime.htmlBody, mime.attachments
+    print(mime.textBody ?? "")
+case .opaqueSigned(let opaque)?:   // CMS SignedData: opaque.content, opaque.signedData.certificates
+    print(opaque.content?.htmlBody ?? "")
+case .encrypted(let cms)?:         // CMS EnvelopedData, which only the recipient can decrypt
+    print(cms.count)
+case .unknown(let data)?:
+    print(data.count)
+case nil:
+    break
+}
+```
+
+A Content-ID matches exactly first, then ignoring case. Signatures are not verified. The MIME and CMS reading comes from [MimeReader](https://github.com/hughbe/MimeReader).
+
+To conform, a type gives `readableAttachments`: its attachments, each able to read every property it stores.
+
 `MAPITestSupport` is a separate library for tests. It generates XCTest assertions from parsed values; don't link it into apps.
+
+## Upgrading to 2.5
+
+2.5.0 adds `MessageWithAttachments`, with `attachment(contentId:)`, `attachment(url:baseURL:)` and `security`, and `MessageSecurity`, moved from MsgReader so that PstReader has them too. SwiftMAPI now depends on [MimeReader](https://github.com/hughbe/MimeReader). Nothing else changes.
 
 ## Upgrading to 2.1
 
