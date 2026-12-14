@@ -19,6 +19,11 @@ public struct EMSMDBEntryIdData: StoreEntryIDWrappedProviderData, Sendable {
     public let entryIdV3: EntryIDV3?
 
     public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
         let startPosition = dataStream.position
 
         /// WrappedFlags (4 bytes): This value MUST be set to 0x00000000.

@@ -24,6 +24,11 @@ public struct OneOffEntryID: EntryID, Sendable {
     public static let providerUid = GUID(0xA41F2B81, 0xA3BE, 0x1910, 0x9d, 0x6e, 0x00, 0xdd, 0x01, 0x0f, 0x54, 0x02)
 
     public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
         let startPosition = dataStream.position
 
         /// Flags (4 bytes): This value is set to 0x00000000. Bits in this field indicate under what circumstances a short-term EntryID is valid.

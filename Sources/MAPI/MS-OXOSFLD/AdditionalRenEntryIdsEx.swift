@@ -17,6 +17,11 @@ public struct AdditionalRenEntryIdsEx: Sendable {
     public let persistData: [PersistData]
     
     public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
         let position = dataStream.position
         var persistData: [PersistData] = []
         while dataStream.position - position < size {

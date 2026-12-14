@@ -22,6 +22,11 @@ public struct ContactAddressEntryID: EntryID, Sendable {
     public static let providerUid = GUID(0x0AAA42FE, 0xC718, 0x101A, 0xe8, 0x85, 0x0B, 0x65, 0x1C, 0x24, 0x00, 0x00)
 
     public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
         let startPosition = dataStream.position
         guard size >= 36 else {
             throw MAPIError.corrupted
@@ -104,6 +109,11 @@ public struct ContactAddressEntryID: EntryID, Sendable {
         case directory(_: ContactAddressBookDirectoryData)
         
         public init(dataStream: inout DataStream, type: ContactAddressBookType, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
             switch type {
             case .distributionList, .user:
                 self = .distributionListOrUser(try ContactAddressBookDistributionListUserData(dataStream: &dataStream, size: size, type: type))
@@ -137,6 +147,11 @@ public struct ContactAddressEntryID: EntryID, Sendable {
         public var entryIdBytes: EntryID
 
         public init(dataStream: inout DataStream, size: Int, type: ContactAddressBookType = .user) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
             guard size >= 8 else {
                 throw MAPIError.corrupted
             }
@@ -185,6 +200,11 @@ public struct ContactAddressEntryID: EntryID, Sendable {
         public let entryId: EntryID
         
         public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
             guard size >= 16 else {
                 throw MAPIError.corrupted
             }

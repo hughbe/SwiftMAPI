@@ -97,7 +97,12 @@ public struct CNTRL: Sendable {
         self.ulString = try dataStream.read(endianess: .littleEndian)
         
         let position = dataStream.position
-        try dataStream.seek(to: rowSetBasePosition + Int(self.ulString))
+        let (stringPosition, overflow) = rowSetBasePosition.addingReportingOverflow(Int(self.ulString))
+        guard !overflow else {
+            throw MAPIError.corrupted
+        }
+
+        try dataStream.seek(to: stringPosition)
         self.string = try dataStream.readNullTerminatedString8()
         dataStream.position = position
     }

@@ -24,7 +24,7 @@ final class MutationFuzzTests: XCTestCase {
         0x7FFF_FFFF, 0x8000_0000, 0xFFFF_FFFE, 0xFFFF_FFFF
     ]
 
-    private static func mutate(_ input: [UInt8], splicing other: [UInt8], using g: inout ParserHardeningTests.SeededGenerator) -> [UInt8] {
+    static func mutate(_ input: [UInt8], splicing other: [UInt8], using g: inout ParserHardeningTests.SeededGenerator) -> [UInt8] {
         var d = input
         for _ in 0..<Int.random(in: 1...4, using: &g) {
             switch Int.random(in: 0..<10, using: &g) {

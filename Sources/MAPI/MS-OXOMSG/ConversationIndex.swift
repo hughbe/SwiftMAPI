@@ -18,6 +18,11 @@ public struct ConversationIndex: Sendable {
     public let responseLevels: [ResponseLevel]
     
     public init(dataStream: inout DataStream, size: Int) throws {
+        /// The size comes from the data, so it can't be trusted: a structure can't be bigger than what's left of the stream.
+        guard size >= 0 && size <= dataStream.remainingCount else {
+            throw MAPIError.corrupted
+        }
+
         let position = dataStream.position
         guard size >= 22 else {
             throw MAPIError.corrupted
