@@ -401,7 +401,7 @@ final class EntryIDSpecTests: XCTestCase {
         assertWrites(newsgroup, bytes)
 
         // Missing terminator within the EntryID.
-        assertThrows(zero + storeUid + [0x0C, 0x00] + Array("abc".utf8))
+        assertThrows(EntryIDFixtures.concat(zero, storeUid, [0x0C, 0x00], Array("abc".utf8)))
         var badFlags = bytes
         badFlags[3] = 0x80
         assertThrows(badFlags)
@@ -476,16 +476,15 @@ final class EntryIDSpecTests: XCTestCase {
             assertWrites(entry, bytes)
         }
 
-        assertThrows(zero + EntryIDFixtures.addressBookProviderUid + le32(2) + le32(0) + ascii("/o=Org"))
-        assertThrows(zero + EntryIDFixtures.addressBookProviderUid + le32(1) + le32(7) + ascii("/o=Org"))
-        assertThrows(zero + EntryIDFixtures.addressBookProviderUid + le32(1) + le32(0) + ascii("/o=Org") + [0x00])
+        assertThrows(EntryIDFixtures.concat(zero, EntryIDFixtures.addressBookProviderUid, le32(2), le32(0), ascii("/o=Org")))
+        assertThrows(EntryIDFixtures.concat(zero, EntryIDFixtures.addressBookProviderUid, le32(1), le32(7), ascii("/o=Org")))
+        assertThrows(EntryIDFixtures.concat(zero, EntryIDFixtures.addressBookProviderUid, le32(1), le32(0), ascii("/o=Org"), [0x00]))
     }
 
     // MARK: - [MS-OXCDATA] 2.2.5.3 Contact Address EntryID and 2.2.5.4 Personal Distribution List EntryID
 
     private func contactAddress(type: UInt32, index: UInt32, extra: [UInt8] = []) -> [UInt8] {
-        return zero + EntryIDFixtures.contactAddressProviderUid + le32(3) + le32(type) + le32(index)
-            + le32(UInt32(specMessage.count)) + specMessage + extra
+        return EntryIDFixtures.concat(zero, EntryIDFixtures.contactAddressProviderUid, le32(3), le32(type), le32(index), le32(UInt32(specMessage.count)), specMessage, extra)
     }
 
     func testContactAddressEntryID() throws {
@@ -589,7 +588,7 @@ final class EntryIDSpecTests: XCTestCase {
 
         // Unassigned type values.
         for type: UInt8 in [0x01, 0x02, 0x07, 0x0F] {
-            assertThrows(zero + wrappedUid + [type] + specOneOff)
+            assertThrows(EntryIDFixtures.concat(zero, wrappedUid, [type], specOneOff))
         }
 
         // Too short to hold the Type byte.
@@ -628,7 +627,7 @@ final class EntryIDSpecTests: XCTestCase {
     }
 
     func testEntryListWithHugeCountThrows() {
-        var dataStream = DataStream(Data(le32(0xFFFFFFFF) + le32(0) + le32(20) + le32(0)))
+        var dataStream = DataStream(Data(EntryIDFixtures.concat(le32(0xFFFFFFFF), le32(0), le32(20), le32(0))))
         XCTAssertThrowsError(try EntryList(dataStream: &dataStream))
     }
 
@@ -704,7 +703,7 @@ final class EntryIDSpecTests: XCTestCase {
     }
 
     func testFlatEntryListWithHugeCountThrows() {
-        var dataStream = DataStream(Data(le32(0xFFFFFFFF) + le32(8) + le32(0) + le32(0)))
+        var dataStream = DataStream(Data(EntryIDFixtures.concat(le32(0xFFFFFFFF), le32(8), le32(0), le32(0))))
         XCTAssertThrowsError(try FlatEntryList(dataStream: &dataStream))
         var tooBig = DataStream(Data(le32(1) + le32(0xFFFFFFF0) + le32(0)))
         XCTAssertThrowsError(try FlatEntryList(dataStream: &tooBig))

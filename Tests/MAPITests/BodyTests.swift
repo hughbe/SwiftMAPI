@@ -37,7 +37,7 @@ final class BodyTests: XCTestCase {
             return [UInt8(value & 0xFF), UInt8((value >> 8) & 0xFF), UInt8((value >> 16) & 0xFF), UInt8(value >> 24)]
         }
 
-        return Data(le32(body.count + 12) + le32(body.count) + Array("MELA".utf8) + le32(0) + body)
+        return Data(EntryIDFixtures.concat(le32(body.count + 12), le32(body.count), Array("MELA".utf8), le32(0), body))
     }
 
     func testHtmlFromRtf() {
