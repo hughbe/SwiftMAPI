@@ -15,7 +15,7 @@ final class ArgumentHardeningTests: XCTestCase {
     /// Sizes a damaged length field can give, for 32 bytes of data.
     private static let badSizes = [-1, Int.min, 33, 1_000, Int(Int32.max), Int(UInt32.max), Int.max]
 
-    private static let sizedParsers: [(String, (inout DataStream, Int) throws -> Void)] = [
+    private static let sizedParsers: [(String, @Sendable (inout DataStream, Int) throws -> Void)] = [
         ("getEntryID", { _ = try getEntryID(dataStream: &$0, size: $1) }),
         ("AdditionalRenEntryIdsEx", { _ = try AdditionalRenEntryIdsEx(dataStream: &$0, size: $1) }),
         ("AddressBookEntryID", { _ = try AddressBookEntryID(dataStream: &$0, size: $1) }),
