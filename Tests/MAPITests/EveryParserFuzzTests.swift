@@ -24,7 +24,7 @@ import XCTest
 final class EveryParserFuzzTests: XCTestCase {
     typealias Generator = ParserHardeningTests.SeededGenerator
 
-    static let parsers: [(String, (inout DataStream, inout Generator) throws -> Void)] = [
+    static let parsers: [(String, @Sendable (inout DataStream, inout Generator) throws -> Void)] = [
         ("ActionBlock standard=true", { s, _ in _ = try ActionBlock(dataStream: &s, standard: true) }),
         ("ActionBlock standard=false", { s, _ in _ = try ActionBlock(dataStream: &s, standard: false) }),
         ("ActionBlock.BounceActionData", { s, _ in _ = try ActionBlock.BounceActionData(dataStream: &s) }),

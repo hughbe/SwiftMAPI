@@ -25,7 +25,7 @@ final class ParserHardeningTests: XCTestCase {
     }
 
     /// Every top-level parser an accessor can reach, with the arguments accessors pass.
-    static let parsers: [(String, (inout DataStream) throws -> Void)] = [
+    static let parsers: [(String, @Sendable (inout DataStream) throws -> Void)] = [
         ("AppointmentRecurrencePattern", { _ = try AppointmentRecurrencePattern(dataStream: &$0) }),
         ("AppointmentTimeZoneDefinition", { _ = try AppointmentTimeZoneDefinition(dataStream: &$0) }),
         ("BusinessCardDisplayDefinition", { _ = try BusinessCardDisplayDefinition(dataStream: &$0) }),
@@ -112,11 +112,18 @@ final class ParserHardeningTests: XCTestCase {
     /// Secondary threads have far smaller stacks than the main thread.
     func testDeeplyNestedRestrictionsThrowOnASmallStack() {
         let done = expectation(description: "parsed")
-        var threw = (standard: false, search: false)
+        // Written on the thread and read only after waiting for it, so it needs no lock.
+        final class Threw: @unchecked Sendable {
+            var standard = false
+            var search = false
+        }
+        let threw = Threw()
+        let standardStream = nested(Self.notStandard, depth: 1_000_000, around: Self.andStandard)
+        let searchStream = nested(Self.notSearch, depth: 1_000_000, around: Self.andSearch)
         let thread = Thread {
-            var standard = self.nested(Self.notStandard, depth: 1_000_000, around: Self.andStandard)
+            var standard = standardStream
             threw.standard = (try? Restriction(dataStream: &standard, standard: true)) == nil
-            var search = self.nested(Self.notSearch, depth: 1_000_000, around: Self.andSearch)
+            var search = searchStream
             threw.search = (try? SearchFolderDefinition.Restriction(dataStream: &search)) == nil
             done.fulfill()
         }
