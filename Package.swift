@@ -16,6 +16,7 @@ let package = Package(
             targets: ["MAPITestSupport"]),
     ],
     dependencies: [
+        .package(path: "../CodePages"),
         .package(url: "https://github.com/hughbe/DataStream", from: "2.1.3"),
         .package(url: "https://github.com/hughbe/WindowsDataTypes", from: "1.2.0"),
         .package(url: "https://github.com/hughbe/CompressedRtf", from: "1.3.1"),
@@ -26,7 +27,7 @@ let package = Package(
         // Targets can depend on other targets in this package, and on products in packages this package depends on.
         .target(
             name: "MAPI",
-            dependencies: ["DataStream", "WindowsDataTypes", "CompressedRtf", "MimeReader"]),
+            dependencies: ["CodePages", "DataStream", "WindowsDataTypes", "CompressedRtf", "MimeReader"]),
         .target(
             name: "MAPITestSupport",
             dependencies: ["MAPI", "DataStream", "WindowsDataTypes"]),

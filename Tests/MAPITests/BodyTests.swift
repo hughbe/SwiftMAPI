@@ -71,6 +71,15 @@ final class BodyTests: XCTestCase {
             PropertyId.tagBodyHtml.rawValue: Data("<p>\u{E9}</p>".utf8),
             PropertyId.tagInternetCodepage.rawValue: Int32(65001),
         ]).htmlBody)
+        // Code pages Foundation can't decode on Linux decode the same way there too.
+        XCTAssertEqual("<p>\u{439}</p>", MockStorage(properties: [
+            PropertyId.tagBodyHtml.rawValue: Data([0x3C, 0x70, 0x3E, 0xCA, 0x3C, 0x2F, 0x70, 0x3E]),
+            PropertyId.tagInternetCodepage.rawValue: Int32(20866),
+        ]).htmlBody)
+        XCTAssertEqual("<p>\u{4E2D}\u{6587}</p>", MockStorage(properties: [
+            PropertyId.tagBodyHtml.rawValue: Data([0x3C, 0x70, 0x3E, 0xD6, 0xD0, 0xCE, 0xC4, 0x3C, 0x2F, 0x70, 0x3E]),
+            PropertyId.tagInternetCodepage.rawValue: Int32(936),
+        ]).htmlBody)
         // With no code page, UTF-8 if the bytes are valid in it, and Windows-1252 otherwise.
         XCTAssertEqual("<p>\u{E9}</p>", MockStorage(properties: [PropertyId.tagBodyHtml.rawValue: Data("<p>\u{E9}</p>".utf8)]).htmlBody)
         XCTAssertEqual("<p>\u{E9}</p>", MockStorage(properties: [PropertyId.tagBodyHtml.rawValue: bytes]).htmlBody)

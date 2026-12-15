@@ -5,11 +5,9 @@
 //  Created by Hugh Bellamy on 13/12/2026.
 //
 
+import CodePages
 import CompressedRtf
 import Foundation
-#if canImport(Darwin)
-import CoreFoundation
-#endif
 
 /// [MS-OXCMSG] 2.2.1.56 Body Properties, read as text.
 public extension MessageStorage {
@@ -162,16 +160,10 @@ public extension MessageStorage {
     }
 
     /// [MS-OXCMSG] 2.2.1.56.6 PidTagInternetCodepage is the code page of a PidTagBodyHtml stored as bytes. Without it, or if the
-    /// bytes are not valid in it, the HTML is read as UTF-8, then Windows-1252, then ISO 8859-1, which decodes any bytes.
+    /// bytes are not valid in it, the HTML is read as UTF-8 if it is valid UTF-8, and otherwise as Windows-1252, which decodes
+    /// any bytes. [CodePages](https://github.com/hughbe/CodePages) decodes it, so it decodes the same way on every platform.
     private func decodeHtml(_ data: Data) -> String {
-        if let codePage = internetCodepage,
-           let encoding = InternetCodePage.encoding(UInt32(bitPattern: codePage)),
-           let string = String(data: data, encoding: encoding) {
-            return string
-        }
-
-        return String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1252) ??
-            String(String.UnicodeScalarView(data.map { Unicode.Scalar($0) }))
+        return CodePages.decodeLeniently(data, codePage: internetCodepage.map { UInt32(bitPattern: $0) })
     }
 }
 
@@ -193,38 +185,4 @@ public enum MessageBody: Equatable, Sendable {
     case html(String)
     /// RTF that wasn't made from HTML or plain text: the decompressed RTF body.
     case rtf(Data)
-}
-
-/// The string encodings of Windows code pages, as PidTagInternetCodepage names them.
-internal enum InternetCodePage {
-    static func encoding(_ codePage: UInt32) -> String.Encoding? {
-        switch codePage {
-        case 1200: return .utf16LittleEndian
-        case 1201: return .utf16BigEndian
-        case 1250: return .windowsCP1250
-        case 1251: return .windowsCP1251
-        case 1252: return .windowsCP1252
-        case 1253: return .windowsCP1253
-        case 1254: return .windowsCP1254
-        case 932: return .shiftJIS
-        case 10000: return .macOSRoman
-        case 20127: return .ascii
-        case 20932, 51932: return .japaneseEUC
-        case 28591: return .isoLatin1
-        case 28592: return .isoLatin2
-        case 50220, 50221, 50222: return .iso2022JP
-        case 65001: return .utf8
-        default:
-            #if canImport(Darwin)
-            let encoding = CFStringConvertWindowsCodepageToEncoding(codePage)
-            guard encoding != kCFStringEncodingInvalidId else {
-                return nil
-            }
-
-            return String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(encoding))
-            #else
-            return nil
-            #endif
-        }
-    }
 }
