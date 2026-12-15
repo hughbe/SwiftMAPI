@@ -5,7 +5,9 @@
 //  Created by Hugh Bellamy on 20/11/2026.
 //
 
+import CodePages
 import DataStream
+import Foundation
 
 /// 8-bit ("ANSI", PtypString8) strings are in the writer's ANSI code page, assumed to be Windows-1252, the code page of
 /// Western-language Windows.
@@ -15,11 +17,10 @@ import DataStream
 /// Windows' `MultiByteToWideChar` does. Characters that Windows-1252 can't represent are written as "?", as Windows'
 /// `WideCharToMultiByte` does.
 ///
-/// This is implemented with a table instead of `String.Encoding`, because how Foundation decodes bytes 0x80 and above
-/// with `.ascii` depends on the platform and the deployment target (macOS 12 decodes them as Latin-1; macOS 26 fails),
-/// and `OutputDataStream.write(_:encoding:)` calls `fatalError` for any character it can't encode.
+/// Decoding uses CodePages, so it is the same on every platform. Encoding uses a table instead of `String.Encoding`,
+/// because `OutputDataStream.write(_:encoding:)` calls `fatalError` for any character it can't encode.
 internal enum ANSIEncoding {
-    /// The characters of bytes 0x80–0x9F. The other bytes are the Unicode scalar with the same value.
+    /// The characters of bytes 0x80–0x9F, for encoding. The other bytes are the Unicode scalar with the same value.
     private static let highTable: [UInt32] = [
         0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
         0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008D, 0x017D, 0x008F,
@@ -34,16 +35,6 @@ internal enum ANSIEncoding {
         }
         return table
     }()
-
-    static func decode<Bytes: Sequence>(_ bytes: Bytes) -> String where Bytes.Element == UInt8 {
-        var scalars = String.UnicodeScalarView()
-        for byte in bytes {
-            let value = byte >= 0x80 && byte <= 0x9F ? highTable[Int(byte - 0x80)] : UInt32(byte)
-            scalars.append(Unicode.Scalar(value)!)
-        }
-
-        return String(scalars)
-    }
 
     static func encode(_ string: String) -> [UInt8] {
         var bytes: [UInt8] = []
@@ -118,7 +109,7 @@ internal extension DataStream {
             throw MAPIError.corrupted
         }
 
-        return ANSIEncoding.decode(try readBytes(count: count))
+        return CodePages.decodeWindows1252(try readBytes(count: count))
     }
 
     /// Reads a field of `count` bytes holding an 8-bit string that ends at its first zero byte, if it has one.
@@ -128,16 +119,21 @@ internal extension DataStream {
             throw MAPIError.corrupted
         }
 
-        return ANSIEncoding.decode(try readBytes(count: count).prefix { $0 != 0 })
+        return CodePages.decodeWindows1252(try readBytes(count: count).prefix { $0 != 0 })
     }
 
     /// Reads an 8-bit string terminated by a single zero byte, and consumes the terminator.
     mutating func readNullTerminatedString8() throws -> String {
+        return CodePages.decodeWindows1252(try readNullTerminatedString8Bytes())
+    }
+
+    /// Reads the bytes of an 8-bit string terminated by a single zero byte, without the terminator, and consumes it.
+    mutating func readNullTerminatedString8Bytes() throws -> [UInt8] {
         var bytes: [UInt8] = []
         while true {
             let byte: UInt8 = try read()
             if byte == 0 {
-                return ANSIEncoding.decode(bytes)
+                return bytes
             }
 
             bytes.append(byte)

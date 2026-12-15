@@ -75,7 +75,18 @@ A Content-ID matches exactly first, then ignoring case. Signatures are not verif
 
 To conform, a type gives `readableAttachments`: its attachments, each able to read every property it stores.
 
+### 8-bit text
+
+A PtypString8 value is a `String8`: its text, its bytes as stored (up to the first NUL) and the code page it was decoded with. `string(codePage:)` decodes the bytes again with another code page, for a file that names the wrong one. MsgReader and TnefReader give PtypString8 values as `String8`, and so does `PropertyValue`, whose buffers name no code page and so use Windows-1252. `String8.isSupported(codePage:)` says whether a code page can decode PtypString8 values (UTF-16 and UTF-32 can't), and `String(ptypString:)` decodes a PtypString's UTF-16LE bytes up to its NUL.
+
+All text is decoded with [CodePages](https://github.com/hughbe/CodePages), the same way on every platform.
+
 `MAPITestSupport` is a separate library for tests. It generates XCTest assertions from parsed values; don't link it into apps.
+
+## Upgrading to 2.6.2
+
+- `PropertyValue.Value.string8` holds a `String8` and `multipleString8` holds `[String8]`, where they held `String` and `[String]`. Use `.string` for the text.
+- `PidTagInternetCodepage` and the body accessors decode with CodePages, so text decodes the same way on Linux as on Apple platforms.
 
 ## Upgrading to 2.5
 

@@ -16,22 +16,23 @@ let package = Package(
             targets: ["MAPITestSupport"]),
     ],
     dependencies: [
+        .package(url: "https://github.com/hughbe/CodePages", from: "1.0.2"),
         .package(url: "https://github.com/hughbe/DataStream", from: "2.1.3"),
-        .package(url: "https://github.com/hughbe/WindowsDataTypes", from: "1.2.0"),
-        .package(url: "https://github.com/hughbe/CompressedRtf", from: "1.3.1"),
-        .package(url: "https://github.com/hughbe/MimeReader", from: "1.2.1"),
+        .package(url: "https://github.com/hughbe/WindowsDataTypes", from: "1.2.1"),
+        .package(url: "https://github.com/hughbe/CompressedRtf", from: "1.3.3"),
+        .package(url: "https://github.com/hughbe/MimeReader", from: "1.2.2"),
     ],
     targets: [
         // Targets are the basic building blocks of a package. A target can define a module or a test suite.
         // Targets can depend on other targets in this package, and on products in packages this package depends on.
         .target(
             name: "MAPI",
-            dependencies: ["DataStream", "WindowsDataTypes", "CompressedRtf", "MimeReader"]),
+            dependencies: ["CodePages", "DataStream", "WindowsDataTypes", "CompressedRtf", "MimeReader"]),
         .target(
             name: "MAPITestSupport",
             dependencies: ["MAPI", "DataStream", "WindowsDataTypes"]),
         .testTarget(
             name: "MAPITests",
-            dependencies: ["MAPI", "CompressedRtf", "MimeReader"]),
+            dependencies: ["MAPI", "CodePages", "CompressedRtf", "MimeReader"]),
     ]
 )

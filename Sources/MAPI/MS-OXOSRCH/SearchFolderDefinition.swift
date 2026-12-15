@@ -295,7 +295,10 @@ public struct SearchFolderDefinition: Sendable {
                 try dataStream.skipChecked(count: 2) // Skip null terminator
             case .string8:
                 let count: UInt16 = try dataStream.read(endianess: .littleEndian)
-                self.value = .string8(try dataStream.readString8(count: Int(count) - 1))
+                guard count >= 1 else {
+                    throw MAPIError.corrupted
+                }
+                self.value = .string8(String8(bytes: Data(try dataStream.readBytes(count: Int(count) - 1)), codePage: 1252))
                 try dataStream.skipChecked(count: 1) // Skip null terminator
             case .time:
                 self.value = .time(try FILETIME(dataStream: &dataStream).date)
@@ -304,11 +307,10 @@ public struct SearchFolderDefinition: Sendable {
                 self.value = .binary(Data(try dataStream.readBytes(count: Int(count))))
             case .multipleString8:
                 let count: UInt16 = try dataStream.read(endianess: .littleEndian)
-                var results: [String] = []
+                var results: [String8] = []
                 results.reserveCapacity(Int(count))
                 for _ in 0..<count {
-                    let result = try dataStream.readNullTerminatedString8()
-                    results.append(result)
+                    results.append(String8(bytes: Data(try dataStream.readNullTerminatedString8Bytes()), codePage: 1252))
                 }
                 
                 self.value = .multipleString8(results)

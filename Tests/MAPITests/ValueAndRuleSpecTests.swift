@@ -239,7 +239,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
             // [MS-OXCDATA] 2.11.1: PtypInteger16, PtypInteger32 and PtypInteger64 are signed.
             XCTAssertEqual(-2, try value(Self.le32(0xFFFFFFFE), .integer32, standard: standard) as? Int32)
             XCTAssertEqual(Int64.min, try value(Self.le64(0x8000000000000000), .integer64, standard: standard) as? Int64)
-            XCTAssertEqual("IPM.Note", try value(Self.ascii("IPM.Note"), .string8, standard: standard) as? String)
+            XCTAssertEqual("IPM.Note", (try value(Self.ascii("IPM.Note"), .string8, standard: standard) as? String8)?.string)
             XCTAssertEqual("Project X", try value(Self.unicode("Project X"), .string, standard: standard) as? String)
             XCTAssertEqual(FILETIME(dwLowDateTime: 0xD53E8000, dwHighDateTime: 0x01D9A1B2).date,
                            try value(Self.le32(0xD53E8000) + Self.le32(0x01D9A1B2), .time, standard: standard) as? Date)
@@ -255,7 +255,9 @@ final class ValueAndRuleSpecTests: XCTestCase {
             return try PropertyValue(dataStream: &dataStream, type: type, standard: true).propertyValue
         }
 
-        guard case .string8("IPM.Note") = try typedValue(Self.ascii("IPM.Note"), .string8) else { return XCTFail("expected string8") }
+        guard case let .string8(string8)? = try typedValue(Self.ascii("IPM.Note"), .string8), string8.string == "IPM.Note" else {
+            return XCTFail("expected string8")
+        }
         guard case .string("IPM.Note") = try typedValue(Self.unicode("IPM.Note"), .string) else { return XCTFail("expected string") }
         guard case .currency(-1.5) = try typedValue(Self.le64(UInt64(bitPattern: -15_000)), .currency) else { return XCTFail("expected currency") }
         guard case .floating64(-2.25) = try typedValue(Self.le64(Double(-2.25).bitPattern), .floating64) else { return XCTFail("expected floating64") }
@@ -300,7 +302,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
             XCTAssertEqual([0.25, 4], try value(Self.le32(2) + Self.le64(Double(0.25).bitPattern) + Self.le64(Double(4).bitPattern), .multipleFloating64, standard: standard) as? [Double])
             _ = try value(Self.le32(2) + Self.le64(Double(2).bitPattern) + Self.le64(Double(3).bitPattern), .multipleFloatingTime, standard: standard)
             XCTAssertEqual([9], try value(Self.le32(1) + Self.le64(9), .multipleInteger64, standard: standard) as? [Int64])
-            XCTAssertEqual(["a", "bc"], try value(Self.le32(2) + Self.ascii("a") + Self.ascii("bc"), .multipleString8, standard: standard) as? [String])
+            XCTAssertEqual(["a", "bc"], (try value(Self.le32(2) + Self.ascii("a") + Self.ascii("bc"), .multipleString8, standard: standard) as? [String8])?.map(\.string))
             XCTAssertEqual(["é", ""], try value(Self.le32(2) + Self.unicode("é") + Self.unicode(""), .multipleString, standard: standard) as? [String])
             XCTAssertEqual([FILETIME(dwLowDateTime: 1, dwHighDateTime: 2).date], try value(Self.le32(1) + Self.le32(1) + Self.le32(2), .multipleTime, standard: standard) as? [Date])
             XCTAssertEqual([Self.commonGuid, Self.commonGuid], try value(Self.le32(2) + Self.guidBytesLE + Self.guidBytesLE, .multipleGuid, standard: standard) as? [GUID])
@@ -389,7 +391,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(.string8, result.propertyTag.type)
         XCTAssertEqual(0x3001, result.propertyTag.id)
         XCTAssertEqual(0, result.reserved)
-        XCTAssertEqual("Bob", result.propertyValue.propertyValue?.payload as? String)
+        XCTAssertEqual("Bob", (result.propertyValue.propertyValue?.payload as? String8)?.string)
         XCTAssertEqual(0, dataStream.remainingCount)
 
         var reserved = DataStream(Self.tag(0x001E, 0x3001) + Self.le32(1) + Self.ascii("Bob"))
@@ -994,7 +996,7 @@ final class ValueAndRuleSpecTests: XCTestCase {
             XCTAssertEqual(0x001A, content.tag.id)
             XCTAssertEqual(.string8, content.value.tag.type)
             XCTAssertEqual(0x001A, content.value.tag.id)
-            XCTAssertEqual(expectedClasses[index], content.value.value.payload as? String)
+            XCTAssertEqual(expectedClasses[index], (content.value.value.payload as? String8)?.string)
         }
 
         // AND(AND of eight PidTagParentEntryId != folder, OR(unread, flag 0x10970003 & 1)).
@@ -1106,10 +1108,10 @@ final class ValueAndRuleSpecTests: XCTestCase {
         XCTAssertEqual(0x8004010F, entry.values[1].value.payload as? UInt32)
         XCTAssertEqual(true, entry.values[2].value.payload as? Bool)
         XCTAssertEqual("Bob", entry.values[3].value.payload as? String)
-        XCTAssertEqual("bob@example.com", entry.values[4].value.payload as? String)
+        XCTAssertEqual("bob@example.com", (entry.values[4].value.payload as? String8)?.string)
         XCTAssertEqual(FILETIME(dwLowDateTime: 0x11111111, dwHighDateTime: 0x01D00000).date, entry.values[5].value.payload as? Date)
         XCTAssertEqual(Data([0x01, 0x02, 0x03]), entry.values[6].value.payload as? Data)
-        XCTAssertEqual(["x", "yz"], entry.values[7].value.payload as? [String])
+        XCTAssertEqual(["x", "yz"], (entry.values[7].value.payload as? [String8])?.map(\.string))
         XCTAssertEqual([Data([0xAA]), Data([0xBB, 0xCC])], entry.values[8].value.payload as? [Data])
         XCTAssertEqual([0x0FFE, 0x3900, 0x0C15, 0x3001, 0x3003, 0x0039, 0x0FFF, 0x8000, 0x8001], entry.values.map { $0.tag.id })
 
