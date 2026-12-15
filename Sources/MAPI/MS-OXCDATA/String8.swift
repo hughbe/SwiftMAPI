@@ -24,12 +24,7 @@ public struct String8: Hashable, Sendable, CustomStringConvertible {
     /// Whether `codePage`, such as the value of PidTagMessageCodepage, can decode PtypString8 values. UTF-16 and UTF-32
     /// can't, because a PtypString8 ends at its first zero byte.
     public static func isSupported(codePage: UInt32) -> Bool {
-        switch codePage {
-        case 1200, 1201, 12000, 12001:
-            return false
-        default:
-            return CodePages.isSupported(codePage: codePage)
-        }
+        return CodePages.isMultiByte(codePage: codePage)
     }
 
     /// The bytes as stored, up to the first NUL.
