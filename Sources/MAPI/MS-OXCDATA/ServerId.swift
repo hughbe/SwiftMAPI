@@ -6,9 +6,28 @@
 //
 
 import DataStream
+import Foundation
 
 /// [MS-OXCDATA] 2.11.1.4 PtypServerId Type
 public struct ServerId: Sendable {
+    /// A PtypServerId value from its bytes, as a store that doesn't decode them gives them: with or without the leading 16-bit
+    /// COUNT, and only when its Ours field is 0x01. Nil for a client-defined value (Ours is 0x00) or damaged bytes.
+    public init?(data: Data) {
+        var bytes = [UInt8](data)
+        if bytes.count >= 2, Int(bytes[0]) | Int(bytes[1]) << 8 == bytes.count - 2 {
+            bytes.removeFirst(2)
+        }
+        guard bytes.count == 21, bytes[0] == 0x01 else {
+            return nil
+        }
+
+        var dataStream = DataStream(bytes)
+        guard let serverId = try? ServerId(dataStream: &dataStream) else {
+            return nil
+        }
+        self = serverId
+    }
+
     public let ours: UInt8
     public let folderID: FolderID
     public let messageID: MessageID

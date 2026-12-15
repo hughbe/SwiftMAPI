@@ -2028,8 +2028,14 @@ public extension MessageStorage {
     /// The PidTagSentMailSvrEID property ([MS-OXPROPS] section 2.1005) contains the structure identifying the Sent Items folder.
     /// An unset value indicates that the server won't move sent items to a Sent Items folder after transmission.
     /// The client can also delete this property.
-    var sentMailSvrEID: Data? {
-        return getProperty(id: .tagSentMailSvrEID)
+    /// A store decodes the PtypServerId value as a ServerId, or gives its bytes.
+    var sentMailSvrEID: ServerId? {
+        if let serverId: ServerId = getProperty(id: .tagSentMailSvrEID) {
+            return serverId
+        }
+
+        let data: Data? = getProperty(id: .tagSentMailSvrEID)
+        return data.flatMap(ServerId.init(data:))
     }
     
     /// [MS-OXOMSG] 2.2.3 E-Mail Submission Properties

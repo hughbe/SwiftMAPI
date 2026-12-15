@@ -405,13 +405,14 @@ public extension MessageStorage {
     /// Type: PtypServerId ([MS-OXCDATA] section 2.11.1)
     /// The PidTagDeferredActionMessageOriginalEntryId property ([MS-OXPROPS] section 2.657) contains the server EntryID for the DAM
     /// message on the server. This property is set by the server when the DAM is created.
-    var deferredActionMessageOriginalEntryId: EntryID? {
-        guard let data: Data = getProperty(id: .tagDeferredActionMessageOriginalEntryId) else {
-            return nil
+    /// The value is a PtypServerId, not an EntryID: a store decodes it as one, or gives its bytes.
+    var deferredActionMessageOriginalEntryId: ServerId? {
+        if let serverId: ServerId = getProperty(id: .tagDeferredActionMessageOriginalEntryId) {
+            return serverId
         }
-        
-        var dataStream = DataStream(data)
-        return try? getEntryID(dataStream: &dataStream, size: dataStream.count)
+
+        let data: Data? = getProperty(id: .tagDeferredActionMessageOriginalEntryId)
+        return data.flatMap(ServerId.init(data:))
     }
 
     /// [MS-OXORULE] 2.2.7.2 PidTagRuleError Property
