@@ -71,7 +71,7 @@ public struct PropertyValue: Sendable {
             /// PtypInteger64: 8 bytes; a 64-bit signed integer.
             self.propertyValue = .integer64(try dataStream.read(endianess: .littleEndian))
         case .string8:
-            self.propertyValue = .string8(try dataStream.readNullTerminatedString8())
+            self.propertyValue = .string8(String8(bytes: Data(try dataStream.readNullTerminatedString8Bytes()), codePage: 1252))
         case .string:
             self.propertyValue = .string(try dataStream.readNullTerminatedUTF16String())
         case .time:
@@ -115,7 +115,9 @@ public struct PropertyValue: Sendable {
         case .multipleInteger64:
             self.propertyValue = .multipleInteger64(try readMultipleValues { try $0.read(endianess: .littleEndian) as Int64 })
         case .multipleString8:
-            self.propertyValue = .multipleString8(try readMultipleValues { try $0.readNullTerminatedString8() })
+            self.propertyValue = .multipleString8(try readMultipleValues {
+                String8(bytes: Data(try $0.readNullTerminatedString8Bytes()), codePage: 1252)
+            })
         case .multipleString:
             self.propertyValue = .multipleString(try readMultipleValues { try $0.readNullTerminatedUTF16String() })
         case .multipleTime:
@@ -156,8 +158,9 @@ extension PropertyValue {
         case boolean(Bool)
         /// PtypInteger64: a 64-bit signed integer.
         case integer64(Int64)
-        /// PtypString8: an 8-bit string.
-        case string8(String)
+        /// PtypString8: an 8-bit string. These buffers don't say their code page, so it is decoded as Windows-1252, the
+        /// code page of Western-language Windows; `String8.string(codePage:)` decodes it with another.
+        case string8(String8)
         /// PtypString: a UTF-16 string.
         case string(String)
         /// PtypTime: a FILETIME.
@@ -188,8 +191,8 @@ extension PropertyValue {
         case multipleFloatingTime([Date?])
         /// PtypMultipleInteger64.
         case multipleInteger64([Int64])
-        /// PtypMultipleString8.
-        case multipleString8([String])
+        /// PtypMultipleString8, decoded as `string8` is.
+        case multipleString8([String8])
         /// PtypMultipleString.
         case multipleString([String])
         /// PtypMultipleTime.

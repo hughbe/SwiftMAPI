@@ -5,6 +5,7 @@
 //  Created by Hugh Bellamy on 20/11/2026.
 //
 
+import CodePages
 import DataStream
 import Foundation
 import XCTest
@@ -65,8 +66,8 @@ final class EntryIDHardeningTests: XCTestCase {
 
     func testEveryANSIByteRoundTrips() {
         let bytes = (1...255).map { UInt8($0) }
-        XCTAssertEqual(bytes, ANSIEncoding.encode(ANSIEncoding.decode(bytes)))
-        XCTAssertEqual(255, ANSIEncoding.byteCount(ANSIEncoding.decode(bytes)))
+        XCTAssertEqual(bytes, ANSIEncoding.encode(CodePages.decodeWindows1252(bytes)))
+        XCTAssertEqual(255, ANSIEncoding.byteCount(CodePages.decodeWindows1252(bytes)))
     }
 
     func testUnpairedSurrogateThrows() {

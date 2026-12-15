@@ -1018,6 +1018,8 @@ private func propertyValueAssert(value: Any?, accessor: String) -> String {
             s += "XCTAssertEqual(\((value as! Data).hexString), [UInt8](\(accessor) as! Data))\n"
         } else if type(of: value) == String.self {
             s += "XCTAssertEqual(\(escapeString(string: value as! String)), \(accessor) as! String)\n"
+        } else if type(of: value) == String8.self {
+            s += "XCTAssertEqual(\(escapeString(string: (value as! String8).string)), (\(accessor) as! String8).string)\n"
         } else {
             fatalError("NYI: \(type(of: value))")
         }

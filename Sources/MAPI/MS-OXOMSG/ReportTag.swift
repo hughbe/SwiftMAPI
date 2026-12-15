@@ -5,6 +5,7 @@
 //  Created by Hugh Bellamy on 16/10/2020.
 //
 
+import CodePages
 import DataStream
 
 /// [MS-OXOMSG] 2.2.2.22 PidTagReportTag Property
@@ -42,7 +43,7 @@ public struct ReportTag: Sendable {
         if cookieBytes != ReportTag.cookieBytes {
             throw MAPIError.corrupted
         }
-        self.cookie = ANSIEncoding.decode(cookieBytes.prefix { $0 != 0 })
+        self.cookie = CodePages.decodeWindows1252(cookieBytes.prefix { $0 != 0 })
         
         /// Version (4 bytes): This field specifies the version. If the SearchFolderEntryId field is present, this
         /// field MUST be set to 0x00020001; otherwise, this field MUST be set to 0x00010001.
