@@ -39,7 +39,9 @@ public struct String8: Hashable, Sendable, CustomStringConvertible {
     /// Decodes `bytes` with `codePage`. [MS-OXCDATA] 2.11.1: a PtypString8 ends at its first NUL, so the bytes from there
     /// on are not part of the value.
     public init(bytes: Data, codePage: UInt32) {
-        let bytes = bytes.firstIndex(of: 0).map { bytes[bytes.startIndex..<$0] } ?? bytes
+        // Looking through the raw bytes is much faster than asking Data for each one.
+        let end = bytes.withUnsafeBytes { $0.firstIndex(of: 0) }
+        let bytes = end.map { bytes.prefix($0) } ?? bytes
         self.bytes = Data(bytes)
         self.codePage = codePage
         self.string = CodePages.decodeLeniently(bytes, codePage: codePage)
@@ -59,6 +61,32 @@ public extension String {
     /// Decodes a PtypString: [MS-OXCDATA] 2.11.1 UTF-16LE text, ending at its first NUL character, so text from there on is
     /// not part of the value. An unpaired surrogate becomes U+FFFD rather than making the whole value unreadable.
     init(ptypString data: Data) {
+        // Most text is ASCII, which is much faster to make a string from as UTF-8.
+        let ascii: String? = data.withUnsafeBytes { bytes in
+            withUnsafeTemporaryAllocation(of: UInt8.self, capacity: bytes.count / 2) { characters in
+                let count = bytes.count / 2
+                var index = 0
+                while index < count {
+                    let low = bytes[index * 2]
+                    guard bytes[index * 2 + 1] == 0 && low < 0x80 else {
+                        return nil
+                    }
+                    if low == 0 {
+                        break
+                    }
+
+                    characters[index] = low
+                    index += 1
+                }
+
+                return String(decoding: UnsafeBufferPointer(rebasing: characters[0..<index]), as: UTF8.self)
+            }
+        }
+        if let ascii = ascii {
+            self = ascii
+            return
+        }
+
         var units = [UInt16]()
         units.reserveCapacity(data.count / 2)
         data.withUnsafeBytes { bytes in

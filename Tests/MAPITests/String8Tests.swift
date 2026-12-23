@@ -61,6 +61,30 @@ final class String8Tests: XCTestCase {
         XCTAssertEqual("😀", String(ptypString: Data([0x3D, 0xD8, 0x00, 0xDE])))
     }
 
+    /// Text that is ASCII, text that isn't, and text that stops being ASCII part of the way through are read the same way.
+    func testPtypStringOfEveryKindOfText() {
+        func data(_ text: String) -> Data {
+            return Data(text.utf16.flatMap { [UInt8(truncatingIfNeeded: $0), UInt8(truncatingIfNeeded: $0 >> 8)] })
+        }
+        let long = String(repeating: "The quick brown fox. ", count: 200)
+        for text in ["", "a", "\r\n\t", "\u{7F}", "\u{80}", long, long + "\u{E9}", "\u{4E2D}" + long, "\u{120}\u{100}a", long + "\u{1F600}" + long] {
+            XCTAssertEqual(Array(text.utf16), Array(String(ptypString: data(text)).utf16))
+            // [MS-OXCDATA] 2.11.1: text after the first NUL isn't part of the value, and nor is half a character at the end.
+            XCTAssertEqual(text, String(ptypString: data(text + "\0more")))
+            XCTAssertEqual(text, String(ptypString: data(text) + [0x41]))
+            // A Data that doesn't start at index 0.
+            XCTAssertEqual(text, String(ptypString: (Data([1, 2, 3]) + data(text)).dropFirst(3)))
+        }
+    }
+
+    /// A PtypString8 ends at its first NUL in a Data that doesn't start at index 0 too.
+    func testString8OfASlice() {
+        let value = String8(bytes: Data([0, 0x41, 0x42, 0, 0x43]).dropFirst(), codePage: 1252)
+        XCTAssertEqual("AB", value.string)
+        XCTAssertEqual(Data([0x41, 0x42]), value.bytes)
+        XCTAssertEqual(0, value.bytes.startIndex)
+    }
+
     func testEquality() {
         XCTAssertEqual(String8(bytes: Data([0x41]), codePage: 1252), String8(bytes: Data([0x41]), codePage: 1252))
         XCTAssertNotEqual(String8(bytes: Data([0x41]), codePage: 1252), String8(bytes: Data([0x41]), codePage: 1250))
