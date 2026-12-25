@@ -6,7 +6,7 @@ Swift definitions for structures, enumerations and functions defined in [MS-OXPR
 
 Add the following line to your project's SwiftPM dependencies:
 ```swift
-.package(url: "https://github.com/hughbe/SwiftMAPI", from: "2.6.5")
+.package(url: "https://github.com/hughbe/SwiftMAPI", from: "2.6.6")
 ```
 
 ```swift

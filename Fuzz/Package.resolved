@@ -1,5 +1,5 @@
 {
-  "originHash" : "def93d212b084481f833dee7036eaec3c56f777f848493f6c4c175d9d206cc44",
+  "originHash" : "04e7524a4f94354bfa5d6cf3fb524d75da43f82200bf916761571cd44c984954",
   "pins" : [
     {
       "identity" : "codepages",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hughbe/MimeReader",
       "state" : {
-        "revision" : "1c7706f2edb2dd91cf26bfc33b26ab762aed67ab",
-        "version" : "1.2.9"
+        "revision" : "4ff31092ab3716fff76715499b6886dcdeb5b9a6",
+        "version" : "1.2.10"
       }
     },
     {

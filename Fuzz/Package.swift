@@ -11,7 +11,7 @@ let package = Package(
         .package(url: "https://github.com/hughbe/CodePages", from: "1.0.2"),
         .package(url: "https://github.com/hughbe/CompressedRtf", from: "1.3.3"),
         .package(url: "https://github.com/hughbe/DataStream", from: "2.1.3"),
-        .package(url: "https://github.com/hughbe/MimeReader", from: "1.2.2"),
+        .package(url: "https://github.com/hughbe/MimeReader", from: "1.2.10"),
         .package(url: "https://github.com/hughbe/WindowsDataTypes", from: "1.2.1"),
     ],
     targets: [
