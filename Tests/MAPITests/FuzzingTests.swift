@@ -13,6 +13,22 @@ final class FuzzingTests: XCTestCase {
         }
     }
 
+    /// The same bytes give the same numbers, and a change to any of the first whole 8 bytes gives others.
+    func testRandomOfBytes() {
+        let bytes = Data((0 ..< 20).map { UInt8($0) })
+        var first = FuzzRandom(hashing: bytes), same = FuzzRandom(hashing: Data([9] + bytes).dropFirst())
+        let expected = first.next()
+        XCTAssertEqual(expected, same.next())
+        for index in 0 ..< 16 {
+            var changed = bytes
+            changed[index] ^= 1
+            var other = FuzzRandom(hashing: changed)
+            XCTAssertNotEqual(expected, other.next())
+        }
+        var empty = FuzzRandom(hashing: Data())
+        XCTAssertEqual(250, (0 ..< 1000).filter { _ in empty.isOne(in: 4) }.count, accuracy: 60)
+    }
+
     /// A change stays inside the buffer, whatever its size.
     func testChangeKeepsToItsBytes() {
         var random = FuzzRandom(seed: 1)

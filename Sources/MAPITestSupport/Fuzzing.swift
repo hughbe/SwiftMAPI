@@ -18,6 +18,23 @@ public struct FuzzRandom: RandomNumberGenerator, Sendable {
         state = seed
     }
 
+    /// Gives the same numbers for the same bytes. A fuzzer uses it to do slow work on a part of each input that depends only on the
+    /// input, so that an input that failed fails again.
+    public init(hashing bytes: Data) {
+        var hash = UInt64(bytes.count)
+        bytes.withUnsafeBytes { buffer in
+            for offset in stride(from: 0, to: buffer.count - 7, by: 8) {
+                hash = (hash ^ buffer.loadUnaligned(fromByteOffset: offset, as: UInt64.self)) &* 0x100_0000_01B3
+            }
+        }
+        self.init(seed: hash)
+    }
+
+    /// Whether to do something that's done one time in `count`, on average.
+    public mutating func isOne(in count: Int) -> Bool {
+        return next(count) == 0
+    }
+
     public mutating func next() -> UInt64 {
         state &+= 0x9E37_79B9_7F4A_7C15
         var z = state

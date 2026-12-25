@@ -35,7 +35,7 @@ swift run --package-path Fuzz MAPIFuzz Fuzz/artifacts/crash-…
 
 ## In CI
 
-The [Fuzz workflow](../.github/workflows/fuzz.yml) runs on Linux for 5 minutes on each push and pull request, and for an hour each night. If it fails, the inputs that failed are uploaded as the `fuzz-artifacts` artifact.
+The [Fuzz workflow](../.github/workflows/fuzz.yml) runs on Linux for 5 minutes on each push and pull request, and for an hour each night. The nightly run starts from the inputs the earlier ones kept. If it fails, the inputs that failed are uploaded as the `fuzz-artifacts` artifact.
 
 ## New properties
 
