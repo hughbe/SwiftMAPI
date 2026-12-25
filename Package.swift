@@ -21,6 +21,6 @@ let package = Package(
     targets: [
         .target(name: "MAPI", dependencies: ["CodePages", "DataStream", "WindowsDataTypes", "CompressedRtf", "MimeReader"]),
         .target(name: "MAPITestSupport", dependencies: ["MAPI", "DataStream", "WindowsDataTypes"]),
-        .testTarget(name: "MAPITests", dependencies: ["MAPI", "CodePages", "CompressedRtf", "MimeReader"]),
+        .testTarget(name: "MAPITests", dependencies: ["MAPI", "MAPITestSupport", "CodePages", "CompressedRtf", "MimeReader"]),
     ]
 )

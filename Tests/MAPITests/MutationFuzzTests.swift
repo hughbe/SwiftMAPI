@@ -15,6 +15,7 @@
 import DataStream
 import Foundation
 @testable import MAPI
+import MAPITestSupport
 import XCTest
 
 final class MutationFuzzTests: XCTestCase {
