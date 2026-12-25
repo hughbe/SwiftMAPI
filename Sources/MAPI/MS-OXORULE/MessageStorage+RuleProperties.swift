@@ -434,11 +434,11 @@ public extension MessageStorage {
     /// specified in section 2.2.5.1, or to 0x00000000 if the failure is not specific to an action (2). Related
     /// property: PidTagRuleActionNumber (section 2.2.7.4).
     var ruleActionType: RuleActionType? {
-        guard let rawValue = (getProperty(id: .tagRuleActionType) as Int32?).map(UInt32.init(bitPattern:)) else {
+        guard let value: Int32 = getProperty(id: .tagRuleActionType), let rawValue = UInt8(exactly: value) else {
             return nil
         }
         
-        return RuleActionType(rawValue: UInt8(rawValue))
+        return RuleActionType(rawValue: rawValue)
     }
     
     /// [MS-OXORULE] 2.2.7.4 PidTagRuleActionNumber Property
