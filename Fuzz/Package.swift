@@ -25,7 +25,7 @@ let package = Package(
         // The libFuzzer entry points. Build with -sanitize=fuzzer.
         .executableTarget(
             name: "MAPIFuzz",
-            dependencies: ["MAPIFuzzSupport"]),
+            dependencies: ["MAPIFuzzSupport", .product(name: "MAPITestSupport", package: "MAPI")]),
         .testTarget(
             name: "MAPIFuzzSupportTests",
             dependencies: ["MAPIFuzzSupport"]),

@@ -1,5 +1,6 @@
 import Foundation
 import MAPIFuzzSupport
+import MAPITestSupport
 
 /// Writes the inputs the fuzzer starts from to a folder, each named after its number.
 private func writeSeeds(to folder: String) throws {
@@ -28,15 +29,9 @@ public func initialize(_ count: UnsafeMutableRawPointer, _ arguments: UnsafeMuta
 
 @_cdecl("LLVMFuzzerTestOneInput")
 public func testOneInput(_ data: UnsafePointer<UInt8>, _ size: Int) -> CInt {
-    func read() {
+    withTemporaryObjects {
         StructureFuzzer.read([UInt8](UnsafeBufferPointer(start: data, count: size))) { fatalError($0) }
     }
-    // On Apple platforms a command-line tool otherwise keeps the temporary objects Foundation makes until it ends.
-    #if canImport(ObjectiveC)
-    autoreleasepool(invoking: read)
-    #else
-    read()
-    #endif
     return 0
 }
 

@@ -13,7 +13,8 @@ swift build -c release --build-path .build-fuzz --product MAPIFuzz \
 corpus=${CORPUS:-corpus}
 rm -rf .build-fuzz/seeds
 mkdir -p "$corpus" artifacts
-WRITE_SEEDS=.build-fuzz/seeds .build-fuzz/release/MAPIFuzz
+# This exits partway through the program, when some memory is still in use.
+ASAN_OPTIONS=detect_leaks=0 WRITE_SEEDS=.build-fuzz/seeds .build-fuzz/release/MAPIFuzz
 
 status=0
 .build-fuzz/release/MAPIFuzz "$corpus" .build-fuzz/seeds -artifact_prefix=artifacts/ -max_len=4096 -timeout=10 \
